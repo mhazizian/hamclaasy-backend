@@ -1,0 +1,4 @@
+Django==1.11.7
+django-oauth-toolkit==1.0.0
+djangorestframework==3.7.3
+psycopg2==2.7.3.2
