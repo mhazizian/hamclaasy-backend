@@ -148,11 +148,11 @@ errors = {
         'status': 400
     },
 
-    ErrorCode.PhoneNumber.Server_in_development.value: {
+    ErrorCode.PhoneNumber.server_in_development.value: {
         'message': 'Sms server is in development, please try again later',
         'status': 503
     },
-    ErrorCode.PhoneNumber.Server_is_busy.value: {
+    ErrorCode.PhoneNumber.server_is_busy.value: {
         'message': 'Sms server is busy, try again later.',
         'status': 503
     },
