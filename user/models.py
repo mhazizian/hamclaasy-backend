@@ -91,10 +91,10 @@ class User(PermissionsMixin, AbstractBaseUser):
         verbose_name_plural = 'کاربران'
 
     def get_full_name(self):
-        return self.fullname
+        return self.username
 
     def get_short_name(self):
-        return self.fullname
+        return self.username
 
     # @classmethod
     # def create(cls, username, password, phone_number, email=None,
