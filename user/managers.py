@@ -57,12 +57,12 @@ class UserManager(BaseUserManager):
 
         now = timezone.now()
         user = self.model(username=username,
-                          password=hash_password(now, password),
+                          # password=hash_password(now, password),
                           email=email,
                           phone_number=phone_number,
                           create_date=now,
                           **extra_fields)
-        # user.set_password(password)
+        user.set_password(password)
         user.save(using=self._db)
         return user
 
