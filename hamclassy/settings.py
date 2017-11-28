@@ -23,6 +23,10 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = os.environ.get('HAMCLASSY_SECRET_KEY', 'HAMCLASSY_SECRET_KEY')
 PUB_SALT = os.environ.get('HAMCLASSY_PUB_SALT')
 
+SMS_SERVER_ADDR = "http://sms.3300.ir/services/wsSend.ashx"
+SMS_SERVER_USERNAME = os.environ.get('HAMCLASSY_SMS_USERNAME')
+SMS_SERVER_PASS = os.environ.get('HAMCLASSY_SMS_PASS')
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
