@@ -22,7 +22,7 @@ def represents_int(s):
 
 def hash_password(created_date, password):
     salt = settings.PUB_SALT + str(time.mktime(created_date.timetuple()))[:-2]
-    res = hashlib.pbkdf2_hmac('sha256', password, salt, 100000)
+    res = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
     return binascii.hexlify(res)
 
 
@@ -57,12 +57,12 @@ class UserManager(BaseUserManager):
 
         now = timezone.now()
         user = self.model(username=username,
-                          # password=hash_password(now, password),
+                          password=hash_password(now, password),
                           email=email,
                           phone_number=phone_number,
                           create_date=now,
                           **extra_fields)
-        user.set_password(password)
+        # user.set_password(password)
         user.save(using=self._db)
         return user
 

@@ -15,7 +15,7 @@ class AuthBackend(object):
             return AnonymousUser
         else:
             hashed_pass = hash_password(user.create_date, password)
-            if user.password == hashed_pass and self.user_can_authenticate(user):
+            if user.password.encode() == hashed_pass and self.user_can_authenticate(user):
                 return user
             return AnonymousUser
 
