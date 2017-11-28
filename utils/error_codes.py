@@ -29,8 +29,8 @@ class ErrorCode(object):
         Number_is_registered = 1002
         Number_is_not_registered = 1003
         Delay_required = 1004
-        Server_in_development = 1005
-        Server_is_busy = 1006
+        server_in_development = 1005
+        server_is_busy = 1006
 
     class Authentication(Enum):
         User_not_authenticated = 4011
