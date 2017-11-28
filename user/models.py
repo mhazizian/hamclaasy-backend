@@ -54,7 +54,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         },
     )
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
-    email = models.EmailField(_('email address'), blank=True)
+    email = models.EmailField(_('email address'), blank=True, null=True)
     phone_number = models.CharField(
         _('phone number'),
         unique=True,
