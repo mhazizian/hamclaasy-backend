@@ -42,11 +42,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
     'rest_framework',
-
-    'user',
-
     'oauth2_provider',
+
+    'apps.user',
 ]
 
 
@@ -134,7 +134,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 AUTHENTICATION_BACKENDS = [
-    'user.auth.AuthBackend',
+    'apps.user.auth.AuthBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 

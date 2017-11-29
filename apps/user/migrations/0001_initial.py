@@ -5,7 +5,7 @@ from __future__ import unicode_literals
 import django.contrib.auth.validators
 import django.core.validators
 from django.db import migrations, models
-import user.managers
+import apps.user.managers
 
 
 class Migration(migrations.Migration):
@@ -42,7 +42,7 @@ class Migration(migrations.Migration):
                 'db_table': 'user',
             },
             managers=[
-                ('objects', user.managers.UserManager()),
+                ('objects', apps.user.managers.UserManager()),
             ],
         ),
     ]

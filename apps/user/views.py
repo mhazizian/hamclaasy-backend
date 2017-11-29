@@ -11,7 +11,7 @@ class UserViewSet(viewsets.ModelViewSet):
     API endpoint that allows users to be viewed or edited.
     """
     # permission_classes = [permissions.IsAuthenticated, TokenHasReadWriteScope]
-    queryset = get_user_model().objects.all().order_by('-date_joined')
+    queryset = get_user_model().objects.all().order_by('-create_date')
     serializer_class = UserSerializer
 
 
