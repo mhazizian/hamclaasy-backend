@@ -28,7 +28,7 @@ class Migration(migrations.Migration):
                 'db_table': 'phone_number',
             },
             managers=[
-                ('objects', apps.user.managers.PhoneNumberManager()),
+                ('objects', apps.user.managers.AuthSmsManager()),
             ],
         ),
     ]
