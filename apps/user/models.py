@@ -9,7 +9,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
-from .managers import UserManager, PhoneNumberManager
+from .managers import UserManager, AuthSmsManager
 from utils.sms import send_validate_code
 
 GENDER_CHOICES = (
@@ -75,7 +75,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         return self.username
 
 
-class PhoneNumber(models.Model):
+class AuthSms(models.Model):
     phone_number = models.CharField(
         _('phone number'),
         max_length=12,
@@ -89,12 +89,12 @@ class PhoneNumber(models.Model):
     code = models.CharField(_('security code'), max_length=6)
     is_registered = models.BooleanField(default=False)
 
-    objects = PhoneNumberManager()
+    objects = AuthSmsManager()
 
     class Meta:
-        db_table = 'phone_number'
-        verbose_name = 'شماره موبایل'
-        verbose_name_plural = 'شماره موبایل'
+        db_table = 'auth_sms'
+        verbose_name = 'پیامک ثبت نام'
+        verbose_name_plural = 'پیامک های ثبت نام'
 
     def trigger(self):
         """
@@ -114,7 +114,7 @@ class PhoneNumber(models.Model):
         self._send_sms(set_sent_date=True)
 
     def _re_init(self):
-        self.code = PhoneNumberManager.get_validation_code()
+        self.code = AuthSmsManager.get_validation_code()
 
     def _send_sms(self, set_sent_date=True):
         send_validate_code(

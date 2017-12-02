@@ -88,7 +88,7 @@ class UserManager(BaseUserManager):
         return self._create_user(username, password, email, phone_number, **extra_fields)
 
 
-class PhoneNumberManager(models.Manager):
+class AuthSmsManager(models.Manager):
     use_in_migrations = True
 
     @classmethod
