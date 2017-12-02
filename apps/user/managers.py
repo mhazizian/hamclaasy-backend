@@ -1,10 +1,11 @@
 import hashlib
 
 import binascii
+import random
 
 import time
+from django.db import models
 from django.contrib.auth.base_user import BaseUserManager
-from django.contrib.auth.hashers import make_password
 from django.utils import timezone
 
 from hamclassy import settings
@@ -26,24 +27,24 @@ def hash_password(created_date, password):
     return binascii.hexlify(res)
 
 
+def normalize_phone_number(phone_number):
+    """
+    Normalize the phone_number number.
+    """
+    if not represents_int(phone_number):
+        raise AppError(ErrorCode.PhoneNumber.invalid_number)
+
+    if len(phone_number) == 11 and phone_number[0] == '0':
+        phone_number = '98' + phone_number[1:]
+    if len(phone_number) == 10 and phone_number[0] == '9':
+        phone_number = '98' + phone_number[:]
+    if len(phone_number) != 12 or (not phone_number[:2] == '98'):
+        raise AppError(ErrorCode.PhoneNumber.invalid_number)
+    return phone_number
+
+
 class UserManager(BaseUserManager):
     use_in_migrations = True
-
-    @classmethod
-    def normalize_phone_number(cls, phone_number):
-        """
-        Normalize the phone_number number.
-        """
-        if not represents_int(phone_number):
-            raise AppError(ErrorCode.PhoneNumber.invalid_number)
-
-        if len(phone_number) == 11 and phone_number[0] == '0':
-            phone_number = '98' + phone_number[1:]
-        if len(phone_number) == 10 and phone_number[0] == '9':
-            phone_number = '98' + phone_number[:]
-        if len(phone_number) != 12 or (not phone_number[:2] == '98'):
-            raise AppError(ErrorCode.PhoneNumber.invalid_number)
-        return phone_number
 
     def _create_user(self, username, password, email=None, phone_number=None, **extra_fields):
         """
@@ -52,7 +53,7 @@ class UserManager(BaseUserManager):
         if email:
             email = self.normalize_email(email)
         if phone_number:
-            phone_number = self.normalize_phone_number(phone_number)
+            phone_number = normalize_phone_number(phone_number)
         username = self.model.normalize_username(username)
 
         now = timezone.now()
@@ -85,3 +86,34 @@ class UserManager(BaseUserManager):
             raise ValueError('Superuser must have is_superuser=True.')
 
         return self._create_user(username, password, email, phone_number, **extra_fields)
+
+
+class PhoneNumberManager(models.Manager):
+    use_in_migrations = True
+
+    @classmethod
+    def get_validation_code(cls):
+        """
+        return 5 digits random number
+        """
+        return str(random.randint(10000, 99999))
+
+    def _create_phone_number(self, phone_number, send_sms=False, **extra_fields):
+        """
+        Creates and saves a PhoneNumber with the given phone_number.
+        in case send_sms=True, also send activation code to given phone_number
+        """
+        phone_number = normalize_phone_number(phone_number)
+
+        phone = self.model(
+            phone_number=phone_number,
+            code=self.get_validation_code(),
+            **extra_fields,
+        )
+        phone.save(using=self._db)
+        if send_sms:
+            phone._send_sms(set_sent_date=True)
+        return phone
+
+    def create(self, phone_number, send_sms=False, **extra_fields):
+        return self._create_phone_number(phone_number, send_sms, **extra_fields)

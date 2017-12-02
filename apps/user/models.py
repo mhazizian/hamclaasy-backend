@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
 from __future__ import unicode_literals
 
+from datetime import timedelta
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core import validators
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
-from .managers import UserManager
+from .managers import UserManager, PhoneNumberManager
+from utils.sms import send_validate_code
 
 GENDER_CHOICES = (
     ('M', 'Male'),
@@ -70,3 +73,54 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     def get_short_name(self):
         return self.username
+
+
+class PhoneNumber(models.Model):
+    phone_number = models.CharField(
+        _('phone number'),
+        max_length=12,
+        primary_key=True
+    )
+    sent_date = models.DateTimeField(
+        _('last sent sms time'),
+        default=timezone.now
+    )
+
+    code = models.CharField(_('security code'), max_length=6)
+    is_registered = models.BooleanField(default=False)
+
+    objects = PhoneNumberManager()
+
+    class Meta:
+        db_table = 'phone_number'
+        verbose_name = 'شماره موبایل'
+        verbose_name_plural = 'شماره موبایل'
+
+    def trigger(self):
+        """
+        In case last sms were sent in less than 30 sec ago,
+            no action will be taken
+        In case last sms were sent in less than 10 mins ago,
+            the validation code will not change.
+
+        else we will have new validation code.
+        """
+        now = timezone.now()
+        if now - self.sent_date < timedelta(seconds=30):
+            return
+        if now - self.sent_date > timedelta(seconds=600):
+            self._re_init()
+
+        self._send_sms(set_sent_date=True)
+
+    def _re_init(self):
+        self.code = PhoneNumberManager.get_validation_code()
+
+    def _send_sms(self, set_sent_date=True):
+        send_validate_code(
+            self.phone_number,
+            self.code
+        )
+        if set_sent_date:
+            self.sent_date = timezone.now()
+            self.save()
