@@ -12,7 +12,7 @@ def send_validate_code(phone_number, code):
             'username': settings.SMS_SERVER_USERNAME,
             'password': settings.SMS_SERVER_PASS,
             'mobile': phone_number,
-            'message': unicode(code),
+            'message': code,
             'type': 2
         }
     )
