@@ -8,8 +8,6 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
 
 from hamclassy import settings
-from utils.error_codes import ErrorCode
-from utils.exceptions import AppError
 from utils import app_exceptions
 
 
@@ -32,15 +30,14 @@ def normalize_phone_number(phone_number):
     Normalize the phone_number number.
     """
     if not represents_int(phone_number):
-        raise AppError(ErrorCode.PhoneNumber.invalid_number)
+        raise app_exceptions.InvalidPhoneNumberException(for_api=False)
 
     if len(phone_number) == 11 and phone_number[0] == '0':
         phone_number = '98' + phone_number[1:]
     if len(phone_number) == 10 and phone_number[0] == '9':
         phone_number = '98' + phone_number[:]
     if len(phone_number) != 12 or (not phone_number[:2] == '98'):
-        raise app_exceptions.InvalidPhoneNumberException
-        # raise AppError(ErrorCode.PhoneNumber.invalid_number)
+        raise app_exceptions.InvalidPhoneNumberException(for_api=False)
     return phone_number
 
 
@@ -55,6 +52,7 @@ class UserManager(BaseUserManager):
             email = self.normalize_email(email)
         if phone_number:
             phone_number = normalize_phone_number(phone_number)
+
         username = self.model.normalize_username(username)
 
         now = timezone.now()

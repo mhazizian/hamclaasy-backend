@@ -1,5 +1,4 @@
-from .exceptions import AppError
-from .error_codes import ErrorCode
+from utils import app_exceptions
 from hamclassy import settings
 import requests
 
@@ -22,8 +21,8 @@ def send_validate_code(phone_number, code):
     if res['status'] < 0:
         return True
     if res['status'] == 103 or res['status'] == 1 or res['status'] == 2:
-        raise AppError(ErrorCode.PhoneNumber.invalid_number)
+        raise app_exceptions.InvalidPhoneNumberException
     if res['status'] == 15:
-        raise AppError(ErrorCode.PhoneNumber.server_in_development)
+        raise app_exceptions.SmsServerNotRespondingException(for_api=False)
 
-    raise AppError(ErrorCode.PhoneNumber.server_is_busy)
+    raise app_exceptions.SmsServerNotRespondingException(for_api=False)
