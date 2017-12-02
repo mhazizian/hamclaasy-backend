@@ -3,7 +3,7 @@ from .models import User, PhoneNumber
 
 
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('username', 'email', 'is_active', 'create_date')
+    list_display = ('username', 'first_name', 'last_name', 'gender', 'is_active', 'create_date')
 
 
 class PhoneNumberAdmin(admin.ModelAdmin):
