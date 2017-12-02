@@ -1,9 +1,8 @@
 import hashlib
-
 import binascii
 import random
-
 import time
+
 from django.db import models
 from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
@@ -11,6 +10,7 @@ from django.utils import timezone
 from hamclassy import settings
 from utils.error_codes import ErrorCode
 from utils.exceptions import AppError
+from utils import app_exceptions
 
 
 def represents_int(s):
@@ -39,7 +39,8 @@ def normalize_phone_number(phone_number):
     if len(phone_number) == 10 and phone_number[0] == '9':
         phone_number = '98' + phone_number[:]
     if len(phone_number) != 12 or (not phone_number[:2] == '98'):
-        raise AppError(ErrorCode.PhoneNumber.invalid_number)
+        raise app_exceptions.InvalidPhoneNumberException
+        # raise AppError(ErrorCode.PhoneNumber.invalid_number)
     return phone_number
 
 
