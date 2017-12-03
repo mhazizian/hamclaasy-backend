@@ -110,6 +110,7 @@ class AuthSms(models.Model):
     objects = AuthSmsManager()
 
     class Meta:
+        db_table = 'user_auth_sms'
         verbose_name = 'پیامک ثبت نام'
         verbose_name_plural = 'پیامک های ثبت نام'
 
