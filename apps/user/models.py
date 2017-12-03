@@ -16,6 +16,9 @@ GENDER_CHOICES = (
     ('M', 'Male'),
     ('F', 'Female'),
 )
+TEACHER_KEYWORD = "teacher"
+PARENT_KEYWORD = "parent"
+STUDENT_KEYWORD = "student"
 
 
 class User(PermissionsMixin, AbstractBaseUser):
@@ -57,6 +60,10 @@ class User(PermissionsMixin, AbstractBaseUser):
     )
     create_date = models.DateTimeField(_('create date'))
 
+    is_teacher = models.BooleanField(default=False)
+    is_parent = models.BooleanField(default=False)
+    is_student = models.BooleanField(default=False)
+
     objects = UserManager()
 
     EMAIL_FIELD = 'email'
@@ -64,7 +71,6 @@ class User(PermissionsMixin, AbstractBaseUser):
     REQUIRED_FIELDS = []
 
     class Meta:
-        db_table = 'user'
         verbose_name = 'کاربر'
         verbose_name_plural = 'کاربران'
 
@@ -73,6 +79,18 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     def get_short_name(self):
         return self.username
+
+    @property
+    def roles(self):
+        res = []
+        if self.is_teacher:
+            res.append(TEACHER_KEYWORD)
+        if self.is_parent:
+            res.append(PARENT_KEYWORD)
+        if self.is_student:
+            res.append(STUDENT_KEYWORD)
+
+        return res
 
 
 class AuthSms(models.Model):
@@ -92,7 +110,6 @@ class AuthSms(models.Model):
     objects = AuthSmsManager()
 
     class Meta:
-        db_table = 'auth_sms'
         verbose_name = 'پیامک ثبت نام'
         verbose_name_plural = 'پیامک های ثبت نام'
 
