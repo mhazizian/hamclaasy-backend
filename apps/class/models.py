@@ -7,4 +7,4 @@ from apps.user.models import User
 class Class(models.Model):
     owner = models.ForeignKey(User, on_delete=models.CASCADE)
     title = models.CharField(max_length=100)
-    create_date = models.DateTimeField('تاریخ ایجاد', default=timezone.now)
+    create_date = models.DateTimeField(default=timezone.now)
