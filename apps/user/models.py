@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-from __future__ import unicode_literals
-
 from datetime import timedelta
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.validators import UnicodeUsernameValidator
@@ -35,16 +32,15 @@ class User(PermissionsMixin, AbstractBaseUser):
         },
     )
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
-    email = models.EmailField(_('email address'), blank=True, null=True)
-    phone_number = models.CharField(
-        _('phone number'),
+    email = models.EmailField(blank=True, null=True)
+    mobile = models.CharField(
         unique=True,
         db_index=True,
         max_length=12,
         validators=[validators.MinLengthValidator(12)],
         null=True)
-    first_name = models.CharField(_('first name'), max_length=60, null=True, blank=True)
-    last_name = models.CharField(_('last name'), max_length=60, null=True, blank=True)
+    first_name = models.CharField(max_length=60, null=True, blank=True)
+    last_name = models.CharField(max_length=60, null=True, blank=True)
     is_staff = models.BooleanField(
         'staff status',
         default=False,
@@ -70,12 +66,9 @@ class User(PermissionsMixin, AbstractBaseUser):
     USERNAME_FIELD = 'username'
     REQUIRED_FIELDS = []
 
-    class Meta:
-        verbose_name = 'کاربر'
-        verbose_name_plural = 'کاربران'
-
     def get_full_name(self):
-        return self.username
+        full_name = '%s %s' % (self.first_name, self.last_name)
+        return full_name.strip()
 
     def get_short_name(self):
         return self.username
@@ -92,10 +85,27 @@ class User(PermissionsMixin, AbstractBaseUser):
 
         return res
 
+    @classmethod
+    def already_registered(cls, mobile):
+        return cls.objects.filter(mobile=mobile).exists()
+
+    @classmethod
+    def signup(cls, mobile, password, first_name=None, last_name=None,
+               gender=None, is_teacher=False, is_parent=False):
+        return cls.objects.create_user(
+            username=mobile,
+            mobile=mobile,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+            gender=gender,
+            is_teacher=is_teacher,
+            is_parent=is_parent
+        )
+
 
 class AuthSms(models.Model):
-    phone_number = models.CharField(
-        _('phone number'),
+    mobile = models.CharField(
         max_length=12,
         primary_key=True
     )
@@ -111,8 +121,8 @@ class AuthSms(models.Model):
 
     class Meta:
         db_table = 'user_auth_sms'
-        verbose_name = 'پیامک ثبت نام'
-        verbose_name_plural = 'پیامک های ثبت نام'
+        verbose_name = 'Auth SMS'
+        verbose_name_plural = 'Auth SMSs'
 
     def trigger(self):
         """
@@ -136,7 +146,7 @@ class AuthSms(models.Model):
 
     def _send_sms(self, set_sent_date=True):
         send_validate_code(
-            self.phone_number,
+            self.mobile,
             self.code
         )
         if set_sent_date:

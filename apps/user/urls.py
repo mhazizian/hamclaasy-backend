@@ -9,4 +9,6 @@ router.register(r'groups', views.GroupViewSet)
 
 urlpatterns = [
     url(r'^', include(router.urls)),
+    url(r'^mobile/(?P<mobile>[0-9]+)', views.AlreadyRegisteredView.as_view()),
+    url(r'^signup', views.SignUpView.as_view()),
 ]

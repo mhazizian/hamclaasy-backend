@@ -6,17 +6,23 @@ from django.contrib.auth.models import User, Group
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
-        fields = '__all__'
+        fields = ('id', 'mobile', 'first_name', 'last_name', 'gender',
+                  'is_teacher', 'is_parent')
+
+
+class SignUpSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = get_user_model()
+        fields = ('id', 'mobile', 'password', 'first_name', 'last_name', 'gender',
+                  'is_teacher', 'is_parent')
+        extra_kwargs = {'password': {'write_only': True}}
+
+    def create(self, validated_data):
+        user = get_user_model().signup(**validated_data)
+        return user
 
 
 class GroupSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Group
         fields = ('url', 'name')
-
-
-class SignUpSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = get_user_model()
-        fields = ('username', 'password')
-        write_only_fields = ('password',)

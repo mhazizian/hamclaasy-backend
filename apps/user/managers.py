@@ -3,12 +3,13 @@ import binascii
 import random
 import time
 
+import re
 from django.db import models
 from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
 
 from hamclassy import settings
-from utils import app_exceptions
+from utils import exc
 
 
 def represents_int(s):
@@ -25,66 +26,85 @@ def hash_password(created_date, password):
     return binascii.hexlify(res)
 
 
-def normalize_phone_number(phone_number):
+def normalize_mobile(mobile):
     """
-    Normalize the phone_number number.
+    Normalize the mobile number.
     """
-    if not represents_int(phone_number):
-        raise app_exceptions.InvalidPhoneNumberException(for_api=False)
+    if not represents_int(mobile):
+        raise exc.MobileInvalidException(False)
 
-    if len(phone_number) == 11 and phone_number[0] == '0':
-        phone_number = '98' + phone_number[1:]
-    if len(phone_number) == 10 and phone_number[0] == '9':
-        phone_number = '98' + phone_number[:]
-    if len(phone_number) != 12 or (not phone_number[:2] == '98'):
-        raise app_exceptions.InvalidPhoneNumberException(for_api=False)
-    return phone_number
+    if len(mobile) == 11 and mobile[0] == '0':
+        mobile = '98' + mobile[1:]
+    if len(mobile) == 10 and mobile[0] == '9':
+        mobile = '98' + mobile[:]
+    if len(mobile) != 12 or (not mobile[:2] == '98'):
+        raise exc.MobileInvalidException(False)
+    return mobile
+
+
+def normalize_email(email):
+    """
+    Normalize the email address by lowercasing the domain part of it.
+    """
+    if not email:
+        return None
+
+    try:
+        email_name, domain_part = email.strip().rsplit('@', 1)
+    except ValueError:
+        raise exc.EmailInvalidException(False)
+    else:
+        email = '@'.join([email_name, domain_part.lower()])
+
+    if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
+        raise exc.EmailInvalidException(False)
+    return email
 
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
-    def _create_user(self, username, password, email=None, phone_number=None, **extra_fields):
+    def _create_user(self, username, password, mobile=None, email=None, **extra_fields):
         """
-        Creates and saves a User with the given email and password.
+        Creates and saves a User with the given password, mobile and email.
         """
-        if email:
-            email = self.normalize_email(email)
-        if phone_number:
-            phone_number = normalize_phone_number(phone_number)
-
         username = self.model.normalize_username(username)
+
+        if mobile:
+            mobile = normalize_mobile(mobile)
+        if email:
+            email = normalize_email(email)
 
         now = timezone.now()
         user = self.model(username=username,
                           password=hash_password(now, password),
+                          mobile=mobile,
                           email=email,
-                          phone_number=phone_number,
                           create_date=now,
                           **extra_fields)
-        # user.set_password(password)
         user.save(using=self._db)
         return user
 
-    def create_user(self, username, password=None, email=None, phone_number=None, **extra_fields):
+    def create_user(self, username, password=None, **extra_fields):
         extra_fields.setdefault('is_staff', False)
         extra_fields.setdefault('is_superuser', False)
         extra_fields.setdefault('is_active', False)
 
-        return self._create_user(username, password, email, phone_number, **extra_fields)
+        return self._create_user(username, password, **extra_fields)
 
-    def create_superuser(self, username, password, email=None, phone_number=None, **extra_fields):
+    def create_superuser(self, username, password, **extra_fields):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('is_active', True)
-        # email = input('email: ')
+        mobile = input('Mobile: ')
+        email = input('Email: ')
 
         if extra_fields.get('is_staff') is not True:
             raise ValueError('Superuser must have is_staff=True.')
         if extra_fields.get('is_superuser') is not True:
             raise ValueError('Superuser must have is_superuser=True.')
 
-        return self._create_user(username, password, email, phone_number, **extra_fields)
+        return self._create_user(username, password, mobile, email, **extra_fields)
 
 
 class AuthSmsManager(models.Manager):
@@ -97,15 +117,15 @@ class AuthSmsManager(models.Manager):
         """
         return str(random.randint(10000, 99999))
 
-    def _create_phone_number(self, phone_number, send_sms=False, **extra_fields):
+    def _create_mobile(self, mobile, send_sms=False, **extra_fields):
         """
-        Creates and saves a PhoneNumber with the given phone_number.
-        in case send_sms=True, also send activation code to given phone_number
+        Creates and saves a PhoneNumber with the given mobile.
+        in case send_sms=True, also send activation code to given mobile
         """
-        phone_number = normalize_phone_number(phone_number)
+        mobile = normalize_mobile(mobile)
 
         phone = self.model(
-            phone_number=phone_number,
+            mobile=mobile,
             code=self.get_validation_code(),
             **extra_fields,
         )
@@ -114,5 +134,5 @@ class AuthSmsManager(models.Manager):
             phone._send_sms(set_sent_date=True)
         return phone
 
-    def create(self, phone_number, send_sms=False, **extra_fields):
-        return self._create_phone_number(phone_number, send_sms, **extra_fields)
+    def create(self, mobile, send_sms=False, **extra_fields):
+        return self._create_mobile(mobile, send_sms, **extra_fields)

@@ -1,7 +1,7 @@
 from django.http import JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 
-from utils.app_exceptions import AppException
+from utils.exc import AppException
 
 
 class ExceptionMiddleware(MiddlewareMixin):

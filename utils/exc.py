@@ -1,0 +1,46 @@
+class AppException(Exception):
+    code = 0
+    message = ''
+    status = 0
+
+    def __init__(self, for_api=True):
+        self.for_api = for_api
+
+    def __str__(self):
+        return '{}-{}'.format(self.code, self.message)
+
+
+class UsernameAlreadyTakenException(AppException):
+    code = 1001
+    message = 'That username is already taken'
+    status = 409
+
+
+class MobileAlreadyTakenException(AppException):
+    code = 1002
+    message = 'That mobile is already taken'
+    status = 409
+
+
+class EmailAlreadyTakenException(AppException):
+    code = 1003
+    message = 'That email is already taken'
+    status = 409
+
+
+class MobileInvalidException(AppException):
+    code = 1004
+    message = 'The mobile number is not valid'
+    status = 400
+
+
+class EmailInvalidException(AppException):
+    code = 1005
+    message = 'The email is not valid'
+    status = 400
+
+
+class SmsServerNotRespondingException(AppException):
+    code = 1006
+    message = 'Sms Server is not responding'
+    status = 503

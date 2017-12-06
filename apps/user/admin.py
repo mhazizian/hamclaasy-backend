@@ -7,7 +7,7 @@ class UserAdmin(admin.ModelAdmin):
 
 
 class AuthSmsAdmin(admin.ModelAdmin):
-    list_display = ('phone_number', 'code', 'sent_date', 'is_registered')
+    list_display = ('mobile', 'code', 'sent_date', 'is_registered')
 
 
 admin.site.register(User, UserAdmin)
