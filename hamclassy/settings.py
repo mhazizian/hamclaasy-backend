@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'oauth2_provider',
 
     'apps.user',
+    'apps.class',
 ]
 
 AUTH_USER_MODEL = 'user.User'
