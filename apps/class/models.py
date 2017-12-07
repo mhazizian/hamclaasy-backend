@@ -15,6 +15,7 @@ GENDER_CHOICES = (
 class Class(models.Model):
     title = models.CharField(max_length=100)
     create_date = models.DateTimeField(default=timezone.now)
+<<<<<<< HEAD
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
 
     owner = models.ForeignKey(
@@ -39,3 +40,5 @@ class Class(models.Model):
     # avatart = models.ImageField()
 
     objects = ClassManager()
+=======
+>>>>>>> 6ad725b406f9b2c84c126e22b70a2dfccc6454bf
