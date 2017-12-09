@@ -3,8 +3,7 @@ from hamclassy import settings
 import requests
 
 
-def send_validate_code(mobile, code):
-    # type: (str, str) -> bool
+def sms_send(mobile, code):
     r = requests.post(
         settings.SMS_SERVER_ADDR,
         {
@@ -17,12 +16,16 @@ def send_validate_code(mobile, code):
     )
 
     res = r.json()
+    status = res['status']
 
-    if res['status'] < 0:
+    if status < 0:
         return True
-    if res['status'] == 103 or res['status'] == 1 or res['status'] == 2:
-        raise exc.MobileInvalidException
-    if res['status'] == 15:
-        raise exc.SmsServerNotRespondingException(for_api=False)
 
-    raise exc.SmsServerNotRespondingException(for_api=False)
+    # TODO: implement strategy to resend sms
+    print('SMS response status code: {}'.format(status))
+    if status == 103 or status == 1 or status == 2:
+        raise exc.MobileInvalidException(False)
+    if status == 15:
+        raise exc.SmsServerNotRespondingException(False)
+
+    raise exc.SmsServerNotRespondingException(False)

@@ -1,3 +1,4 @@
+import random
 from datetime import timedelta
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.validators import UnicodeUsernameValidator
@@ -6,8 +7,9 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
+from utils.common import get_random_5_digit
 from .managers import UserManager, AuthSmsManager
-from utils.sms import send_validate_code
+from utils.sms import sms_send
 from utils import exc
 
 GENDER_CHOICES = (
@@ -159,10 +161,106 @@ class AuthSms(models.Model):
         self.code = AuthSmsManager.get_validation_code()
 
     def _send_sms(self, set_sent_date=True):
-        send_validate_code(
+        sms_send(
             self.mobile,
             self.code
         )
         if set_sent_date:
             self.sent_date = timezone.now()
             self.save()
+
+
+# ########################################
+# ########################################
+# ########### Verification Code ##########
+# ########################################
+# ########################################
+class BaseVerificationCode(models.Model):
+    """Base Verification Code"""
+
+    code_range = (10000, 99999)
+    expiry_duration = timezone.timedelta(minutes=10)
+    min_regeneration_interval = timezone.timedelta(minutes=5)
+    limit_number = 100
+    code_length = 5
+    sms_message = '{}'
+
+    identity = models.CharField(max_length=254, unique=True)
+    create_date = models.DateTimeField(default=timezone.now)
+    last_generated_date = models.DateTimeField(default=timezone.now)
+    _code = models.PositiveIntegerField(
+        validators=[
+            validators.MinValueValidator(10000),
+            validators.MaxValueValidator(99999)
+        ],
+        default=get_random_5_digit, )
+    produced_count = models.PositiveIntegerField(default=1)
+    is_used = models.BooleanField(default=False)
+
+    @property
+    def code(self):
+        return self._code
+
+    @code.setter
+    def code(self, value):
+        self.produced_count += 1
+        self._code = value
+
+    def __str__(self):
+        return self.identity + ', ' + str(self.last_generated_date)
+
+    def generate_code(self):
+        return random.randint(*self.code_range)
+
+    def is_expired(self):
+        return self.last_generated_date < timezone.now() - self.expiry_duration
+
+    def check_reached_limitation_number(self):
+        return self.produced_count >= self.limit_number
+
+    def check_reached_limitation_time(self):
+        return self.last_generated_date > timezone.now() - self.min_regeneration_interval
+
+    def has_regenerate_permission(self):
+        return (
+            not self.check_reached_limitation_number() and
+            not self.check_reached_limitation_time()
+        )
+
+    def regenerate(self):
+        self.code = self.generate_code()
+        self.is_used = False
+        self.last_generated_date = timezone.now()
+        self.save()
+
+    def get_expiration_date_time(self):
+        return self.last_generated_date + self.expiry_duration
+
+    def send_via_sms(self):
+        try:
+            sms_response = sms_send(self.identity,
+                                    self.sms_message.format(self.code))
+        except Exception as e:
+            # TODO: implement strategy to resend sms
+            print(repr(e))
+        else:
+            print(sms_response)
+
+    class Meta:
+        abstract = True
+
+
+class MobileVerificationCode(BaseVerificationCode):
+    """MobileVerificationCode for user registration"""
+    sms_message = 'ورود شما را به همکلاسی خوش‌آمد می‌گوییم\nکد فعال سازی شما: {}'
+
+    class Meta:
+        db_table = 'user_mobile_verification_code'
+
+
+class MobileResetCode(BaseVerificationCode):
+    """MobileResetCode for user mobile rest """
+    sms_message = 'کد جدید شما: {}'
+
+    class Meta:
+        db_table = 'user_mobile_reset_code'
