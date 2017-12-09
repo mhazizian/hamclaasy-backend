@@ -120,61 +120,6 @@ class User(PermissionsMixin, AbstractBaseUser):
         )
 
 
-class AuthSms(models.Model):
-    mobile = models.CharField(
-        max_length=12,
-        primary_key=True
-    )
-    sent_date = models.DateTimeField(
-        _('last sent sms time'),
-        default=timezone.now
-    )
-
-    code = models.CharField(_('security code'), max_length=6)
-    is_registered = models.BooleanField(default=False)
-
-    objects = AuthSmsManager()
-
-    class Meta:
-        db_table = 'user_auth_sms'
-        verbose_name = 'Auth SMS'
-        verbose_name_plural = 'Auth SMSs'
-
-    def trigger(self):
-        """
-        In case last sms were sent in less than 30 sec ago,
-            no action will be taken
-        In case last sms were sent in less than 10 mins ago,
-            the validation code will not change.
-
-        else we will have new validation code.
-        """
-        now = timezone.now()
-        if now - self.sent_date < timedelta(seconds=30):
-            return
-        if now - self.sent_date > timedelta(seconds=600):
-            self._re_init()
-
-        self._send_sms(set_sent_date=True)
-
-    def _re_init(self):
-        self.code = AuthSmsManager.get_validation_code()
-
-    def _send_sms(self, set_sent_date=True):
-        sms_send(
-            self.mobile,
-            self.code
-        )
-        if set_sent_date:
-            self.sent_date = timezone.now()
-            self.save()
-
-
-# ########################################
-# ########################################
-# ########### Verification Code ##########
-# ########################################
-# ########################################
 class BaseVerificationCode(models.Model):
     """Base Verification Code"""
 
