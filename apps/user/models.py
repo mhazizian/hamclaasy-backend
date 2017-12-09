@@ -8,6 +8,7 @@ from django.utils.translation import ugettext_lazy as _
 
 from .managers import UserManager, AuthSmsManager
 from utils.sms import send_validate_code
+from utils import exc
 
 GENDER_CHOICES = (
     ('M', 'Male'),
@@ -56,6 +57,13 @@ class User(PermissionsMixin, AbstractBaseUser):
     )
     create_date = models.DateTimeField(_('create date'))
 
+    _parent = models.ForeignKey(
+        "User",
+        related_name="childes",
+        blank=True,
+        null=True,
+    )
+
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
     is_student = models.BooleanField(default=False)
@@ -72,6 +80,12 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     def get_short_name(self):
         return self.username
+
+    @property
+    def parent(self):
+        if self.is_student:
+            return self._parent
+        raise exc.UserShouldBeStudentException(False)
 
     @property
     def roles(self):
