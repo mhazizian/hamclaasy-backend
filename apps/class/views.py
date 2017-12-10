@@ -3,8 +3,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .serializers import ClassSerializer
-from apps.user.permissions import TeacherPermission
-from .permissions import ClassPermission
+from apps.user.permissions import TeacherPermission, ClassPermission
 from .models import Class
 
 
@@ -29,6 +28,7 @@ class ClassList(APIView):
 
 
 class ClassDetail(APIView):
+
     """
     Retrieve, update or delete a class instance.
     """
