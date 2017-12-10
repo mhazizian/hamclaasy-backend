@@ -10,6 +10,20 @@ class UserSerializer(serializers.ModelSerializer):
                   'is_teacher', 'is_parent')
 
 
+class BaseUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = get_user_model()
+        fields = ('id', 'first_name', 'last_name')
+
+
+class StudentSerializer(serializers.ModelSerializer):
+    parent = BaseUserSerializer(many=False)
+
+    class Meta:
+        model = get_user_model()
+        fields = ('id', 'first_name', 'last_name', 'parent')
+
+
 class SignUpSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
