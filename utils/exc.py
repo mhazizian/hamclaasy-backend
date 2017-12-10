@@ -44,3 +44,15 @@ class SmsServerNotRespondingException(AppException):
     code = 1006
     message = 'Sms Server is not responding'
     status = 503
+
+
+class UserShouldBeStudentException(AppException):
+    code = 1007
+    message = 'Only students can access this field'
+    status = 403
+
+
+class StudentIsNotInClassException(AppException):
+    code = 1008
+    message = "Student has not joined the class"
+    status = 400
