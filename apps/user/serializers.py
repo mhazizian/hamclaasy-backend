@@ -2,6 +2,8 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User, Group
 
+from apps.user.models import ActivationCode
+
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -28,7 +30,7 @@ class SignUpSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ('id', 'mobile', 'password', 'first_name', 'last_name', 'gender',
-                  'is_teacher', 'is_parent')
+                  'is_teacher', 'is_parent', )
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):

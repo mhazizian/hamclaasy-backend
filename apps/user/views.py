@@ -7,6 +7,7 @@ from oauth2_provider.contrib.rest_framework import TokenHasScope
 from rest_framework.views import APIView
 
 from .serializers import UserSerializer, GroupSerializer, SignUpSerializer
+from .models import User, ActivationCode
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -39,6 +40,31 @@ class AlreadyRegisteredView(APIView):
             'already_registered': get_user_model().already_registered(mobile)
         }
         return Response(data=data, status=status.HTTP_200_OK)
+
+
+class MobileVerificationView(APIView):
+    """
+    API endpoint for mobile verification
+    """
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request, mobile, format=None):
+        activation_code, created = ActivationCode.objects.get_or_create(identity=mobile)
+        if not created:
+            if activation_code.has_regenerate_permission():
+                activation_code.regenerate()
+            else:
+                return Response(status=status.HTTP_429_TOO_MANY_REQUESTS)
+
+        expires_at = activation_code.get_expiration_date_time()
+        response = {
+            'mobile': mobile,
+            'expires_at': expires_at,
+            'code': activation_code.code,  # since we have no mail/sms server
+        }
+
+        # code.send_via_sms()
+        return Response(data=response, status=status.HTTP_200_OK)
 
 
 class SignUpView(APIView):

@@ -125,7 +125,7 @@ class BaseVerificationCode(models.Model):
 
     code_range = (10000, 99999)
     expiry_duration = timezone.timedelta(minutes=10)
-    min_regeneration_interval = timezone.timedelta(minutes=5)
+    min_regeneration_interval = timezone.timedelta(minutes=1)
     limit_number = 100
     code_length = 5
     sms_message = '{}'
@@ -195,12 +195,12 @@ class BaseVerificationCode(models.Model):
         abstract = True
 
 
-class MobileVerificationCode(BaseVerificationCode):
-    """MobileVerificationCode for user registration"""
+class ActivationCode(BaseVerificationCode):
+    """ActivationCode for user registration"""
     sms_message = 'ورود شما را به همکلاسی خوش‌آمد می‌گوییم\nکد فعال سازی شما: {}'
 
     class Meta:
-        db_table = 'user_mobile_verification_code'
+        db_table = 'user_activation_code'
 
 
 class MobileResetCode(BaseVerificationCode):

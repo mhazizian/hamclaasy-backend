@@ -1,12 +1,12 @@
 from django.contrib import admin
-from .models import User, MobileVerificationCode, MobileResetCode
+from .models import User, ActivationCode, MobileResetCode
 
 
 class UserAdmin(admin.ModelAdmin):
     list_display = ('username', 'first_name', 'last_name', 'gender', 'is_active', 'create_date')
 
 
-class MobileVerificationCodeAdmin(admin.ModelAdmin):
+class ActivationCodeAdmin(admin.ModelAdmin):
     pass
 
 
@@ -15,5 +15,5 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
 
 
 admin.site.register(User, UserAdmin)
-admin.site.register(MobileVerificationCode, MobileVerificationCodeAdmin)
+admin.site.register(ActivationCode, ActivationCodeAdmin)
 admin.site.register(MobileResetCode, MobileResetCodeAdmin)
