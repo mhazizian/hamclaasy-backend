@@ -28,7 +28,7 @@ SMS_SERVER_USERNAME = os.environ.get('HAMCLASSY_SMS_USERNAME')
 SMS_SERVER_PASS = os.environ.get('HAMCLASSY_SMS_PASS')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = []
 
