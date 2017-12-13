@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 
-from rest_framework import viewsets, permissions, status
+from rest_framework import viewsets, permissions, status, generics
 from rest_framework.response import Response
 from oauth2_provider.contrib.rest_framework import TokenHasScope
 from rest_framework.views import APIView
@@ -67,15 +67,9 @@ class MobileVerificationView(APIView):
         return Response(data=response, status=status.HTTP_200_OK)
 
 
-class SignUpView(APIView):
+class SignUpView(generics.CreateAPIView):
     """
     API endpoint for signup
     """
     permission_classes = (permissions.AllowAny,)
-
-    def post(self, request, format=None):
-        serializer = SignUpSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    serializer_class = SignUpSerializer
