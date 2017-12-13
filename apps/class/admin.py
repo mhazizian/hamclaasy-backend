@@ -5,7 +5,7 @@ from .models import Class, ClassStudentMembership
 # Register your models here.
 
 class ClassAdmin(admin.ModelAdmin):
-    list_display = ('title', 'gender', 'owner', 'std_count', 'create_date')
+    list_display = ('title', 'gender', 'grade', 'owner', 'std_count', 'create_date')
 
     readonly_fields = ('std_count',)
 

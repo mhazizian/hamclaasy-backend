@@ -56,3 +56,26 @@ class StudentIsNotInClassException(AppException):
     code = 1008
     message = "Student has not joined the class"
     status = 400
+
+
+class UserGenderDoenNotMatchWithClassException(AppException):
+    code = 1009
+    message = "student gender doesn't match with class gender"
+    status = 400
+
+
+class UserIsNotStudentException(AppException):
+    code = 1010
+    message = "given user isn't registered as student"
+    status = 400
+
+
+class ClassNotFoundException(AppException):
+    code = 1011
+    message = "Class not found."
+    status = 404
+
+class UserNotFoundException(AppException):
+    code = 1012
+    message = "User not found."
+    status = 404

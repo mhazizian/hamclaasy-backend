@@ -10,9 +10,9 @@ from .managers import ClassManager
 
 
 class ClassJoinMethod(Enum):
-    BY_STUDENT = "S"
-    BY_PARENT = "P"
-    BY_TEACHER = "T"
+    BY_STUDENT = 'S'
+    BY_PARENT = 'P'
+    BY_TEACHER = 'T'
 
     @classmethod
     def choices(cls):
@@ -71,15 +71,37 @@ class Class(models.Model):
     objects = ClassManager()
 
     def student_add(self, student, class_join_method):
+        if not student.is_student:
+            raise exc.UserIsNotStudentException
+
         if not self.students.filter(id=student.id).exists():
+            self.gender_match(self, student)
             ClassStudentMembership.create(student, self, class_join_method)
 
     def student_remove(self, student):
         try:
             membership = ClassStudentMembership.objects.get(kelaas=self, student=student)
-            membership.delete()
         except ClassStudentMembership.DoesNotExist:
             raise exc.StudentIsNotInClassException()
+
+        membership.delete()
+
+    @staticmethod
+    def add_student(invite_code, student, class_join_method):
+        try:
+            kelaas = Class.objects.get(invite_code=invite_code)
+        except Class.DoesNotExist:
+            raise exc.ClassNotFoundException
+
+        kelaas.student_add(student, class_join_method)
+        return kelaas
+
+    @classmethod
+    def gender_match(cls, kelaas, user):
+        if kelaas.gender == 'B':
+            return
+        if not kelaas.gender == user.gender:
+            raise exc.UserGenderDoenNotMatchWithClassException
 
     def __str__(self):
         return self.title + " " + self.grade

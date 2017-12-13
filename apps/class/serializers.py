@@ -3,12 +3,36 @@ from .models import Class
 from apps.user.serializers import StudentSerializer, BaseUserSerializer
 
 
-class ClassSerializer(serializers.ModelSerializer):
+class TeacherClassSerializer(serializers.ModelSerializer):
     students = StudentSerializer(many=True, read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'create_date', 'invite_code', 'gender', 'owner', 'students',)
+        fields = ('id', 'title', 'grade', 'create_date', 'invite_code', 'gender', 'owner', 'students',)
 
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code',)
+
+
+class StudentClassSerializer(serializers.ModelSerializer):
+    owner = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = Class
+        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+
+        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+
+
+class ParentClassSerializer(serializers.ModelSerializer):
+    owner = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = Class
+        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+
+        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+
+
+class JoinClassSerializer(serializers.Serializer):
+    invite_code = serializers.CharField(label='Invite code for Class', max_length=10)
