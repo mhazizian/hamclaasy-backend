@@ -106,8 +106,15 @@ class User(PermissionsMixin, AbstractBaseUser):
         return cls.objects.filter(mobile=mobile).exists()
 
     @classmethod
-    def signup(cls, mobile, password, first_name=None, last_name=None,
+    def signup(cls, mobile, password, code, first_name=None, last_name=None,
                gender=None, is_teacher=False, is_parent=False):
+
+        try:
+            activation_code = ActivationCode.objects.get(identity=mobile)
+        except ActivationCode.DoesNotExist:
+            raise exc.ActivationCodeIsNotValidException
+        activation_code.is_valid(code, raise_exception=True)
+
         return cls.objects.create_user(
             username=mobile,
             mobile=mobile,
@@ -201,6 +208,16 @@ class ActivationCode(BaseVerificationCode):
 
     class Meta:
         db_table = 'user_activation_code'
+
+    def is_valid(self, code, raise_exception=True):
+        if self.get_expiration_date_time() < timezone.now():
+            raise exc.ActivationCodeIsExpiredException
+
+        if str(self.code) != code:
+            if raise_exception:
+                raise exc.ActivationCodeIsNotValidException
+            return False
+        return True
 
 
 class MobileResetCode(BaseVerificationCode):

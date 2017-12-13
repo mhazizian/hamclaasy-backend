@@ -46,36 +46,48 @@ class SmsServerNotRespondingException(AppException):
     status = 503
 
 
-class UserShouldBeStudentException(AppException):
+class ActivationCodeIsNotValidException(AppException):
     code = 1007
+    message = "Given activation code isn't valid."
+    status = 404
+
+class ActivationCodeIsExpiredException(AppException):
+    code = 1014
+    message = "Given activation is expired."
+    status = 404
+
+
+class UserShouldBeStudentException(AppException):
+    code = 1008
     message = 'Only students can access this field'
     status = 403
 
 
 class StudentIsNotInClassException(AppException):
-    code = 1008
+    code = 1009
     message = "Student has not joined the class"
     status = 400
 
 
 class UserGenderDoenNotMatchWithClassException(AppException):
-    code = 1009
+    code = 1010
     message = "student gender doesn't match with class gender"
     status = 400
 
 
 class UserIsNotStudentException(AppException):
-    code = 1010
+    code = 1011
     message = "given user isn't registered as student"
     status = 400
 
 
 class ClassNotFoundException(AppException):
-    code = 1011
+    code = 1012
     message = "Class not found."
     status = 404
 
+
 class UserNotFoundException(AppException):
-    code = 1012
+    code = 1013
     message = "User not found."
     status = 404
