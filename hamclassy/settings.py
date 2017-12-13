@@ -30,7 +30,7 @@ SMS_SERVER_PASS = os.environ.get('HAMCLASSY_SMS_PASS')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['82.102.12.207', '94.182.227.193']
 
 
 # Application definition
