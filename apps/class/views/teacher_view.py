@@ -11,7 +11,6 @@ class TeacherClassList(generics.ListCreateAPIView):
     permission_classes = (TeacherPermission,)
     serializer_class = TeacherClassSerializer
 
-
     def get_queryset(self):
         user = self.request.user
         return user.owned_classes.all()
@@ -32,10 +31,10 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_update(self, serializer):
         """
-        update kelaas basic info only when there is no student inside it.
+        update class basic info only when there is no student inside it.
         """
-        kelaas = self.get_object()
-        if kelaas.students.count() == 0:
+        klass = self.get_object()
+        if klass.students.count() == 0:
             serializer.save()
 
     def perform_destroy(self, instance):

@@ -5,21 +5,21 @@ from django.utils.crypto import get_random_string
 class ClassManager(models.Manager):
     use_in_migrations = False
 
-    def _create_kelaas(self, title, owner, gender, inv_code, **extra_fields):
-        kelass = self.model(
+    def _create_class(self, title, owner, gender, inv_code, **extra_fields):
+        klass = self.model(
             title=title,
             gender=gender,
             owner=owner,
             invite_code=inv_code,
             **extra_fields,
         )
-        kelass.save(using=self._db)
-        return kelass
+        klass.save(using=self._db)
+        return klass
 
     def create(self, title, owner, gender, **extra_fields):
         inv_code = self.generate_invite_code()
 
-        return self._create_kelaas(title, owner, gender, inv_code, **extra_fields)
+        return self._create_class(title, owner, gender, inv_code, **extra_fields)
 
     def generate_invite_code(self):
         invite_code = self._gen_inv_code()

@@ -38,6 +38,7 @@ GRADE_CHOICES = (
     ('E4', "4th grade on elementarySchool"),
     ('E5', "5th grade on elementarySchool"),
     ('E6', "6th grade on elementarySchool"),
+    ('SE', "Something else"),
 )
 
 
@@ -80,7 +81,7 @@ class Class(models.Model):
 
     def student_remove(self, student):
         try:
-            membership = ClassStudentMembership.objects.get(kelaas=self, student=student)
+            membership = ClassStudentMembership.objects.get(klass=self, student=student)
         except ClassStudentMembership.DoesNotExist:
             raise exc.StudentIsNotInClassException()
 
@@ -89,18 +90,18 @@ class Class(models.Model):
     @staticmethod
     def add_student(invite_code, student, class_join_method):
         try:
-            kelaas = Class.objects.get(invite_code=invite_code)
+            klass = Class.objects.get(invite_code=invite_code)
         except Class.DoesNotExist:
             raise exc.ClassNotFoundException
 
-        kelaas.student_add(student, class_join_method)
-        return kelaas
+        klass.student_add(student, class_join_method)
+        return klass
 
     @classmethod
-    def gender_match(cls, kelaas, user):
-        if kelaas.gender == 'B':
+    def gender_match(cls, klass, user):
+        if klass.gender == 'B':
             return
-        if not kelaas.gender == user.gender:
+        if not klass.gender == user.gender:
             raise exc.UserGenderDoenNotMatchWithClassException
 
     def __str__(self):
@@ -108,16 +109,16 @@ class Class(models.Model):
 
 
 class ClassStudentMembership(models.Model):
-    kelaas = models.ForeignKey(Class, on_delete=models.CASCADE)
+    klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
 
     joined_date = models.DateTimeField(default=timezone.now)
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
 
     @classmethod
-    def create(cls, student, kelaas, join_method):
+    def create(cls, student, klass, join_method):
         class_student = ClassStudentMembership(
-            kelaas=kelaas,
+            klass=klass,
             student=student,
             join_method=join_method,
         )
@@ -125,4 +126,4 @@ class ClassStudentMembership(models.Model):
 
     class Meta:
         db_table = 'class_class_student_membership'
-        unique_together = ("kelaas", "student")
+        unique_together = ("klass", "student")

@@ -48,13 +48,13 @@ class ParentJoinClass(GenericAPIView):
         serializer = JoinClassSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        kelaas = Class.add_student(
+        klass = Class.add_student(
             invite_code=serializer['invite_code'].value,
             student=self.get_object(),
             class_join_method=ClassJoinMethod.BY_PARENT.value
         )
 
         return Response(
-            ParentClassSerializer(instance=kelaas).data,
+            ParentClassSerializer(instance=klass).data,
             status=status.HTTP_200_OK
         )

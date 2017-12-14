@@ -37,13 +37,13 @@ class StudentJoinClass(APIView):
     def post(self, request):
         serializer = JoinClassSerializer(data=request.data)
         if serializer.is_valid():
-            kelaas = Class.add_student(
+            klass = Class.add_student(
                 invite_code=serializer['invite_code'].value,
                 student=request.user,
                 class_join_method=ClassJoinMethod.BY_STUDENT.value
             )
             return Response(
-                StudentClassSerializer(instance=kelaas).data,
+                StudentClassSerializer(instance=klass).data,
                 status=status.HTTP_200_OK
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

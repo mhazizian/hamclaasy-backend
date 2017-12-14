@@ -14,7 +14,7 @@ class ClassAdmin(admin.ModelAdmin):
 
 
 class ClassStudentMembershipAdmin(admin.ModelAdmin):
-    list_display = ('kelaas', 'student', 'joined_date', 'join_method')
+    list_display = ('klass', 'student', 'joined_date', 'join_method')
 
 
 admin.site.register(Class, ClassAdmin)
