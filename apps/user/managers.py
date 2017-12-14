@@ -2,13 +2,13 @@ import hashlib
 import binascii
 import random
 import time
+import os
 
 import re
 from django.db import models
 from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
 
-from hamclassy import settings
 from utils import exc
 
 
@@ -21,7 +21,7 @@ def represents_int(s):
 
 
 def hash_password(created_date, password):
-    salt = settings.PUB_SALT + str(time.mktime(created_date.timetuple()))[:-2]
+    salt = os.environ.get('PUB_SALT') + str(time.mktime(created_date.timetuple()))[:-2]
     res = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
     return binascii.hexlify(res)
 
