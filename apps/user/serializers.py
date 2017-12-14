@@ -5,25 +5,24 @@ from django.contrib.auth.models import User, Group
 from apps.user.models import ActivationCode
 
 
-class UserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = get_user_model()
-        fields = ('id', 'mobile', 'first_name', 'last_name', 'gender',
-                  'is_teacher', 'is_parent')
-
-
 class BaseUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name')
+        fields = ('id', 'first_name', 'last_name', 'gender')
 
 
-class StudentSerializer(serializers.ModelSerializer):
+class UserSerializer(BaseUserSerializer):
+    class Meta:
+        model = get_user_model()
+        fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent')
+
+
+class StudentSerializer(BaseUserSerializer):
     parent = BaseUserSerializer(many=False)
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'parent')
+        fields = BaseUserSerializer.Meta.fields + ('parent',)
 
 
 class SignUpSerializer(serializers.ModelSerializer):
@@ -32,7 +31,7 @@ class SignUpSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ('id', 'mobile', 'password', 'first_name', 'last_name', 'gender',
-                  'is_teacher', 'is_parent', 'code', )
+                  'is_teacher', 'is_parent', 'code',)
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):
