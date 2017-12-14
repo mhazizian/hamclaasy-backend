@@ -153,6 +153,13 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.11/howto/static-files/
-STATIC_URL = '/static/'
+STATIC_URL = os.environ.get('HAMCLASSY_STATIC_URL', '/static/')
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = os.environ.get('HAMCLASSY_MEDIA_URL', '/media/')
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # MB
