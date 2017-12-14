@@ -33,6 +33,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         error_messages={
             'unique': _("A user with that username already exists."),
         },
+        null=True
     )
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
     email = models.EmailField(blank=True, null=True)
