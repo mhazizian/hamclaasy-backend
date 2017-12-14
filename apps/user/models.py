@@ -58,7 +58,7 @@ class User(PermissionsMixin, AbstractBaseUser):
             'Unselect this instead of deleting accounts.'
         ),
     )
-    create_date = models.DateTimeField(_('create date'))
+    create_date = models.DateTimeField(_('create date'), default=timezone.now)
 
     _parent = models.ForeignKey(
         "User",
@@ -101,6 +101,19 @@ class User(PermissionsMixin, AbstractBaseUser):
             res.append(STUDENT_KEYWORD)
 
         return res
+
+    def create_child(self, first_name, last_name, gender):
+        child = User(
+            first_name=first_name,
+            last_name=last_name,
+            gender=gender,
+            username=None,
+            mobile=None,
+            _parent=self,
+            is_student=True
+        )
+        child.save()
+        return child
 
     @classmethod
     def already_registered(cls, mobile):

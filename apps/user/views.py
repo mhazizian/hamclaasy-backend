@@ -6,7 +6,8 @@ from rest_framework.response import Response
 from oauth2_provider.contrib.rest_framework import TokenHasScope
 from rest_framework.views import APIView
 
-from .serializers import UserSerializer, GroupSerializer, SignUpSerializer
+from apps.user.permissions import ParentPermission
+from .serializers import UserSerializer, GroupSerializer, SignUpSerializer, BaseUserSerializer
 from .models import User, ActivationCode
 
 
@@ -73,3 +74,19 @@ class SignUpView(generics.CreateAPIView):
     """
     permission_classes = (permissions.AllowAny,)
     serializer_class = SignUpSerializer
+
+
+class ChildesView(generics.ListCreateAPIView):
+    """
+    API endpoint for creating new child.
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = BaseUserSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        return user.childes.all()
+
+    def perform_create(self, serializer):
+        parent = self.request.user
+        child = parent.create_child(**serializer.validated_data)
