@@ -189,14 +189,7 @@ class BaseVerificationCode(models.Model):
         return self.last_generated_date + self.expiry_duration
 
     def send_via_sms(self):
-        try:
-            sms_response = sms_send(self.identity,
-                                    self.sms_message.format(self.code))
-        except Exception as e:
-            # TODO: implement strategy to resend sms
-            print(repr(e))
-        else:
-            print(sms_response)
+        sms_send(self.identity, self.code)
 
     class Meta:
         abstract = True
@@ -204,7 +197,7 @@ class BaseVerificationCode(models.Model):
 
 class ActivationCode(BaseVerificationCode):
     """ActivationCode for user registration"""
-    sms_message = 'ورود شما را به همکلاسی خوش‌آمد می‌گوییم\nکد فعال سازی شما: {}'
+    sms_message = 'لطفا جهت ورود به «هم‌كلاسي» از كد {} استفاده نماييد.'
 
     class Meta:
         db_table = 'user_activation_code'

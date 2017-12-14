@@ -23,6 +23,8 @@ def sms_send(mobile, code):
 
     # TODO: implement strategy to resend sms
     print('SMS response status code: {}'.format(status))
+    print(r.text)
+
     if status == 103 or status == 1 or status == 2:
         raise exc.MobileInvalidException(False)
     if status == 15:
