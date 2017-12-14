@@ -27,10 +27,12 @@ class StudentSerializer(serializers.ModelSerializer):
 
 
 class SignUpSerializer(serializers.ModelSerializer):
+    code = serializers.CharField(max_length=10, write_only=True)
+
     class Meta:
         model = get_user_model()
         fields = ('id', 'mobile', 'password', 'first_name', 'last_name', 'gender',
-                  'is_teacher', 'is_parent', )
+                  'is_teacher', 'is_parent', 'code', )
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):
