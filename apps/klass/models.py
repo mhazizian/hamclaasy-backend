@@ -125,5 +125,5 @@ class ClassStudentMembership(models.Model):
         class_student.save()
 
     class Meta:
-        db_table = 'class_class_student_membership'
+        db_table = 'klass_class_student_membership'
         unique_together = ("klass", "student")
