@@ -2,7 +2,6 @@ from django.conf.urls import url, include
 from django.contrib import admin
 from rest_framework import routers
 
-
 admin.site.site_header = 'مدیریت سایت'
 admin.site.index_title = 'داشبورد'
 admin.site.site_title = 'مدیریت سایت'
@@ -17,5 +16,5 @@ urlpatterns = [
 
     url(r'^', include('apps.core.urls', namespace='core')),
     url(r'^api/users/', include('apps.user.urls', namespace='user')),
-    url(r'^api/classes/', include('apps.class.urls', namespace='class')),
+    url(r'^api/classes/', include('apps.klass.urls', namespace='klass')),
 ]

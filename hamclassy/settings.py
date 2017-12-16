@@ -28,7 +28,7 @@ SMS_SERVER_USERNAME = os.environ.get('HAMCLASSY_SMS_USERNAME')
 SMS_SERVER_PASS = os.environ.get('HAMCLASSY_SMS_PASS')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['82.102.12.207', '94.182.227.193']
 
@@ -46,7 +46,7 @@ INSTALLED_APPS = [
     'oauth2_provider',
 
     'apps.user',
-    'apps.class',
+    'apps.klass',
 ]
 
 AUTH_USER_MODEL = 'user.User'
