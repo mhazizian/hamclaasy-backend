@@ -30,7 +30,7 @@ SMS_SERVER_PASS = os.environ.get('HAMCLASSY_SMS_PASS')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['82.102.12.207', '94.182.227.193']
+ALLOWED_HOSTS = ['82.102.12.207', '94.182.227.193', 'hamclassy-test']
 
 
 # Application definition
@@ -157,7 +157,7 @@ STATIC_URL = os.environ.get('HAMCLASSY_STATIC_URL', '/static/')
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+# STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = os.environ.get('HAMCLASSY_MEDIA_URL', '/media/')
