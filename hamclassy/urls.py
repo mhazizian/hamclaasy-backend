@@ -17,4 +17,5 @@ urlpatterns = [
     url(r'^', include('apps.core.urls', namespace='core')),
     url(r'^api/users/', include('apps.user.urls', namespace='user')),
     url(r'^api/classes/', include('apps.klass.urls', namespace='klass')),
+    url(r'^api/posts/', include('apps.post.urls', namespace='post')),
 ]

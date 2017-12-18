@@ -1,0 +1,127 @@
+from django.db import models
+from django.utils import timezone
+from django.utils.translation import ugettext_lazy as _
+
+from apps.user.models import User
+from apps.klass.models import Class
+
+from django.contrib.postgres.fields import ArrayField, JSONField
+
+TYPE_CHOICES = (
+    ('S', "Story"),
+    ('A', "Announcement"),
+)
+
+EMOJI_CHOICES = (
+    ('E1', 'Like emoji'),
+    ('E2', 'Dislike emoji'),
+    ('E3', 'Happy emoji'),
+    ('E4', 'Love emoji'),
+)
+
+
+def get_empty_dic():
+    return {}
+
+
+def get_empty_list():
+    return []
+
+
+class Post(models.Model):
+    title = models.CharField(
+        _("Post title"),
+        max_length=100,
+        blank=True,
+    )
+    description = models.CharField(
+        _("Post description"),
+        max_length=600,
+        blank=True,
+    )
+    type = models.CharField(
+        _("Post type"),
+        max_length=1,
+        choices=TYPE_CHOICES,
+    )
+    create_date = models.DateTimeField(default=timezone.now)
+    emoji_count = JSONField(default=get_empty_dic)
+
+    writer = models.ForeignKey(
+        User,
+        related_name='written_posts',
+        related_query_name='written_post',
+    )
+    klass = models.ForeignKey(
+        Class,
+        related_name='posts',
+        on_delete=models.CASCADE
+    )
+    users = models.ManyToManyField(
+        User,
+        through='PostUserActivity',
+        related_name="posts",
+        blank=True,
+    )
+
+    @property
+    def seen_count(self):
+        return self.users.count()
+
+    def add_emoji(self, user, emoji):
+        # TODO: implement validation on emoji_choices
+        user_activity = self.get_or_create_user_activity(user)
+        if not user_activity.add_emoji(emoji):
+            return
+
+        if emoji in self.emoji_count:
+            self.emoji_count[emoji] += 1
+        else:
+            self.emoji_count[emoji] = 1
+
+        self.save()
+
+    def get_or_create_user_activity(self, user):
+        if PostUserActivity.objects.filter(post=self, user=user).exists():
+            return PostUserActivity.objects.get(post=self, user=user)
+        else:
+            return PostUserActivity.create(user, self)
+
+
+class PostUserActivity(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    seen_date = models.DateTimeField(default=timezone.now)
+    emojis = ArrayField(
+        models.CharField(
+            max_length=2,
+            choices=EMOJI_CHOICES,
+        ),
+        default=get_empty_list
+    )
+
+    def has_emoji(self, emoji):
+        for e in self.emojis:
+            if e == emoji:
+                return True
+        return False
+
+    def add_emoji(self, emoji):
+        if self.has_emoji(emoji):
+            return False
+        self.emojis.append(emoji)
+        self.save()
+        return True
+
+    @classmethod
+    def create(cls, user, post):
+        user_activity = PostUserActivity(
+            post=post,
+            user=user,
+        )
+        user_activity.save()
+
+    class Meta:
+        db_table = 'post_post_user_activity'
+        unique_together = ("post", "user")
