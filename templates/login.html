@@ -9,7 +9,8 @@
     }
 
     .form-login-heading {
-      margin-bottom: 10px;
+      margin-bottom: 20px;
+      font-size: 24px;
     }
 
     .btn-login {
@@ -32,18 +33,18 @@
 
 {% block content %}
   <form class="form-login" role="form" method="post" action="">
-    <h2 class="form-login-heading">Please sign in</h2>
+    <h2 class="form-login-heading text-center">فرم ورود به سیستم</h2>
 
     {% csrf_token %}
-    <input id="{{ form.username.auto_id }}" type="text" name="{{ form.username.name }}" class="form-control input-lg" placeholder="Username" required>
-    <input id="{{ form.password.auto_id }}" type="password" name="{{ form.password.name }}" class="form-control input-lg" placeholder="Password" required>
+    <input id="{{ form.username.auto_id }}" type="text" name="{{ form.username.name }}" class="form-control input-lg ltr" placeholder="Username" required>
+    <input id="{{ form.password.auto_id }}" type="password" name="{{ form.password.name }}" class="form-control input-lg ltr" placeholder="Password" required>
 
     <input type="hidden" name="next" value="{{ next }}" />
-    <input value="Login" type="submit" class="btn btn-lg btn-primary btn-block btn-login" />
+    <input value="ورود" type="submit" class="btn btn-lg btn-primary btn-block btn-login" />
   </form>
   {% if form.errors %}
     <div class="row text-center">
-      <p>Your username and password didn't match. Please try again.</p>
+      <p style="color: darkred;">نام کاربری یا رمز عبور صحیح نمی‌باشد.</p>
     </div>
   {% endif %}
 {% endblock content %}

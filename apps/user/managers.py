@@ -21,7 +21,7 @@ def represents_int(s):
 
 
 def hash_password(created_date, password):
-    salt = os.environ.get('PUB_SALT') + str(time.mktime(created_date.timetuple()))[:-2]
+    salt = os.environ.get('HAMCLASSY_PUB_SALT') + str(time.mktime(created_date.timetuple()))[:-2]
     res = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
     return binascii.hexlify(res)
 

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block styles %}
+{% endblock styles %}
+
+{% block content %}
+    <div>{{user}}</div>
+    <div>
+        <a href="{% url 'core:logout' %}" class="btn btn-danger">خروج از سیستم</a>
+    </div>
+{% endblock content %}
