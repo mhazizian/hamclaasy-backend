@@ -1,19 +1,21 @@
+from datetime import datetime, timedelta
+from oauth2_provider.models import Application, AccessToken
+from oauthlib.oauth2.rfc6749.tokens import random_token_generator
+from collections import namedtuple
+
+from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login
-
 from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
 
-from oauth2_provider.models import Application
-
-from collections import namedtuple
 
 ApiUrl = namedtuple('ApiUrl', 'name, url')
 
 
-def create_context_username_csrf(request):
+def authentication_context_csrf(request):
     context = {}
     context.update(csrf(request))
     context['form'] = AuthenticationForm
@@ -25,7 +27,7 @@ class LoginView(View):
         if request.user.is_authenticated:
             return redirect(reverse_lazy('core:profile'))
 
-        context = create_context_username_csrf(request)
+        context = authentication_context_csrf(request)
         return render_to_response('login.html', context=context)
 
     def post(self, request):
@@ -34,16 +36,29 @@ class LoginView(View):
         if form.is_valid():
             login(request, form.get_user())
             client_id = request.GET.get('client_id')
+
             try:
                 application = Application.objects.get(client_id=client_id)
-                redirect_uris = application.redirect_uris
-                if redirect_uris:
-                    return redirect(redirect_uris)
             except Application.DoesNotExist:
-                pass
-            return redirect(reverse_lazy('core:login'))
+                return redirect(reverse_lazy('core:login'))
 
-        context = create_context_username_csrf(request)
+            redirect_uris = application.redirect_uris
+            if not redirect_uris:
+                return redirect(reverse_lazy('core:login'))
+
+            expires = datetime.now() + timedelta(
+                seconds=settings.IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS)
+            access_token = AccessToken.objects.create(
+                user=request.user,
+                application=application,
+                token=random_token_generator(request),
+                expires=expires,
+                scope=settings.OAUTH2_PROVIDER['SCOPES']
+            )
+            url = "{}?access_token={}".format(redirect_uris, access_token.token)
+            return redirect(url)
+
+        context = authentication_context_csrf(request)
         context['form'] = form
 
         return render_to_response('login.html', context=context)

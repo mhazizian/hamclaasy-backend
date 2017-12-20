@@ -62,6 +62,7 @@ OAUTH2_PROVIDER = {
         'groups': 'Access to your groups'
     }
 }
+IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 60 * 24
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
