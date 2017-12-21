@@ -31,7 +31,7 @@ class ParentPostSerializer(BasePostSerializer):
         read_only_fields = BasePostSerializer.Meta.read_only_fields
 
 
-class StudentPostSerializer(serializers.ModelSerializer):
+class StudentPostSerializer(BasePostSerializer):
     class Meta:
         model = Post
         fields = BasePostSerializer.Meta.fields
