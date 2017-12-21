@@ -91,3 +91,8 @@ class UserNotFoundException(AppException):
     code = 1013
     message = "User not found."
     status = 404
+
+class UpdateClassInfoDeniedPermission(AppException):
+    code = 1014
+    message = "Can't update class basic information when there are some students inside it."
+    status = 403

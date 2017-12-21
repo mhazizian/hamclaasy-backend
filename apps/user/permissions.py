@@ -28,14 +28,34 @@ class StudentPermission(permissions.BasePermission):
         return request.user and request.user.is_authenticated and request.user.is_student
 
 
+class TeacherOrParentPermission(permissions.BasePermission):
+    """
+    Global permission check for Student.
+    """
+
+    def has_permission(self, request, view):
+        return (
+            request.user and
+            request.user.is_authenticated and
+            (
+                request.user.is_parent or
+                request.user.is_teacher
+            )
+        )
+
+
 class ClassOwnerPermission(permissions.BasePermission):
     """
     Object-level permission to only allow owners of an object to edit it.
     Assumes the model instance has an `owner` attribute.
     """
 
+    @classmethod
+    def has_perm(cls, user, klass):
+        return klass.owner == user
+
     def has_object_permission(self, request, view, obj):
-        return obj.owner == request.user
+        return self.has_perm(request.user, obj)
 
 
 class ClassStudentPermission(permissions.BasePermission):
@@ -52,11 +72,15 @@ class ClassParentPermission(permissions.BasePermission):
     Object-level permission for Class to only allow student of an object
     """
 
-    def has_object_permission(self, request, view, obj):
-        for student in request.user.childes.all():
-            if obj.students.filter(pk=student.id).exists():
+    @classmethod
+    def has_perm(cls, user, klass):
+        for student in user.childes.all():
+            if klass.students.filter(pk=student.id).exists():
                 return True
         return False
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
 
 
 class TeacherStudentPermission(permissions.BasePermission):
@@ -72,3 +96,39 @@ class TeacherStudentPermission(permissions.BasePermission):
             return True
 
         return False
+
+
+class TeacherPostPermission(permissions.BasePermission):
+    """
+    Object-level permission for Post to only allow Class owner
+    """
+
+    @classmethod
+    def has_perm(cls, user, post):
+        return ClassOwnerPermission.has_perm(user, post.klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class ParentPostPermission(permissions.BasePermission):
+    """
+    Object-level permission for Post to only allow Class owner
+    """
+
+    @classmethod
+    def has_perm(cls, user, post):
+        return ClassParentPermission.has_perm(user, post.klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class SeePostPermission(permissions.BasePermission):
+    """
+    Object-level permission for Post to only allow Class owner
+    """
+
+    def has_object_permission(self, request, view, obj):
+        return TeacherPostPermission.has_perm(request.user, obj) \
+               or ParentPostPermission.has_perm(request.user, obj)

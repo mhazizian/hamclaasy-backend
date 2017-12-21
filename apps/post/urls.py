@@ -4,4 +4,11 @@ from . import views
 
 urlpatterns = [
     url(r'^teacher/class/(?P<class_id>[0-9]+)$', views.TeacherPostList.as_view()),
+    url(r'^teacher/(?P<post_id>[0-9]+)$', views.TeacherPostDetail.as_view()),
+
+    url(r'^parent/class/(?P<class_id>[0-9]+)$', views.ParentPostList.as_view()),
+    url(r'^parent/(?P<post_id>[0-9]+)$', views.ParentPostDetail.as_view()),
+
+    url(r'^see/(?P<post_id>[0-9]+)$', views.SeePost.as_view()),
+    url(r'^add/emoji/(?P<post_id>[0-9]+)$', views.AddEmojiPost.as_view()),
 ]
