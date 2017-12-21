@@ -5,42 +5,37 @@ from apps.user.serializers import BaseUserSerializer
 
 class BasePostSerializer(serializers.ModelSerializer):
     writer = BaseUserSerializer(many=False, read_only=True)
+    has_seen = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Post
-        fields = ('id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count')
-        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count')
+        fields = ('id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen')
+        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen')
+
+    def get_has_seen(self, post):
+        user = self.context['request'].user
+        return post.i_have_seen(user)
 
 
-class TeacherPostSerializer(serializers.ModelSerializer):
-    writer = BaseUserSerializer(many=False, read_only=True)
-
+class TeacherPostSerializer(BasePostSerializer):
     class Meta:
         model = Post
-        fields = ('id', 'title', 'description', 'type', 'create_date', 'seen_count', 'writer', 'klass', 'emoji_count')
-        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count')
-
-        # extra_kwargs = {'type': {'write_only': True}}
-
-        # def get_i_have_seen(self, obj):
+        fields = BasePostSerializer.Meta.fields + ('type', 'seen_count',)
+        read_only_fields = BasePostSerializer.Meta.read_only_fields + ('seen_count',)
 
 
-class ParentPostSerializer(serializers.ModelSerializer):
-    writer = BaseUserSerializer(many=False, read_only=True)
-
+class ParentPostSerializer(BasePostSerializer):
     class Meta:
         model = Post
-        fields = ('id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count')
-        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count')
+        fields = BasePostSerializer.Meta.fields
+        read_only_fields = BasePostSerializer.Meta.read_only_fields
 
 
 class StudentPostSerializer(serializers.ModelSerializer):
-    writer = BaseUserSerializer(many=False, read_only=True)
-
     class Meta:
         model = Post
-        fields = ('id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count')
-        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count')
+        fields = BasePostSerializer.Meta.fields
+        read_only_fields = BasePostSerializer.Meta.read_only_fields
 
 
 class AddEmojiSerializer(serializers.Serializer):
