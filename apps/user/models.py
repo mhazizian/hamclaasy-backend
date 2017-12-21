@@ -133,6 +133,7 @@ class User(PermissionsMixin, AbstractBaseUser):
             username=mobile,
             mobile=mobile,
             password=password,
+            is_active=True,
             first_name=first_name,
             last_name=last_name,
             gender=gender,

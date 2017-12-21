@@ -62,10 +62,10 @@ class MobileVerificationView(APIView):
         response = {
             'mobile': mobile,
             'expires_at': expires_at,
-            'code': activation_code.code,  # since we have no mail/sms server
+            # 'code': activation_code.code,  # since we have no mail/sms server
         }
 
-        # code.send_via_sms()
+        activation_code.send_via_sms()
         return Response(data=response, status=status.HTTP_200_OK)
 
 
