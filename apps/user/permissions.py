@@ -117,7 +117,7 @@ class TeacherPostPermission(permissions.BasePermission):
 
 class ParentPostPermission(permissions.BasePermission):
     """
-    Object-level permission for Post to only allow Class owner
+    Object-level permission for Post to only allow Class parents
     """
 
     @classmethod
@@ -130,7 +130,7 @@ class ParentPostPermission(permissions.BasePermission):
 
 class StudentPostPermission(permissions.BasePermission):
     """
-    Object-level permission for Post to only allow Class owner
+    Object-level permission for Post to only allow Class students
     """
 
     @classmethod
@@ -143,7 +143,7 @@ class StudentPostPermission(permissions.BasePermission):
 
 class SeePostPermission(permissions.BasePermission):
     """
-    Object-level permission for Post to only allow Class owner
+    Object-level permission for Post to only allow class teachers and it's parents
     """
 
     def has_object_permission(self, request, view, obj):
