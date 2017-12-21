@@ -7,3 +7,7 @@ INTERNAL_IPS = [
     '192.168.88.248'
 ]
 ALLOWED_HOSTS += INTERNAL_IPS
+
+INSTALLED_APPS += ['corsheaders']
+MIDDLEWARE = ['corsheaders.middleware.CorsMiddleware'] + MIDDLEWARE
+CORS_ORIGIN_ALLOW_ALL = True
