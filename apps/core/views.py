@@ -55,7 +55,12 @@ class LoginView(View):
                 expires=expires,
                 scope=settings.OAUTH2_PROVIDER['SCOPES']
             )
-            url = "{}?access_token={}".format(redirect_uris, access_token.token)
+            url = "{}?access_token={}&is_teacher={}&is_parent={}".format(
+                redirect_uris,
+                access_token.token,
+                'true' if request.user.is_teacher else 'false',
+                'true' if request.user.is_parent else 'false'
+            )
             return redirect(url)
 
         context = authentication_context_csrf(request)
