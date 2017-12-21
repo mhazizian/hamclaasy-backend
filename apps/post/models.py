@@ -68,9 +68,9 @@ class Post(models.Model):
     def seen_count(self):
         return self.users.count()
 
-    def add_emoji(self, user, emoji):
+    def update_emoji(self, user, emoji):
         # TODO: implement validation on emoji_choices
-        user_activity = self.get_or_create_user_activity(user)
+        user_activity = self._get_or_create_user_activity(user)
         if not user_activity.add_emoji(emoji):
             return
 
@@ -81,7 +81,13 @@ class Post(models.Model):
 
         self.save()
 
-    def get_or_create_user_activity(self, user):
+    def see(self, user):
+        self._get_or_create_user_activity(user)
+
+    def i_have_seen(self, user):
+        return PostUserActivity.objects.filter(post=self, user=user).exists()
+
+    def _get_or_create_user_activity(self, user):
         if PostUserActivity.objects.filter(post=self, user=user).exists():
             return PostUserActivity.objects.get(post=self, user=user)
         else:
