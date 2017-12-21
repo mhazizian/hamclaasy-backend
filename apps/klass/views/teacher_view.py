@@ -1,4 +1,6 @@
 from rest_framework import generics
+
+from utils import exc
 from ..serializers import TeacherClassSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission
 from ..models import Class
@@ -34,8 +36,10 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
         update class basic info only when there is no student inside it.
         """
         klass = self.get_object()
-        if klass.students.count() == 0:
-            serializer.save()
+        if klass.students.count() != 0:
+            raise exc.UpdateClassInfoDeniedPermission
+
+        serializer.save()
 
     def perform_destroy(self, instance):
         instance.delete()
