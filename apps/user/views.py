@@ -7,7 +7,8 @@ from oauth2_provider.contrib.rest_framework import TokenHasScope
 from rest_framework.views import APIView
 
 from apps.user.permissions import ParentPermission
-from .serializers import UserSerializer, GroupSerializer, SignUpSerializer, BaseUserSerializer
+from .serializers import UserSerializer, GroupSerializer, SignUpSerializer, \
+    BaseUserSerializer
 from .models import User, ActivationCode
 
 
@@ -90,3 +91,15 @@ class ChildesView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         parent = self.request.user
         child = parent.create_child(**serializer.validated_data)
+
+
+class SelfView(generics.RetrieveAPIView):
+    """
+    Get information about the owner of the access_token.
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = UserSerializer
+
+    def get_object(self):
+        return self.request.user
+
