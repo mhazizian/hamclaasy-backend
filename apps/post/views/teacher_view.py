@@ -3,8 +3,8 @@ from rest_framework.generics import get_object_or_404
 
 from apps.klass.models import Class
 from apps.post.models import Post
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission
-from .serializers import PostSerializer
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, TeacherPostPermission
+from ..serializers import TeacherPostSerializer
 
 
 class TeacherPostList(generics.ListCreateAPIView):
@@ -14,7 +14,7 @@ class TeacherPostList(generics.ListCreateAPIView):
     permission_classes = (TeacherPermission,)
     # permission_classes = (TeacherPermission, ClassOwnerPermission)
 
-    serializer_class = PostSerializer
+    serializer_class = TeacherPostSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
@@ -23,7 +23,11 @@ class TeacherPostList(generics.ListCreateAPIView):
             Class.objects.all(),
             id=self.kwargs[self.lookup_url_kwarg],
         )
-        self.check_object_permissions(self.request, klass)
+
+        if not ClassOwnerPermission.has_perm(self.request.user, klass):
+            raise exceptions.PermissionDenied()
+        # self.check_object_permissions(self.request, klass)
+
         return klass
 
     def get_queryset(self):
@@ -34,3 +38,16 @@ class TeacherPostList(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(writer=self.request.user, klass=self.get_klass())
+
+
+class TeacherPostDetail(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Retrieve, update or delete a post instance.
+    """
+
+    permission_classes = (TeacherPermission, TeacherPostPermission)
+    queryset = Post.objects.all()
+    serializer_class = TeacherPostSerializer
+
+    lookup_field = 'id'
+    lookup_url_kwarg = 'post_id'
