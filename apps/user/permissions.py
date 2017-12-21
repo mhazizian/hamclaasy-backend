@@ -63,8 +63,12 @@ class ClassStudentPermission(permissions.BasePermission):
     Object-level permission for Class to only allow student of an object
     """
 
+    @classmethod
+    def has_perm(cls, user, klass):
+        return user.joined_classes.filter(id=klass.id).exists()
+
     def has_object_permission(self, request, view, obj):
-        return request.user.joined_classes.filter(pk=obj.id).exists()
+        return self.has_perm(request.user, obj)
 
 
 class ClassParentPermission(permissions.BasePermission):
@@ -119,6 +123,19 @@ class ParentPostPermission(permissions.BasePermission):
     @classmethod
     def has_perm(cls, user, post):
         return ClassParentPermission.has_perm(user, post.klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class StudentPostPermission(permissions.BasePermission):
+    """
+    Object-level permission for Post to only allow Class owner
+    """
+
+    @classmethod
+    def has_perm(cls, user, post):
+        return ClassStudentPermission.has_perm(user, post.klass)
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)

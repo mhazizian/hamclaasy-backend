@@ -34,5 +34,14 @@ class ParentPostSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count')
 
 
+class StudentPostSerializer(serializers.ModelSerializer):
+    writer = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = Post
+        fields = ('id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count')
+        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count')
+
+
 class AddEmojiSerializer(serializers.Serializer):
     emoji = serializers.ChoiceField(choices=EMOJI_CHOICES, required=True)
