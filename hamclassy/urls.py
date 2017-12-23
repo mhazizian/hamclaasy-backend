@@ -18,4 +18,5 @@ urlpatterns = [
     url(r'^api/users/', include('apps.user.urls', namespace='user')),
     url(r'^api/classes/', include('apps.klass.urls', namespace='klass')),
     url(r'^api/posts/', include('apps.post.urls', namespace='post')),
+    url(r'^api/group/', include('apps.group.urls', namespace='group')),
 ]
