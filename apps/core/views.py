@@ -10,7 +10,9 @@ from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
-
+from rest_framework import permissions, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 ApiUrl = namedtuple('ApiUrl', 'name, url')
 
@@ -72,3 +74,19 @@ class LoginView(View):
 class ProfileView(TemplateView):
     login_required = True
     template_name = 'profile.html'
+
+
+class FileView(APIView):
+    def post(self, request, format=None):
+        return
+
+
+class InitialView(APIView):
+    def post(self, request, format=None):
+        response = {
+            'is_teacher': request.user.is_teacher,
+            'is_parent': request.user.is_parent,
+            'force_update': False,
+            'latest_android_version': 1
+        }
+        return Response(data=response, status=status.HTTP_200_OK)
