@@ -9,6 +9,7 @@ urlpatterns = [
     url(r'^logout/$', auth_views.logout, {'next_page': reverse_lazy('core:login')},
         name='logout'),
     url(r'^profile/$', ProfileView.as_view(), name="profile"),
-    url(r'^files/$', FileView.as_view(), name="files"),
+
+    url(r'^api/files/$', FileView.as_view(), name="files"),
     url(r'^api/init/$', InitialView.as_view(), name="initial"),
 ]

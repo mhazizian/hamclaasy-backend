@@ -14,7 +14,9 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-ApiUrl = namedtuple('ApiUrl', 'name, url')
+from utils import exc
+from utils.common import save_file_to_media
+from utils.backtory import upload_files, FileItem
 
 
 def authentication_context_csrf(request):
@@ -78,7 +80,18 @@ class ProfileView(TemplateView):
 
 class FileView(APIView):
     def post(self, request, format=None):
-        return
+        if not request.FILES:
+            raise exc.NullFilesRequestException
+
+        files = []
+        for request_file in request.FILES:
+            filename = save_file_to_media(request.FILES[request_file])
+            files.append(FileItem(filename, '/'))
+
+        response = {
+            'saved_files_urls': upload_files(files)
+        }
+        return Response(data=response, status=status.HTTP_200_OK)
 
 
 class InitialView(APIView):

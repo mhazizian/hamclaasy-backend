@@ -28,7 +28,7 @@ SMS_SERVER_USERNAME = os.environ.get('HAMCLASSY_SMS_USERNAME')
 SMS_SERVER_PASS = os.environ.get('HAMCLASSY_SMS_PASS')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['82.102.12.207', '94.182.227.193', 'hamclassy-test']
 
@@ -122,7 +122,6 @@ DATABASES = {
     }
 }
 
-
 # Password validation
 # https://docs.djangoproject.com/en/1.11/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [
@@ -166,3 +165,13 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = os.environ.get('HAMCLASSY_MEDIA_URL', '/media/')
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # MB
+
+BACKTORY_AUTHENTICATION_ID = '5a3ba2f0e4b01a2811282807'
+BACKTORY_AUTHENTICATION_MASTER_KEY = os.environ.get('BACKTORY_AUTHENTICATION_MASTER_KEY')
+BACKTORY_AUTHENTICATION_CLIENT_KEY = os.environ.get('BACKTORY_AUTHENTICATION_CLIENT_KEY')
+BACKTORY_API_SERVICE_PREFIX = 'https://api.backtory.com'
+BACKTORY_MASTER_ACCESS_TOKEN = os.environ.get('BACKTORY_MASTER_ACCESS_TOKEN')
+
+BACKTORY_STORAGE_ID = '5a3ba343e4b01a2811282b85'
+BACKTORY_STORAGE_SERVICE_PREFIX = 'https://storage.backtory.com'
+BACKTORY_STORAGE_SERVE_PREFIX = 'https://storage.backtory.com/hamclassy'

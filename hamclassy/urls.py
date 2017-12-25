@@ -2,9 +2,8 @@ from django.conf.urls import url, include
 from django.contrib import admin
 from rest_framework import routers
 
-admin.site.site_header = 'مدیریت سایت'
-admin.site.index_title = 'داشبورد'
-admin.site.site_title = 'مدیریت سایت'
+from utils.common import GlobalConfig
+
 
 router = routers.DefaultRouter()
 
@@ -20,3 +19,5 @@ urlpatterns = [
     url(r'^api/posts/', include('apps.post.urls', namespace='post')),
     url(r'^api/group/', include('apps.group.urls', namespace='group')),
 ]
+
+GlobalConfig()

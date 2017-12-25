@@ -3,8 +3,12 @@ class AppException(Exception):
     message = ''
     status = 0
 
-    def __init__(self, for_api=True):
+    def __init__(self, for_api=True, message='', status=0):
         self.for_api = for_api
+        if message:
+            self.message = message
+        if status:
+            self.status = status
 
     def __str__(self):
         return '{}-{}'.format(self.code, self.message)
@@ -51,6 +55,7 @@ class ActivationCodeIsNotValidException(AppException):
     message = "Given activation code isn't valid."
     status = 404
 
+
 class ActivationCodeIsExpiredException(AppException):
     code = 1014
     message = "Given activation is expired."
@@ -92,7 +97,20 @@ class UserNotFoundException(AppException):
     message = "User not found."
     status = 404
 
+
 class UpdateClassInfoDeniedPermission(AppException):
     code = 1014
     message = "Can't update class basic information when there are some students inside it."
     status = 403
+
+
+class BacktoryException(AppException):
+    code = 1015
+    message = "Backtory exception"
+    status = 400
+
+
+class NullFilesRequestException(AppException):
+    code = 1016
+    message = "Null request for upload"
+    status = 400
