@@ -77,34 +77,23 @@ def create_directory(path):
     )
 
 
-class FileItem:
-    file_to_upload = ''
-    path = '/'
-    replacing = False
-
-    def __init__(self, file_to_upload, path='/', replacing=True):
-        self.file_to_upload = file_to_upload
-        self.path = path
-        self.replacing = replacing
-
-
-def upload_files(file_tuples):
+def upload_files(files):
     """
-    :param file_tuples: [ (file_item, file_obj), (...), ... ]
+    Upload multiple files to backtory storage
+    :param files: List of File objects
     """
     multiple_files = []
     data = []
-    for idx, file_tuple in enumerate(file_tuples):
-        file_item = file_tuple[0]
+    for idx, file_obj in enumerate(files):
         multiple_files.append(
             ('fileItems[' + str(idx) + '].fileToUpload',
-             open(join(settings.MEDIA_ROOT, file_item.file_to_upload), 'rb'))
+             open(join(settings.MEDIA_ROOT, file_obj.uuid, file_obj.orig_name), 'rb'))
         )
         data.append(
-            ('fileItems[' + str(idx) + '].path', file_item.path)
+            ('fileItems[' + str(idx) + '].path', file_obj.uuid)
         )
         data.append(
-            ('fileItems[' + str(idx) + '].replacing', file_item.replacing)
+            ('fileItems[' + str(idx) + '].replacing', False)
         )
 
     backtory_response = storage_request(
@@ -113,9 +102,4 @@ def upload_files(file_tuples):
         data=data
     )
 
-    response = []
-    for item in backtory_response.json()['savedFilesUrls']:
-        response.append('{}{}'.format(
-            settings.BACKTORY_STORAGE_SERVE_PREFIX, item
-        ))
-    return response
+    return backtory_response.json()['savedFilesUrls']
