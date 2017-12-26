@@ -55,6 +55,9 @@ class GroupMembership(models.Model):
 
     joined_date = models.DateTimeField(default=timezone.now)
 
+    class Meta:
+        db_table = 'group_group_membership'
+
     @classmethod
     def create(cls, user, group):
         group_membership = GroupMembership(
