@@ -149,3 +149,24 @@ class SeePostPermission(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         return TeacherPostPermission.has_perm(request.user, obj) \
                or ParentPostPermission.has_perm(request.user, obj)
+
+
+class GroupAdminPermission(permissions.BasePermission):
+    """
+    Object-level permission for Group for it's creator(admin)
+    """
+
+    def has_object_permission(self, request, view, obj):
+        return obj.creator == request.user
+
+
+class GroupPermission(permissions.BasePermission):
+    """
+    Object-level permission to view group
+    """
+
+    def has_object_permission(self, request, view, obj):
+        return (
+            obj.members.filter(id=request.user.id).exists()
+            or obj.creator == request.user
+        )
