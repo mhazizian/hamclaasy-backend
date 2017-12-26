@@ -14,6 +14,7 @@ urlpatterns = [
     url(r'^api/oauth/', include('oauth2_provider.urls', namespace='oauth2_provider')),
 
     url(r'^', include('apps.core.urls', namespace='core')),
+    url(r'^api/files/', include('apps.file.urls', namespace='file')),
     url(r'^api/users/', include('apps.user.urls', namespace='user')),
     url(r'^api/classes/', include('apps.klass.urls', namespace='klass')),
     url(r'^api/posts/', include('apps.post.urls', namespace='post')),

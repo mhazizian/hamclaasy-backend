@@ -1,4 +1,5 @@
 import requests
+from os.path import join
 
 from hamclassy import settings
 from utils import exc
@@ -87,15 +88,17 @@ class FileItem:
         self.replacing = replacing
 
 
-def upload_files(file_items):
+def upload_files(file_tuples):
     """
-    :param file_items: list of FileItem objects
+    :param file_tuples: [ (file_item, file_obj), (...), ... ]
     """
     multiple_files = []
     data = []
-    for idx, file_item in enumerate(file_items):
+    for idx, file_tuple in enumerate(file_tuples):
+        file_item = file_tuple[0]
         multiple_files.append(
-            ('fileItems[' + str(idx) + '].fileToUpload', open(file_item.file_to_upload, 'rb'))
+            ('fileItems[' + str(idx) + '].fileToUpload',
+             open(join(settings.MEDIA_ROOT, file_item.file_to_upload), 'rb'))
         )
         data.append(
             ('fileItems[' + str(idx) + '].path', file_item.path)

@@ -1,7 +1,9 @@
 import random
+import subprocess
 
 from uuid import uuid4
-from os.path import splitext, basename
+from os import mkdir
+from os.path import splitext, basename, join
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
@@ -19,12 +21,47 @@ def get_random_32_digit_string():
     return random_string
 
 
-def save_file_to_media(input_file):
-    fs = FileSystemStorage()
-    orig_filename, file_ext = splitext(basename(input_file.name))
-    filename = fs.save(str(uuid4()) + file_ext, input_file)
+def get_md5sum(filepath):
+    command = "md5sum {}".format(filepath)
+    process = subprocess.Popen(command,
+                               stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT,
+                               shell=True)
+    raw_result = process.communicate()
+    return raw_result[0].decode('utf8').split(' ')[0]
 
-    return settings.MEDIA_ROOT + '/' + filename
+
+def get_filesize(filepath):
+    command = "wc -c <  {}".format(filepath)
+    process = subprocess.Popen(command,
+                               stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT,
+                               shell=True)
+    raw_result = process.communicate()
+    return int(raw_result[0].decode('utf8'))
+
+
+def save_file_to_media(input_file, user):
+    from apps.file.models import File
+
+    fs = FileSystemStorage()
+
+    file_uuid = str(uuid4())
+    directory_name = join(settings.MEDIA_ROOT, file_uuid)
+    mkdir(directory_name)
+
+    filepath = join(directory_name, input_file.name)
+    fs.save(filepath, input_file)
+
+    file_obj = File(
+        orig_name=input_file.name,
+        uuid=file_uuid,
+        md5sum=get_md5sum(filepath),
+        filesize=get_filesize(filepath),
+        creator=user
+    )
+    file_obj.save()
+    return file_obj
 
 
 class GlobalConfig:
