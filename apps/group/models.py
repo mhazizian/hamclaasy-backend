@@ -4,6 +4,7 @@ from django.utils.translation import ugettext_lazy as _
 
 from apps.klass.models import Class
 from apps.user.models import User
+from utils import exc
 
 
 class Group(models.Model):
@@ -32,6 +33,18 @@ class Group(models.Model):
     def member_count(self):
         return self.members.count()
 
+    def remove_member(self, user):
+        try:
+            group_membership = GroupMembership.objects.get(group=self, user=user)
+        except GroupMembership.DoesNotExist:
+            raise exc.MemberNotFoundException
+
+        group_membership.delete()
+
+    def add_member(self, user):
+        if not self.members.filter(id=user.id).exists():
+            GroupMembership.create(user, self)
+
     def __str__(self):
         return self.title
 
@@ -41,3 +54,12 @@ class GroupMembership(models.Model):
     group = models.ForeignKey(Group, on_delete=models.CASCADE)
 
     joined_date = models.DateTimeField(default=timezone.now)
+
+    @classmethod
+    def create(cls, user, group):
+        group_membership = GroupMembership(
+            user=user,
+            group=group,
+        )
+        group_membership.save()
+        return group_membership
