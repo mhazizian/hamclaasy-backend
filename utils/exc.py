@@ -114,3 +114,9 @@ class NullFilesRequestException(AppException):
     code = 1016
     message = "Null request for upload"
     status = 400
+
+
+class MemberNotFoundException(AppException):
+    code = 1017
+    message = "Given user is not a member of requested group"
+    status = 404
