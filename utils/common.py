@@ -21,8 +21,8 @@ def get_random_32_digit_string():
     return random_string
 
 
-def get_md5sum(filepath):
-    command = "md5sum {}".format(filepath)
+def get_md5sum(directory_name):
+    command = 'md5sum "{}"'.format(directory_name)
     process = subprocess.Popen(command,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT,
@@ -32,7 +32,7 @@ def get_md5sum(filepath):
 
 
 def get_filesize(filepath):
-    command = "wc -c <  {}".format(filepath)
+    command = 'wc -c <  "{}"'.format(filepath)
     process = subprocess.Popen(command,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT,
