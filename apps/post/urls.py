@@ -3,6 +3,8 @@ from django.conf.urls import url
 from . import views
 
 urlpatterns = [
+    url(r'^(?P<post_id>[0-9]+)$', views.PostDetail.as_view()),
+
     url(r'^teacher/class/(?P<class_id>[0-9]+)$', views.TeacherPostList.as_view()),
     url(r'^teacher/(?P<post_id>[0-9]+)$', views.TeacherPostDetail.as_view()),
 
@@ -12,6 +14,5 @@ urlpatterns = [
     url(r'^student/class/(?P<class_id>[0-9]+)$', views.StudentPostList.as_view()),
     url(r'^student/(?P<post_id>[0-9]+)$', views.StudentPostDetail.as_view()),
 
-    url(r'^see/(?P<post_id>[0-9]+)$', views.SeePost.as_view()),
     url(r'^add/emoji/(?P<post_id>[0-9]+)$', views.AddEmojiPost.as_view()),
 ]
