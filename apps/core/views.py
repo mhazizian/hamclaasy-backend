@@ -1,15 +1,18 @@
 from datetime import datetime, timedelta
+
 from oauth2_provider.models import Application, AccessToken
 from oauthlib.oauth2.rfc6749.tokens import random_token_generator
 
 from django.conf import settings
+from django.utils.translation import ugettext_lazy as _
+from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login
 from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
-from rest_framework import status
+from rest_framework import status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -21,10 +24,45 @@ def authentication_context_csrf(request):
     return context
 
 
+def redirect_to_consumer_page(request):
+    client_id = request.GET.get('client_id')
+
+    if client_id is None:
+        return redirect(reverse_lazy('core:profile'))
+
+    try:
+        application = Application.objects.get(client_id=client_id)
+    except Application.DoesNotExist:
+        messages.warning(request, _('Application does not exist'))
+        return redirect(reverse_lazy('core:profile'))
+
+    redirect_uris = application.redirect_uris
+    if not redirect_uris:
+        messages.warning(request, _('Redirect URI does not exist'))
+        return redirect(reverse_lazy('core:profile'))
+
+    expires = datetime.now() + timedelta(
+        seconds=settings.IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS)
+    access_token = AccessToken.objects.create(
+        user=request.user,
+        application=application,
+        token=random_token_generator(request),
+        expires=expires,
+        scope=settings.OAUTH2_PROVIDER['SCOPES']
+    )
+    url = "{}?access_token={}&is_teacher={}&is_parent={}".format(
+        redirect_uris,
+        access_token.token,
+        'true' if request.user.is_teacher else 'false',
+        'true' if request.user.is_parent else 'false'
+    )
+    return redirect(url)
+
+
 class LoginView(View):
     def get(self, request):
         if request.user.is_authenticated:
-            return redirect(reverse_lazy('core:profile'))
+            return redirect_to_consumer_page(request)
 
         context = authentication_context_csrf(request)
         return render_to_response('login.html', context=context)
@@ -34,37 +72,10 @@ class LoginView(View):
 
         if form.is_valid():
             login(request, form.get_user())
-            client_id = request.GET.get('client_id')
-
-            try:
-                application = Application.objects.get(client_id=client_id)
-            except Application.DoesNotExist:
-                return redirect(reverse_lazy('core:login'))
-
-            redirect_uris = application.redirect_uris
-            if not redirect_uris:
-                return redirect(reverse_lazy('core:login'))
-
-            expires = datetime.now() + timedelta(
-                seconds=settings.IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS)
-            access_token = AccessToken.objects.create(
-                user=request.user,
-                application=application,
-                token=random_token_generator(request),
-                expires=expires,
-                scope=settings.OAUTH2_PROVIDER['SCOPES']
-            )
-            url = "{}?access_token={}&is_teacher={}&is_parent={}".format(
-                redirect_uris,
-                access_token.token,
-                'true' if request.user.is_teacher else 'false',
-                'true' if request.user.is_parent else 'false'
-            )
-            return redirect(url)
+            return redirect_to_consumer_page(request)
 
         context = authentication_context_csrf(request)
         context['form'] = form
-
         return render_to_response('login.html', context=context)
 
 
@@ -74,6 +85,8 @@ class ProfileView(TemplateView):
 
 
 class InitialView(APIView):
+    # permission_classes = (permissions.AllowAny,)
+
     def post(self, request, format=None):
         response = {
             'is_teacher': request.user.is_teacher,
