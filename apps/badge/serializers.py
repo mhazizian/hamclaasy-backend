@@ -14,3 +14,4 @@ class BadgeRelationSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserBadge
         fields = ('user', 'badge', 'klass', 'group', 'assigner')
+        read_only_fields = ('id', 'assigner', 'klass', )
