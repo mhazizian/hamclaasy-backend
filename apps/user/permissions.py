@@ -87,6 +87,22 @@ class ClassParentPermission(permissions.BasePermission):
         return self.has_perm(request.user, obj)
 
 
+class ClassPermission(permissions.BasePermission):
+    """
+    Object-level permission for Class to only allow members(teacher, student, parent) of class to view it
+    """
+    @classmethod
+    def has_perm(cls, user, klass):
+        return (
+            ClassOwnerPermission.has_perm(user, klass)
+            or ClassStudentPermission.has_perm(user, klass)
+            or ClassParentPermission.has_perm(user, klass)
+        )
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
 class TeacherStudentPermission(permissions.BasePermission):
     """
     Object-level permission for (Class,Student) to only allow Class owner or student itself
