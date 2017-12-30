@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'apps.klass',
     'apps.post',
     'apps.group',
+    'apps.badge',
 ]
 
 AUTH_USER_MODEL = 'user.User'
