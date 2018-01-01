@@ -67,7 +67,12 @@ class Class(models.Model):
         max_length=10,
         unique=True,
     )
+
     # image = models.ImageField()
+
+    @property
+    def students_count(self):
+        return self.students.count()
 
     objects = ClassManager()
 

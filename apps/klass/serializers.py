@@ -4,6 +4,15 @@ from apps.user.serializers import StudentSerializer, BaseUserSerializer
 
 
 class TeacherClassSerializer(serializers.ModelSerializer):
+    owner = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = Class
+        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner','students_count')
+        read_only_fields = ('id', 'owner', 'create_date', 'invite_code','students_count')
+
+
+class TeacherClassDetailSerializer(serializers.ModelSerializer):
     students = StudentSerializer(many=True, read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
 

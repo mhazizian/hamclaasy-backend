@@ -127,6 +127,7 @@ class PostUserActivity(models.Model):
             user=user,
         )
         user_activity.save()
+        return user_activity
 
     class Meta:
         db_table = 'post_post_user_activity'

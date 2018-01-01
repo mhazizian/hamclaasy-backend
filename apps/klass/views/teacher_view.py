@@ -1,7 +1,7 @@
 from rest_framework import generics
 
 from utils import exc
-from ..serializers import TeacherClassSerializer
+from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission
 from ..models import Class
 
@@ -26,7 +26,7 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
     Retrieve, update or delete a class instance.
     """
     permission_classes = (TeacherPermission, ClassOwnerPermission)
-    serializer_class = TeacherClassSerializer
+    serializer_class = TeacherClassDetailSerializer
     queryset = Class.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'

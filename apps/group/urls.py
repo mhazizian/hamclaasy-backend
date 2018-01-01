@@ -4,6 +4,8 @@ from . import views
 
 urlpatterns = [
     url(r'^$', views.GroupList.as_view()),
+    url(r'^class/(?P<class_id>[0-9]+)$', views.ClassGroupList.as_view()),
+
     url(r'^(?P<group_id>[0-9]+)$', views.GroupDetail.as_view()),
     url(r'^(?P<group_id>[0-9]+)/admin$', views.GroupAdminDetail.as_view()),
 
