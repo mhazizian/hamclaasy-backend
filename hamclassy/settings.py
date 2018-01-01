@@ -163,7 +163,8 @@ STATICFILES_DIRS = [
 ]
 # STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.environ.get('HAMCLASSY_MEDIA_ROOT',
+                            os.path.join(BASE_DIR, 'media'))
 MEDIA_URL = os.environ.get('HAMCLASSY_MEDIA_URL', '/media/')
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # MB
