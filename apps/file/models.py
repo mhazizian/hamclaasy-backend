@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
 from apps.user.models import User
+from apps.klass.models import Class
 
 
 class File(models.Model):
@@ -16,5 +17,12 @@ class File(models.Model):
         on_delete=models.SET_DEFAULT,
         default='',
         related_name='files',
+    )
+    klass = models.ForeignKey(
+        Class,
+        on_delete=models.SET_DEFAULT,
+        default='',
+        related_name='files',
+        null=True
     )
     create_date = models.DateTimeField(default=timezone.now)

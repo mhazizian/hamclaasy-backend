@@ -93,7 +93,7 @@ def upload_files(files):
             ('fileItems[' + str(idx) + '].path', file_obj.uuid)
         )
         data.append(
-            ('fileItems[' + str(idx) + '].replacing', False)
+            ('fileItems[' + str(idx) + '].replacing', 'false')
         )
 
     backtory_response = storage_request(

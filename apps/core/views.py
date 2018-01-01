@@ -1,8 +1,7 @@
 from datetime import datetime, timedelta
 
-from oauth2_provider.models import Application, AccessToken
-from oauthlib.oauth2.rfc6749.tokens import random_token_generator
-
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.utils.translation import ugettext_lazy as _
 from django.contrib import messages
@@ -12,9 +11,16 @@ from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
+
+from oauth2_provider.models import Application, AccessToken
+from oauthlib.oauth2.rfc6749.tokens import random_token_generator
+
 from rest_framework import status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from apps.file.models import File
+from apps.user.permissions import has_class_permission
 
 
 def authentication_context_csrf(request):
@@ -95,3 +101,32 @@ class InitialView(APIView):
             'latest_android_version': 1
         }
         return Response(data=response, status=status.HTTP_200_OK)
+
+
+@csrf_exempt
+def backtory_download_webhook(request):
+    file_uuid = request.META.get('HTTP_Y_STORAGE_FILE_UUID')
+    authorization = request.META.get('HTTP_Y_STORAGE_AUTHORIZATION')
+    if not (file_uuid and authorization and authorization.startswith('Bearer ')):
+        return JsonResponse(dict(accept=False))
+
+    try:
+        file_obj = File.objects.get(uuid=file_uuid)
+    except File.DoesNotExist:
+        return JsonResponse(dict(accept=False))
+
+    access_token = authorization[7:]
+    try:
+        access_token_obj = AccessToken.objects.get(token=access_token)
+    except AccessToken.DoesNotExist:
+        return JsonResponse(dict(accept=False))
+
+    if access_token_obj.is_expired():
+        return JsonResponse(dict(accept=False))
+
+    user = access_token_obj.user
+    klass = file_obj.klass
+    if not has_class_permission(user, klass):
+        return JsonResponse(dict(accept=False))
+
+    return JsonResponse(dict(accept=True))

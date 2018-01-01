@@ -87,6 +87,39 @@ class ClassParentPermission(permissions.BasePermission):
         return self.has_perm(request.user, obj)
 
 
+def has_class_permission(user, klass):
+    """
+    permission for class memberships
+    """
+    if not klass:
+        return False
+
+    if klass.owner == user:
+        return True
+
+    if user.joined_classes.filter(id=klass.id).exists():
+        return True
+
+    for student in user.childes.all():
+        if klass.students.filter(pk=student.id).exists():
+            return True
+
+    return False
+
+
+class ClassPermission(permissions.BasePermission):
+    """
+    Object-level permission for class memberships
+    """
+
+    @classmethod
+    def has_perm(cls, user, klass):
+        return has_class_permission(user, klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
 class TeacherStudentPermission(permissions.BasePermission):
     """
     Object-level permission for (Class,Student) to only allow Class owner or student itself
