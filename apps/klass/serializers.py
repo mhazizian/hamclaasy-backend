@@ -8,8 +8,10 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner','students_count')
-        read_only_fields = ('id', 'owner', 'create_date', 'invite_code','students_count')
+        fields = ('id', 'title', 'grade', 'create_date', 'invite_code',
+                  'gender', 'owner','students_count')
+        read_only_fields = ('id', 'owner', 'create_date', 'invite_code',
+                            'students_count')
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
