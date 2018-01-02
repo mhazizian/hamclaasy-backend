@@ -107,6 +107,10 @@ class InitialView(APIView):
 @csrf_exempt
 def backtory_download_webhook(request):
     data = json.loads(request.body.decode("utf-8"))
+    domain = data['domain']
+    if domain == 'cdn.backtory.com':
+        return JsonResponse(dict(accept=True))
+
     file_uuid = data['headers'].get('Y-Storage-File-UUID')
     authorization = data['headers'].get('Y-Storage-Authorization')
     # user_agent = data['headers'].get('user-agent')
