@@ -153,7 +153,7 @@ class Class(models.Model):
         if klass.gender == 'B':
             return
         if not klass.gender == user.gender:
-            raise exc.UserGenderDoenNotMatchWithClassException
+            raise exc.UserGenderDoesNotMatchWithClassException
 
     def __str__(self):
         return (self.title or '') + " " + (self.grade or '')

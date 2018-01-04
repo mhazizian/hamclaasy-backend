@@ -41,7 +41,7 @@ def get_filesize(filepath):
     return int(raw_result[0].decode('utf8'))
 
 
-def save_file_to_media(input_file, user, klass):
+def save_file_to_media(input_file, user, klass=None):
     from apps.file.models import File
 
     fs = FileSystemStorage()
@@ -52,7 +52,6 @@ def save_file_to_media(input_file, user, klass):
 
     filepath = join(directory_name, input_file.name)
     fs.save(filepath, input_file)
-
     file_obj = File(
         orig_name=input_file.name,
         uuid=file_uuid,

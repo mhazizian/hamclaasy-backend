@@ -58,6 +58,8 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
 OAUTH2_PROVIDER = {
+    'ACCESS_TOKEN_EXPIRE_SECONDS': 60 * 60 * 24 * 100,  # 100 Day
+
     # this is the list of available scopes
     'SCOPES': {
         'read': 'Read scope',
@@ -65,7 +67,7 @@ OAUTH2_PROVIDER = {
         'groups': 'Access to your groups'
     }
 }
-IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 60 * 24
+IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 60 * 24 * 100  # 100 Day
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
@@ -128,16 +130,7 @@ DATABASES = {
 # https://docs.djangoproject.com/en/1.11/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
 

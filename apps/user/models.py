@@ -1,6 +1,7 @@
 import random
 from datetime import timedelta
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
+from django.contrib.auth.password_validation import get_default_password_validators
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core import validators
 from django.db import models
@@ -8,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
 from utils.common import get_random_5_digit
-from .managers import UserManager, AuthSmsManager
+from .managers import UserManager, AuthSmsManager, hash_password
 from utils.sms import sms_send
 from utils import exc
 
@@ -122,14 +123,8 @@ class User(PermissionsMixin, AbstractBaseUser):
     @classmethod
     def signup(cls, mobile, password, code, first_name=None, last_name=None,
                gender=None, is_teacher=False, is_parent=False):
-
-        try:
-            activation_code = ActivationCode.objects.get(identity=mobile)
-        except ActivationCode.DoesNotExist:
-            raise exc.ActivationCodeIsNotValidException
-        activation_code.is_valid(code, raise_exception=True)
-
-        return cls.objects.create_user(
+        activation_code = ActivationCode.get_valid_code(identity=mobile, code=code)
+        user = cls.objects.create_user(
             username=mobile,
             mobile=mobile,
             password=password,
@@ -141,13 +136,50 @@ class User(PermissionsMixin, AbstractBaseUser):
             is_parent=is_parent
         )
 
+        # Mark ActivationCode as used
+        activation_code.is_used = True
+        activation_code.save()
+
+        return user
+
+    @classmethod
+    def reset_password(cls, mobile, password, code):
+        mobile_reset_code = MobileResetCode.get_valid_code(identity=mobile, code=code)
+        try:
+            user = cls.objects.get(mobile=mobile)
+        except cls.DoesNotExist:
+            raise exc.UserNotFoundException
+
+        user.update_password(password)
+
+        # Mark ActivationCode as used
+        mobile_reset_code.is_used = True
+        mobile_reset_code.save()
+
+    def change_password(self, current_password, new_password):
+        if self.password != hash_password(self.create_date, current_password).decode():
+            raise exc.CurrentPasswordIncorrectException
+        self.update_password(new_password)
+
+    def update_password(self, new_password):
+        # Password validation
+        password_validators = get_default_password_validators()
+        for validator in password_validators:
+            try:
+                validator.validate(new_password, self)
+            except Exception as e:
+                raise exc.PasswordValidationException(message=e.messages)
+
+        self.password = hash_password(self.create_date, new_password)
+        self.save()
+
 
 class BaseVerificationCode(models.Model):
     """Base Verification Code"""
 
     code_range = (10000, 99999)
     expiry_duration = timezone.timedelta(minutes=10)
-    min_regeneration_interval = timezone.timedelta(minutes=1)
+    min_regeneration_interval = timezone.timedelta(minutes=10)
     limit_number = 100
     code_length = 5
     sms_message = '{}'
@@ -205,6 +237,21 @@ class BaseVerificationCode(models.Model):
 
     def send_via_sms(self):
         sms_send(self.identity, self.code)
+
+    @classmethod
+    def get_valid_code(cls, identity, code):
+        try:
+            verification_code = cls.objects.get(identity=identity, _code=code)
+        except cls.DoesNotExist:
+            raise exc.VerificationCodeIsNotValidException
+
+        if verification_code.is_used:
+            raise exc.VerificationCodeAlreadyUsedException
+
+        if verification_code.is_expired():
+            raise exc.VerificationCodeIsExpiredException
+
+        return verification_code
 
     class Meta:
         abstract = True
