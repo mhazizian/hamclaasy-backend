@@ -1,11 +1,15 @@
-from rest_framework import generics, exceptions
+from rest_framework import generics, exceptions, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
-from apps.badge.models import UserBadge
-from apps.badge.serializers import BadgeSerializer, BadgeRelationSerializer
+from apps.badge.models import UserBadge, GroupBadge
+from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer
+from apps.group.models import Group
 from apps.klass.models import Class
-from apps.user.permissions import ClassPermission
+from apps.user.models import User
+from apps.user.permissions import ClassPermission, ClassOwnerPermission
+from utils import exc
 
 
 class ClassBadgeList(generics.ListCreateAPIView):
@@ -38,21 +42,30 @@ class ClassBadgeList(generics.ListCreateAPIView):
 
 class ClassStudentBadgesList(generics.ListCreateAPIView):
     """
-    List all of class's badges, or create a new badge.
+    List all of a students badges in a class or assign badge to student.
     """
     permission_classes = (IsAuthenticated,)
-    serializer_class = BadgeRelationSerializer
+    serializer_class = BadgeRelationForStudentSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
     lookup_url_kwarg_student = 'student_id'
 
-    def get_klass(self):
+    def _get_klass(self):
         klass = get_object_or_404(
             Class.objects.all(),
             id=self.kwargs[self.lookup_url_kwarg],
         )
+        return klass
 
+    def get_klass(self):
+        klass = self._get_klass()
         if not ClassPermission.has_perm(self.request.user, klass):
+            raise exceptions.PermissionDenied()
+        return klass
+
+    def get_klass_as_admin(self):
+        klass = self._get_klass()
+        if not ClassOwnerPermission.has_perm(self.request.user, klass):
             raise exceptions.PermissionDenied()
         return klass
 
@@ -66,13 +79,65 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
         )
         return queryset
 
-    def perform_create(self, serializer):
-        klass = self.get_klass()
-        if not klass.students.filter(id=self.get_student_id()):
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        klass = self.get_klass_as_admin()
+
+        if not klass.students.filter(id=self.get_student_id()).exists():
+            raise exc.StudentIsNotInClassException
+        student = User.objects.get(id=self.get_student_id())
+
+        badge = serializer.validated_data['badge']
+        if badge.klass_id != klass.id:
+            # TODO: raise appropriate exc
             pass
 
-        # badge = serializer.validated_data['badge']
-        # TODO: check if badge is for this klass
-        # TODO: check if student has access to group
+        user_badge = badge.assign_to_user(user=student, assigner=self.request.user)
+        return Response(
+            self.get_serializer_class()(instance=user_badge).data,
+            status=status.HTTP_200_OK
+        )
 
-        serializer.save(klass=klass, assigner=self.request.user)
+
+class GroupBadgesList(generics.ListCreateAPIView):
+    """
+    List all of group's badges, or assign a new badge to group.
+    """
+    permission_classes = (IsAuthenticated,)
+    serializer_class = BadgeRelationForStudentSerializer
+    lookup_field = 'group_id'
+    lookup_url_kwarg = 'group_id'
+
+    def get_group_id(self):
+        return self.kwargs[self.lookup_url_kwarg]
+
+    def get_group(self):
+        group = get_object_or_404(
+            Group.objects.all(),
+            id=self.get_group_id()
+        )
+        if not ClassPermission.has_perm(self.request.user, group.klass):
+            raise exceptions.PermissionDenied()
+        return group
+
+    def get_queryset(self):
+        queryset = GroupBadge.objects.filter(
+            group_id=self.get_group_id()
+        )
+        return queryset
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        group = self.get_group()
+
+        badge = serializer.validated_data['badge']
+        if badge.klass_id != group.klass.id:
+            # TODO: raise appropriate exc
+            pass
+        badge.assign_to_group(group=group, assigner=self.request.user)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
