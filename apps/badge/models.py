@@ -32,14 +32,17 @@ class Badge(models.Model):
     )
 
     def assign_to_group(self, group, assigner):
+        now = timezone.now()
         for user in group.members.all():
-            self.__assign_badge_to_user(user, assigner, group)
+            self.__assign_badge_to_user(user, assigner, group, now)
+
+        GroupBadge.create(self, assigner, group, now)
 
     def assign_to_user(self, user, assigner, group=None):
-        self.__assign_badge_to_user(user, assigner, group)
+        return self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
 
-    def __assign_badge_to_user(self, user, assigner, group=None):
-        UserBadge.create(user, self, assigner, group)
+    def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
+        return UserBadge.create(user=user, badge=self, assigner=assigner, group=group, assign_date=assign_date)
 
     def __str__(self):
         return (self.title or '') + " " + (self.klass.title or '')
@@ -69,11 +72,17 @@ class UserBadge(models.Model):
     group = models.ForeignKey(
         'group.Group',
         on_delete=models.CASCADE,
-        related_name='badges',
+        related_name='badge_instances',
         null=True,
         default=None
     )
     assign_date = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'klass']),
+        ]
+        db_table = 'badge_user_badge'
 
     @property
     def via_group(self):
@@ -82,13 +91,49 @@ class UserBadge(models.Model):
         return False
 
     @classmethod
-    def create(cls, user, badge, assigner, group=None):
+    def create(cls, user, badge, assigner, group=None, assign_date=None):
         obj = cls(
             user=user,
             badge=badge,
             klass=badge.klass,
             assigner=assigner,
             group=group,
+            assign_date=(assign_date or timezone.now())
+        )
+        obj.save()
+        return obj
+
+
+class GroupBadge(models.Model):
+    badge = models.ForeignKey(
+        Badge,
+        on_delete=models.CASCADE,
+        related_name='group_assigned_badges',
+    )
+    assigner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='group_assigned_badges',
+    )
+    group = models.ForeignKey(
+        'group.Group',
+        on_delete=models.CASCADE,
+        related_name='badges',
+        null=True,
+        default=None
+    )
+    assign_date = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'badge_group_badge'
+
+    @classmethod
+    def create(cls, badge, assigner, group, assign_date=None):
+        obj = cls(
+            badge=badge,
+            assigner=assigner,
+            group=group,
+            assign_date=(assign_date or timezone.now())
         )
         obj.save()
         return obj
