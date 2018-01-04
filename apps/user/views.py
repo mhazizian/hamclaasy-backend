@@ -1,34 +1,14 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group
 
-from rest_framework import viewsets, permissions, status, generics
+from rest_framework import permissions, status, generics
 from rest_framework.response import Response
-from oauth2_provider.contrib.rest_framework import TokenHasScope
 from rest_framework.views import APIView
 
 from apps.user.permissions import ParentPermission
-from .serializers import UserSerializer, GroupSerializer, SignUpSerializer, \
-    BaseUserSerializer
-from .models import User, ActivationCode
-
-
-class UserViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows users to be viewed or edited.
-    """
-    # permission_classes = [permissions.IsAuthenticated, TokenHasReadWriteScope]
-    queryset = get_user_model().objects.all().order_by('-create_date')
-    serializer_class = UserSerializer
-
-
-class GroupViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows groups to be viewed or edited.
-    """
-    permission_classes = [permissions.IsAuthenticated, TokenHasScope]
-    required_scopes = ['groups']
-    queryset = Group.objects.all()
-    serializer_class = GroupSerializer
+from utils import exc
+from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer,\
+    MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer
+from .models import User, ActivationCode, MobileResetCode
 
 
 class AlreadyRegisteredView(APIView):
@@ -44,24 +24,26 @@ class AlreadyRegisteredView(APIView):
         return Response(data=data, status=status.HTTP_200_OK)
 
 
-class MobileVerificationView(APIView):
+class MobileActivationCodeView(APIView):
     """
-    API endpoint for mobile verification
+    API endpoint for send mobile activation code
     """
     permission_classes = (permissions.AllowAny,)
 
     def post(self, request, mobile, format=None):
+        if User.objects.filter(mobile=mobile).exists():
+            raise exc.MobileAlreadyTakenException
+
         activation_code, created = ActivationCode.objects.get_or_create(identity=mobile)
         if not created:
             if activation_code.has_regenerate_permission():
                 activation_code.regenerate()
             else:
-                return Response(status=status.HTTP_429_TOO_MANY_REQUESTS)
+                raise exc.VerificationCodeTooManyException
 
-        expires_at = activation_code.get_expiration_date_time()
         response = {
-            'mobile': mobile,
-            'expires_at': expires_at,
+            'mobile': activation_code.identity,
+            'expires_at': activation_code.get_expiration_date_time(),
             # 'code': activation_code.code,  # since we have no mail/sms server
         }
 
@@ -75,6 +57,93 @@ class SignUpView(generics.CreateAPIView):
     """
     permission_classes = (permissions.AllowAny,)
     serializer_class = SignUpSerializer
+
+
+class MobileResetPasswordCodeView(APIView):
+    """
+    API endpoint for get reset password code via mobile
+    """
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request, mobile, format=None):
+        if not User.objects.filter(mobile=mobile).exists():
+            raise exc.UserNotFoundException
+
+        mobile_reset_code, created = MobileResetCode.objects.get_or_create(identity=mobile)
+        if not created:
+            if mobile_reset_code.has_regenerate_permission():
+                mobile_reset_code.regenerate()
+            else:
+                raise exc.VerificationCodeTooManyException
+
+        response = {
+            'mobile': mobile_reset_code.identity,
+            'expires_at': mobile_reset_code.get_expiration_date_time(),
+            # 'code': mobile_reset_code.code,  # since we have no mail/sms server
+        }
+
+        mobile_reset_code.send_via_sms()
+        return Response(data=response, status=status.HTTP_200_OK)
+
+
+class MobileResetPasswordView(generics.UpdateAPIView):
+    """
+    API endpoint for reset password via mobile
+    """
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = MobileResetPasswordSerializer
+
+    def put(self, request, format=None, *args, **kwargs):
+        data = request.data
+        serializer = self.get_serializer(data=data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        User.reset_password(
+            mobile=data['mobile'],
+            password=data['password'],
+            code=data['code'],
+        )
+        return Response(status=status.HTTP_200_OK)
+
+
+class ChangePasswordView(generics.UpdateAPIView):
+    """
+    API endpoint for change password
+    """
+    serializer_class = ChangePasswordSerializer
+
+    def put(self, request, format=None, *args, **kwargs):
+        data = request.data
+        serializer = self.get_serializer(data=data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        request.user.change_password(
+            current_password=data['current_password'],
+            new_password=data['new_password'],
+        )
+        return Response(status=status.HTTP_200_OK)
+
+
+class ProfileView(generics.RetrieveUpdateAPIView):
+    """
+    Retrieve and update profile
+    """
+    serializer_class = UserSerializer
+
+    def get_object(self):
+        return self.request.user
+
+
+class SelfView(generics.RetrieveAPIView):
+    """
+    Get information about the owner of the access_token.
+    """
+    serializer_class = ProfileSerializer
+
+    def get_object(self):
+        return self.request.user
 
 
 class ChildesView(generics.ListCreateAPIView):
@@ -91,15 +160,3 @@ class ChildesView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         parent = self.request.user
         child = parent.create_child(**serializer.validated_data)
-
-
-class SelfView(generics.RetrieveAPIView):
-    """
-    Get information about the owner of the access_token.
-    """
-    permission_classes = (permissions.IsAuthenticated,)
-    serializer_class = UserSerializer
-
-    def get_object(self):
-        return self.request.user
-

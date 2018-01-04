@@ -1,8 +1,5 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import User, Group
-
-from apps.user.models import ActivationCode
 
 
 class BaseUserSerializer(serializers.ModelSerializer):
@@ -15,14 +12,14 @@ class UserSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent')
+        read_only_fields = ('mobile',)
 
 
-class StudentSerializer(BaseUserSerializer):
-    parent = BaseUserSerializer(many=False)
-
+class ProfileSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
-        fields = BaseUserSerializer.Meta.fields + ('parent',)
+        fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent')
+        read_only_fields = ('mobile',)
 
 
 class SignUpSerializer(serializers.ModelSerializer):
@@ -39,7 +36,20 @@ class SignUpSerializer(serializers.ModelSerializer):
         return user
 
 
-class GroupSerializer(serializers.HyperlinkedModelSerializer):
+class MobileResetPasswordSerializer(serializers.Serializer):
+    mobile = serializers.CharField(max_length=12)
+    password = serializers.CharField(max_length=100)
+    code = serializers.CharField(max_length=5)
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(max_length=100)
+    new_password = serializers.CharField(max_length=100)
+
+
+class StudentSerializer(BaseUserSerializer):
+    parent = BaseUserSerializer(many=False)
+
     class Meta:
-        model = Group
-        fields = ('url', 'name')
+        model = get_user_model()
+        fields = BaseUserSerializer.Meta.fields + ('parent',)
