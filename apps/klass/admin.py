@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Class, ClassStudentMembership
+from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
 
 
 # Register your models here.
@@ -16,6 +16,10 @@ class ClassAdmin(admin.ModelAdmin):
 class ClassStudentMembershipAdmin(admin.ModelAdmin):
     list_display = ('klass', 'student', 'joined_date', 'join_method')
 
+class ClassStudentMembershipRequestAdmin(admin.ModelAdmin):
+    list_display = ('klass', 'student', 'request_date', 'join_method')
+
 
 admin.site.register(Class, ClassAdmin)
 admin.site.register(ClassStudentMembership, ClassStudentMembershipAdmin)
+admin.site.register(ClassStudentMembershipRequest, ClassStudentMembershipRequestAdmin)
