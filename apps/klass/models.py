@@ -35,6 +35,9 @@ CLASS_JOIN_METHOD_CHOICES = (
 )
 
 GRADE_CHOICES = (
+    ('M', "Pre Preschool ( Mahd )"),
+    ('P1', "1st grade on Preschool"),
+    ('P2', "2nd grade on Preschool"),
     ('E1', "1st grade on elementarySchool"),
     ('E2', "2nd grade on elementarySchool"),
     ('E3', "3rd grade on elementarySchool"),
