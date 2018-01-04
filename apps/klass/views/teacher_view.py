@@ -1,7 +1,9 @@
-from rest_framework import generics
+from rest_framework import generics, status
+from rest_framework.generics import get_object_or_404, GenericAPIView
+from rest_framework.response import Response
 
 from utils import exc
-from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer
+from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, ClassStudentSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission
 from ..models import Class
 
@@ -43,3 +45,36 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_destroy(self, instance):
         instance.delete()
+
+
+class ClassStudentMembership(GenericAPIView):
+    """
+    Remove Student from class,
+    return nothing on destroy
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    queryset = Class.objects.all()
+    serializer_class = ClassStudentSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def get_student(self):
+        student = get_object_or_404(
+            self.get_object().pending_students.all(),
+            id=self.kwargs['student_id'],
+        )
+        return student
+
+    def post(self, request, *args, **kwargs):
+        klass = self.get_object()
+        student = self.get_student()
+
+        klass.accept_student(student)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def delete(self, request, *args, **kwargs):
+        klass = self.get_object()
+        student = self.get_student()
+
+        klass.decline_student(student)
+        return Response(status=status.HTTP_204_NO_CONTENT)

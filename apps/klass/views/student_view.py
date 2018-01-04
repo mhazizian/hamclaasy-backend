@@ -37,7 +37,7 @@ class StudentJoinClass(APIView):
     def post(self, request):
         serializer = JoinClassSerializer(data=request.data)
         if serializer.is_valid():
-            klass = Class.add_student(
+            klass = Class.add_student_request(
                 invite_code=serializer['invite_code'].value,
                 student=request.user,
                 class_join_method=ClassJoinMethod.BY_STUDENT.value

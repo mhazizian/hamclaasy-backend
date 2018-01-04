@@ -3,6 +3,7 @@ from enum import Enum
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
+from rest_framework.generics import get_object_or_404
 
 from apps.user.models import User
 from utils import exc
@@ -62,27 +63,28 @@ class Class(models.Model):
         blank=True,
     )
 
+    pending_students = models.ManyToManyField(
+        User,
+        through='ClassStudentMembershipRequest',
+        related_name="requested_classes",
+        related_query_name='requested_class',
+        blank=True,
+    )
+
     invite_code = models.CharField(
         _('invite code for Class'),
         max_length=10,
         unique=True,
     )
-
-    # image = models.ImageField()
+    objects = ClassManager()
 
     @property
     def students_count(self):
         return self.students.count()
 
-    objects = ClassManager()
-
-    def student_add(self, student, class_join_method):
-        if not student.is_student:
-            raise exc.UserIsNotStudentException
-
-        if not self.students.filter(id=student.id).exists():
-            self.gender_match(self, student)
-            ClassStudentMembership.create(student, self, class_join_method)
+    @property
+    def pending_students_count(self):
+        return self.pending_students.count()
 
     def student_remove(self, student):
         try:
@@ -92,14 +94,50 @@ class Class(models.Model):
 
         membership.delete()
 
+    def accept_student(self, student):
+        try:
+            request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
+        except ClassStudentMembershipRequest.DoesNotExist:
+            raise exc.StudentIsNotInClassException
+
+        ClassStudentMembership.create(
+            student=student,
+            klass=self,
+            join_method=request_obj.join_method,
+            request_date=request_obj.request_date,
+        )
+        request_obj.delete()
+
+    def decline_student(self, student):
+        try:
+            request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
+        except ClassStudentMembershipRequest.DoesNotExist:
+            raise exc.StudentIsNotInClassException
+
+        request_obj.delete()
+
+    def join_klass_request(self, student, join_method):
+        if not student.is_student:
+            raise exc.UserIsNotStudentException
+
+        if self.students.filter(id=student.id).exists() or self.pending_students.filter(id=student.id).exists():
+            return
+
+        self.gender_match(self, student)
+        ClassStudentMembershipRequest.create(
+            student=student,
+            klass=self,
+            join_method=join_method,
+        )
+
     @staticmethod
-    def add_student(invite_code, student, class_join_method):
+    def add_student_request(invite_code, student, class_join_method):
         try:
             klass = Class.objects.get(invite_code=invite_code)
         except Class.DoesNotExist:
             raise exc.ClassNotFoundException
 
-        klass.student_add(student, class_join_method)
+        klass.join_klass_request(student, class_join_method)
         return klass
 
     @classmethod
@@ -110,7 +148,7 @@ class Class(models.Model):
             raise exc.UserGenderDoenNotMatchWithClassException
 
     def __str__(self):
-        return self.title + " " + self.grade
+        return (self.title or '') + " " + (self.grade or '')
 
 
 class ClassStudentMembership(models.Model):
@@ -121,14 +159,36 @@ class ClassStudentMembership(models.Model):
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
 
     @classmethod
-    def create(cls, student, klass, join_method):
+    def create(cls, student, klass, join_method, request_date):
         class_student = ClassStudentMembership(
             klass=klass,
             student=student,
             join_method=join_method,
+            joined_date=request_date,
         )
         class_student.save()
 
     class Meta:
         db_table = 'klass_class_student_membership'
+        unique_together = ("klass", "student")
+
+
+class ClassStudentMembershipRequest(models.Model):
+    klass = models.ForeignKey(Class, on_delete=models.CASCADE)
+    student = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    request_date = models.DateTimeField(default=timezone.now)
+    join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
+
+    @classmethod
+    def create(cls, student, klass, join_method):
+        class_student_request = ClassStudentMembershipRequest(
+            klass=klass,
+            student=student,
+            join_method=join_method,
+        )
+        class_student_request.save()
+
+    class Meta:
+        db_table = 'klass_class_student_membership_request'
         unique_together = ("klass", "student")

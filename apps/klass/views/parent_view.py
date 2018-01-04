@@ -48,7 +48,7 @@ class ParentJoinClass(GenericAPIView):
         serializer = JoinClassSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        klass = Class.add_student(
+        klass = Class.add_student_request(
             invite_code=serializer['invite_code'].value,
             student=self.get_object(),
             class_join_method=ClassJoinMethod.BY_PARENT.value
