@@ -1,0 +1,47 @@
+def get_student_info_raw_query(klass_id):
+    raw_query = '''
+    SELECT
+      info.id,
+      info.first_name,
+      info.last_name,
+      info.gender,
+      info.parent_id,
+      info.parent_first_name,
+      info.parent_last_name,
+      info.parent_gender,
+      badge.badge_count
+    FROM
+      (SELECT
+         student.student_id AS "id",
+         student.first_name AS "first_name",
+         student.last_name  AS "last_name",
+         student.gender     AS "gender",
+         parent.id          AS "parent_id",
+         parent.first_name  AS "parent_first_name",
+         parent.last_name   AS "parent_last_name",
+         parent.gender      AS "parent_gender"
+      FROM user_user AS parent
+         JOIN (SELECT
+                 user_user.first_name,
+                 user_user.last_name,
+                 user_user._parent_id,
+                 user_user.gender,
+                 klass_class_student_membership.student_id,
+                 klass_class_student_membership.klass_id
+               FROM klass_class_student_membership
+                 JOIN user_user
+                   ON klass_class_student_membership.student_id = user_user.id
+               WHERE klass_class_student_membership.klass_id = {klass_id}) AS student
+           ON student._parent_id = parent.id) AS info
+      JOIN
+      (SELECT
+         user_id,
+         count(user_id) AS "badge_count"
+       FROM badge_user_badge
+       WHERE klass_id = {klass_id}
+       GROUP BY user_id) AS badge
+        ON badge.user_id = info.id;
+
+    '''.format(klass_id=klass_id)
+
+    return raw_query

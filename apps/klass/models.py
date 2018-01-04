@@ -3,11 +3,13 @@ from enum import Enum
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
-from rest_framework.generics import get_object_or_404
+from django.db import connection
 
 from apps.user.models import User
 from utils import exc
+from utils.common import dict_fetchall
 from .managers import ClassManager
+from .raw_queries import get_student_info_raw_query
 
 
 class ClassJoinMethod(Enum):
@@ -129,6 +131,12 @@ class Class(models.Model):
             klass=self,
             join_method=join_method,
         )
+
+    def get_students_info(self):
+        raw_query = get_student_info_raw_query(self.id)
+        cursor = connection.cursor()
+        cursor.execute(raw_query)
+        return dict_fetchall(cursor)
 
     @staticmethod
     def add_student_request(invite_code, student, class_join_method):

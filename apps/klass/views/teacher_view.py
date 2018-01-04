@@ -33,6 +33,11 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
+    # def get(self, request, *args, **kwargs):
+    #     klass = self.get_object()
+    #     res = klass.get_students_info()
+    #     return Response(res, status=status.HTTP_200_OK)
+
     def perform_update(self, serializer):
         """
         update class basic info only when there is no student inside it.
@@ -49,8 +54,7 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
 
 class ClassStudentMembership(GenericAPIView):
     """
-    Remove Student from class,
-    return nothing on destroy
+    Accept student or Decline them
     """
     permission_classes = (TeacherPermission, ClassOwnerPermission)
     queryset = Class.objects.all()

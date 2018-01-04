@@ -15,9 +15,12 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
-    students = StudentSerializer(many=True, read_only=True)
+    students = serializers.SerializerMethodField(read_only=True)
     pending_students = StudentSerializer(many=True, read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
+
+    def get_students(self, klass):
+        return klass.get_students_info()
 
     class Meta:
         model = Class
