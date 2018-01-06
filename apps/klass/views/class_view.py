@@ -1,12 +1,8 @@
 from django.contrib.auth import get_user_model
-from rest_framework import permissions, status, generics, exceptions
+from rest_framework import permissions, status
 from rest_framework.generics import GenericAPIView, get_object_or_404
 from rest_framework.response import Response
-
-from apps.group.models import Group
-from apps.group.serializers import GroupAdminSerializer
-from apps.user.permissions import TeacherStudentPermission, GroupAdminPermission, TeacherPermission, \
-    ClassOwnerPermission
+from apps.user.permissions import TeacherStudentPermission
 
 from ..models import Class
 
