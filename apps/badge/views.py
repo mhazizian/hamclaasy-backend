@@ -21,13 +21,22 @@ class ClassBadgeList(generics.ListCreateAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
-    def get_klass(self):
+    def _get_klass(self):
         klass = get_object_or_404(
             Class.objects.all(),
             id=self.kwargs[self.lookup_url_kwarg],
         )
+        return klass
 
+    def get_klass(self):
+        klass = self._get_klass()
         if not ClassPermission.has_perm(self.request.user, klass):
+            raise exceptions.PermissionDenied()
+        return klass
+
+    def get_klass_as_admin(self):
+        klass = self._get_klass()
+        if not ClassOwnerPermission.has_perm(self.request.user, klass):
             raise exceptions.PermissionDenied()
         return klass
 
@@ -36,7 +45,7 @@ class ClassBadgeList(generics.ListCreateAPIView):
         return klass.badges.all()
 
     def perform_create(self, serializer):
-        klass = self.get_klass()
+        klass = self.get_klass_as_admin()
         serializer.save(klass=klass, creator=self.request.user)
 
 
