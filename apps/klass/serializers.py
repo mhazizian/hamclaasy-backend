@@ -45,9 +45,9 @@ class ParentClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'students_count')
 
-        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'students_count')
 
 
 class JoinClassSerializer(serializers.Serializer):
