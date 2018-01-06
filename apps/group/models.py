@@ -2,6 +2,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
+from apps.badge.models import GroupBadge
 from apps.klass.models import Class
 from apps.user.models import User
 from utils import exc
@@ -36,6 +37,10 @@ class Group(models.Model):
     @property
     def recent_members(self):
         return self.members.all().reverse()[:2]
+
+    @property
+    def badges_by_count(self):
+        return GroupBadge.get_badge_count(group_id=self.id)
 
     @classmethod
     def create(cls, title, klass, creator, new_members=None):

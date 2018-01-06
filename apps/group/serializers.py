@@ -3,19 +3,19 @@ from rest_framework.generics import get_object_or_404
 
 from apps.user.models import User
 from apps.user.serializers import BaseUserSerializer
-from apps.badge.serializers import BadgeRelationForGroupSerializer
+from apps.badge.serializers import BadgeCountsForStudentSerializer
 from .models import Group
 
 
 class GroupDetailSerializer(serializers.ModelSerializer):
     creator = BaseUserSerializer(many=False, read_only=True)
     members = BaseUserSerializer(many=True, read_only=True)
-    badges = BadgeRelationForGroupSerializer(many=True, read_only=True)
+    badges_by_count = BadgeCountsForStudentSerializer(many=True, read_only=True)
 
     class Meta:
         model = Group
-        fields = ('id', 'title', 'klass', 'create_date', 'creator', 'members', 'badges')
-        read_only_fields = ('id', 'creator', 'create_date', 'members', 'badges')
+        fields = ('id', 'title', 'klass', 'create_date', 'creator', 'members', 'badges_by_count')
+        read_only_fields = ('id', 'creator', 'create_date', 'members', 'badges_by_count')
 
 
 class GroupListSerializer(serializers.ModelSerializer):
