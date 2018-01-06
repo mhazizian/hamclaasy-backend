@@ -9,7 +9,7 @@ def get_student_info_raw_query(klass_id):
       info.parent_first_name,
       info.parent_last_name,
       info.parent_gender,
-      badge.badge_count
+      COALESCE(badge.badge_count, 0) AS "badge_count"
     FROM
       (SELECT
          student.student_id AS "id",
@@ -33,7 +33,7 @@ def get_student_info_raw_query(klass_id):
                    ON klass_class_student_membership.student_id = user_user.id
                WHERE klass_class_student_membership.klass_id = {klass_id}) AS student
            ON student._parent_id = parent.id) AS info
-      JOIN
+      LEFT JOIN
       (SELECT
          user_id,
          count(user_id) AS "badge_count"
