@@ -172,3 +172,18 @@ class GroupBadgesList(generics.ListCreateAPIView):
             self.get_serializer_class()(instance=group_badge).data,
             status=status.HTTP_204_NO_CONTENT,
         )
+
+
+class GroupBadgesCount(generics.ListAPIView):
+    """
+    List all of a students badges in a class or assign badge to student.
+    """
+    permission_classes = (IsAuthenticated,)
+    serializer_class = BadgeCountsForStudentSerializer
+
+    def get_queryset(self):
+        queryset = GroupBadge.get_badge_count(
+            group_id=self.kwargs['group_id']
+        )
+        # TODO : permission checking
+        return queryset

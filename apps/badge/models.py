@@ -144,3 +144,9 @@ class GroupBadge(models.Model):
         )
         obj.save()
         return obj
+
+    @classmethod
+    def get_badge_count(cls, group_id,):
+        return cls.objects.filter(group_id=group_id) \
+            .values('badge_id') \
+            .annotate(count=Count('badge_id'))
