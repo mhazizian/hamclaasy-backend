@@ -173,6 +173,9 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.password = hash_password(self.create_date, new_password)
         self.save()
 
+    def __str__(self):
+        return self.username or (self.first_name or '') + ' ' + (self.last_name or '')
+
 
 class BaseVerificationCode(models.Model):
     """Base Verification Code"""
