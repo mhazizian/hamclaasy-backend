@@ -25,4 +25,5 @@ class File(models.Model):
         related_name='files',
         null=True
     )
+    is_public = models.BooleanField(default=False)
     create_date = models.DateTimeField(default=timezone.now)

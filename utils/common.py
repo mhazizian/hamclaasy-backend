@@ -41,7 +41,7 @@ def get_filesize(filepath):
     return int(raw_result[0].decode('utf8'))
 
 
-def save_file_to_media(input_file, user, klass=None):
+def save_file_to_media(input_file, user, is_public=False, klass=None):
     from apps.file.models import File
 
     fs = FileSystemStorage()
@@ -57,11 +57,53 @@ def save_file_to_media(input_file, user, klass=None):
         uuid=file_uuid,
         md5sum=get_md5sum(filepath),
         filesize=get_filesize(filepath),
-        creator=user,
-        klass=klass
+        creator=user
     )
+    if is_public:
+        file_obj.is_public = True
+    else:
+        file_obj.klass = klass
+
     file_obj.save()
     return file_obj
+
+
+def save_files_to_media(request_files, user, is_public=False, klass=None):
+    from apps.file.models import File
+
+    fs = FileSystemStorage()
+
+    files = []
+    for input_file_key in request_files:
+        input_file = request_files[input_file_key]
+
+        file_uuid = str(uuid4())
+        if is_public:
+            orig_filename, file_ext = splitext(basename(input_file.name))
+            directory_name = join(settings.MEDIA_ROOT, file_uuid)
+            filename = file_uuid + file_ext
+        else:
+            directory_name = join(settings.MEDIA_ROOT, file_uuid)
+            mkdir(directory_name)
+            filename = input_file.name
+
+        filepath = join(directory_name, filename)
+        fs.save(filepath, input_file)
+        file_obj = File(
+            orig_name=filename,
+            uuid=file_uuid,
+            md5sum=get_md5sum(filepath),
+            filesize=get_filesize(filepath),
+            creator=user
+        )
+        if is_public:
+            file_obj.is_public = True
+        else:
+            file_obj.klass = klass
+
+        file_obj.save()
+        files.append(file_obj)
+    return files
 
 
 class GlobalConfig:

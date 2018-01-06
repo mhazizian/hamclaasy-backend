@@ -77,20 +77,24 @@ def create_directory(path):
     )
 
 
-def upload_files(files):
+def upload_files(file_objs):
     """
     Upload multiple files to backtory storage
-    :param files: List of File objects
+    :param file_objs: List of File objects
     """
     multiple_files = []
     data = []
-    for idx, file_obj in enumerate(files):
+    for idx, file_obj in enumerate(file_objs):
         multiple_files.append(
             ('fileItems[' + str(idx) + '].fileToUpload',
              open(join(settings.MEDIA_ROOT, file_obj.uuid, file_obj.orig_name), 'rb'))
         )
+        if file_obj.is_public:
+            file_path = 'public'
+        else:
+            file_path = 'class/{}/{}'.format(str(file_obj.klass_id), file_obj.uuid)
         data.append(
-            ('fileItems[' + str(idx) + '].path', file_obj.uuid)
+            ('fileItems[' + str(idx) + '].path', file_path)
         )
         data.append(
             ('fileItems[' + str(idx) + '].replacing', 'false')
@@ -102,4 +106,25 @@ def upload_files(files):
         data=data
     )
 
-    return backtory_response.json()['savedFilesUrls']
+    saved_files_urls = backtory_response.json()['savedFilesUrls']
+    saved_files_uuid = []
+    for index, file_obj in enumerate(file_objs):
+        # TODO: check public filename
+        backtory_response_split = saved_files_urls[index].split("/")
+        file_uuid = backtory_response_split[3]
+        real_filename = backtory_response_split[4]
+
+        # TODO: Check external file link
+        file_obj.link = "{}/{}/{}".format(
+            settings.BACKTORY_STORAGE_SERVE_PREFIX,
+            file_uuid,
+            real_filename
+        )
+        file_obj.save()
+
+        saved_files_uuid.append(file_uuid)
+
+    response = {
+        'saved_files_uuid': saved_files_uuid
+    }
+    return response

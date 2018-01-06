@@ -114,12 +114,16 @@ def backtory_download_webhook(request):
     file_uuid = data['headers'].get('Y-Storage-File-UUID')
     authorization = data['headers'].get('Y-Storage-Authorization')
     # user_agent = data['headers'].get('user-agent')
-    if not (file_uuid and authorization and authorization.startswith('Bearer ')):
-        return JsonResponse(dict(accept=False))
 
     try:
         file_obj = File.objects.get(uuid=file_uuid)
     except File.DoesNotExist:
+        return JsonResponse(dict(accept=False))
+
+    if file_obj.is_public:
+        return JsonResponse(dict(accept=True))
+
+    if not (authorization and authorization.startswith('Bearer ')):
         return JsonResponse(dict(accept=False))
 
     access_token = authorization[7:]
