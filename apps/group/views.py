@@ -2,7 +2,7 @@ from rest_framework import generics, exceptions
 from rest_framework.generics import get_object_or_404
 
 from apps.group.models import Group
-from apps.group.serializers import GroupSerializer, GroupAdminSerializer, GroupMembershipSerializer
+from apps.group.serializers import GroupDetailSerializer, GroupListSerializer, GroupMembershipSerializer
 from apps.klass.models import Class
 from apps.user.models import User
 from apps.user.permissions import GroupAdminPermission, GroupPermission, TeacherPermission, ClassOwnerPermission
@@ -12,7 +12,7 @@ class GroupList(generics.ListAPIView):
     """
     List all of user's classes, or create a new class.
     """
-    serializer_class = GroupAdminSerializer
+    serializer_class = GroupListSerializer
 
     def get_queryset(self):
         return Group.objects.filter(creator=self.request.user)
@@ -23,7 +23,7 @@ class ClassGroupList(generics.ListCreateAPIView):
     List all of user's classes, or create a new class.
     """
     permission_classes = (GroupAdminPermission, TeacherPermission)
-    serializer_class = GroupAdminSerializer
+    serializer_class = GroupListSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
@@ -51,7 +51,7 @@ class GroupDetail(generics.RetrieveAPIView):
     List all of user's classes, or create a new class.
     """
     permission_classes = (GroupPermission,)
-    serializer_class = GroupSerializer
+    serializer_class = GroupDetailSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'group_id'
@@ -62,7 +62,7 @@ class GroupAdminDetail(generics.RetrieveUpdateDestroyAPIView):
     List all of user's classes, or create a new class.
     """
     permission_classes = (GroupAdminPermission,)
-    serializer_class = GroupAdminSerializer
+    serializer_class = GroupDetailSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'group_id'
