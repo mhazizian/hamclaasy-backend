@@ -4,7 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.badge.models import UserBadge, GroupBadge
-from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer
+from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer, BadgeRelationForGroupSerializer
 from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
@@ -115,7 +115,7 @@ class GroupBadgesList(generics.ListCreateAPIView):
     List all of group's badges, or assign a new badge to group.
     """
     permission_classes = (IsAuthenticated,)
-    serializer_class = BadgeRelationForStudentSerializer
+    serializer_class = BadgeRelationForGroupSerializer
     lookup_field = 'group_id'
     lookup_url_kwarg = 'group_id'
 
@@ -147,6 +147,9 @@ class GroupBadgesList(generics.ListCreateAPIView):
         if badge.klass_id != group.klass.id:
             # TODO: raise appropriate exc
             pass
-        badge.assign_to_group(group=group, assigner=self.request.user)
+        group_badge = badge.assign_to_group(group=group, assigner=self.request.user)
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(
+            self.get_serializer_class()(instance=group_badge).data,
+            status=status.HTTP_204_NO_CONTENT,
+        )

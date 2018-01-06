@@ -36,7 +36,7 @@ class Badge(models.Model):
         for user in group.members.all():
             self.__assign_badge_to_user(user, assigner, group, now)
 
-        GroupBadge.create(self, assigner, group, now)
+        return GroupBadge.create(self, assigner, group, now)
 
     def assign_to_user(self, user, assigner, group=None):
         return self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
