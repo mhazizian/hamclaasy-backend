@@ -5,5 +5,6 @@ from . import views
 urlpatterns = [
     url(r'^class/(?P<class_id>[0-9]+)/$', views.ClassBadgeList.as_view()),
     url(r'^class/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassStudentBadgesList.as_view()),
+    url(r'^class/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/count/$', views.ClassStudentBadgesCount.as_view()),
     url(r'^group/(?P<group_id>[0-9]+)/$', views.GroupBadgesList.as_view()),
 ]

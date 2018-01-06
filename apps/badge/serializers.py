@@ -22,3 +22,8 @@ class BadgeRelationForGroupSerializer(serializers.ModelSerializer):
         model = UserBadge
         fields = ('badge', 'assigner', 'assign_date')
         read_only_fields = ('id', 'assigner', 'klass', 'assign_date', 'user', 'group')
+
+
+class BadgeCountsForStudentSerializer(serializers.Serializer):
+    badge_id = serializers.IntegerField()
+    count = serializers.IntegerField()

@@ -4,7 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.badge.models import UserBadge, GroupBadge
-from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer, BadgeRelationForGroupSerializer
+from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer, BadgeRelationForGroupSerializer, \
+    BadgeCountsForStudentSerializer
 from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
@@ -58,6 +59,7 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
     lookup_url_kwarg_student = 'student_id'
+    pagination_class = None
 
     def _get_klass(self):
         klass = get_object_or_404(
@@ -86,6 +88,7 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
             klass=self.get_klass(),
             user_id=self.get_student_id()
         )
+        # TODO : permission checking for user
         return queryset
 
     def post(self, request, *args, **kwargs):
@@ -108,6 +111,22 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
             self.get_serializer_class()(instance=user_badge).data,
             status=status.HTTP_200_OK
         )
+
+
+class ClassStudentBadgesCount(generics.ListAPIView):
+    """
+    List all of a students badges in a class or assign badge to student.
+    """
+    permission_classes = (IsAuthenticated,)
+    serializer_class = BadgeCountsForStudentSerializer
+
+    def get_queryset(self):
+        queryset = UserBadge.get_badge_count(
+            klass_id=self.kwargs['class_id'],
+            student_id=self.kwargs['student_id'],
+        )
+        # TODO : permission checking
+        return queryset
 
 
 class GroupBadgesList(generics.ListCreateAPIView):

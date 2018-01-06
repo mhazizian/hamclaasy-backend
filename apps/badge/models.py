@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Count
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
@@ -102,6 +103,12 @@ class UserBadge(models.Model):
         )
         obj.save()
         return obj
+
+    @classmethod
+    def get_badge_count(cls, klass_id, student_id):
+        return cls.objects.filter(klass_id=klass_id, user_id=student_id) \
+            .values('badge_id') \
+            .annotate(count=Count('badge_id'))
 
 
 class GroupBadge(models.Model):
