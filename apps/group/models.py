@@ -33,6 +33,20 @@ class Group(models.Model):
     def member_count(self):
         return self.members.count()
 
+    @property
+    def recent_members(self):
+        return self.members.all().reverse()[:2]
+
+    @classmethod
+    def create(cls, title, klass, creator, new_members=None):
+        group = cls(
+            title=title,
+            klass=klass,
+            creator=creator,
+        )
+        group.save()
+        return group
+
     def remove_member(self, user):
         try:
             group_membership = GroupMembership.objects.get(group=self, user=user)
@@ -60,7 +74,7 @@ class GroupMembership(models.Model):
 
     @classmethod
     def create(cls, user, group):
-        group_membership = GroupMembership(
+        group_membership = cls(
             user=user,
             group=group,
         )
