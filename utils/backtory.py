@@ -1,5 +1,5 @@
 import requests
-from os.path import join
+from os.path import join, splitext, basename
 
 from hamclassy import settings
 from utils import exc
@@ -77,10 +77,12 @@ def create_directory(path):
     )
 
 
-def upload_files(file_objs):
+def upload_files(file_objs, is_public=False, klass=None):
     """
     Upload multiple files to backtory storage
     :param file_objs: List of File objects
+    :param is_public: File objects is public
+    :param klass: klass of File objects
     """
     multiple_files = []
     data = []
@@ -109,17 +111,27 @@ def upload_files(file_objs):
     saved_files_urls = backtory_response.json()['savedFilesUrls']
     saved_files_uuid = []
     for index, file_obj in enumerate(file_objs):
-        # TODO: check public filename
         backtory_response_split = saved_files_urls[index].split("/")
-        file_uuid = backtory_response_split[3]
-        real_filename = backtory_response_split[4]
 
-        # TODO: Check external file link
-        file_obj.link = "{}/{}/{}".format(
-            settings.BACKTORY_STORAGE_SERVE_PREFIX,
-            file_uuid,
-            real_filename
-        )
+        if is_public:
+            public_path = backtory_response_split[1]
+            real_filename = backtory_response_split[2]
+            file_uuid, file_ext = splitext(basename(real_filename))
+            file_obj.link = "{}/{}/{}".format(
+                settings.BACKTORY_STORAGE_SERVE_PREFIX,
+                public_path,
+                real_filename
+            )
+        else:
+            file_uuid = backtory_response_split[3]
+            real_filename = backtory_response_split[4]
+            file_obj.link = "{}/class/{}/{}/{}".format(
+                settings.BACKTORY_STORAGE_SERVE_PREFIX,
+                klass.id,
+                file_uuid,
+                real_filename
+            )
+
         file_obj.save()
 
         saved_files_uuid.append(file_uuid)

@@ -19,7 +19,7 @@ class UploadPublicFileView(GenericAPIView):
 
         file_objs = save_files_to_media(
             request.FILES, request.user, is_public=True)
-        response = upload_files(file_objs)
+        response = upload_files(file_objs, is_public=True)
         return Response(data=response, status=status.HTTP_200_OK)
 
 
@@ -41,5 +41,5 @@ class UploadToClassView(GenericAPIView):
 
         file_objs = save_files_to_media(
             request.FILES, request.user, klass=klass)
-        response = upload_files(file_objs)
+        response = upload_files(file_objs, klass=klass)
         return Response(data=response, status=status.HTTP_200_OK)
