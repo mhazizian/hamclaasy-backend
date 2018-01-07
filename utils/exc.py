@@ -144,3 +144,9 @@ class MemberNotFoundException(AppException):
     code = 1022
     message = "Given user is not a member of requested group"
     status = 404
+
+
+class FileNotFoundException(AppException):
+    code = 1023
+    message = "File not found."
+    status = 404
