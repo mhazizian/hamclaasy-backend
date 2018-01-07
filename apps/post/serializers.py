@@ -9,7 +9,9 @@ class BasePostSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Post
-        fields = ('id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen')
+        fields = (
+            'id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen', 'files_link',
+        )
         read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen')
 
     def get_has_seen(self, post):
@@ -18,9 +20,11 @@ class BasePostSerializer(serializers.ModelSerializer):
 
 
 class TeacherPostSerializer(BasePostSerializer):
+    files_uuid = serializers.ListField(write_only=True)
+
     class Meta:
         model = Post
-        fields = BasePostSerializer.Meta.fields + ('type', 'seen_count',)
+        fields = BasePostSerializer.Meta.fields + ('type', 'seen_count', 'files_uuid')
         read_only_fields = BasePostSerializer.Meta.read_only_fields + ('seen_count',)
 
 

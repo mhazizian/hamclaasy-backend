@@ -2,6 +2,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
+from apps.file.models import File
+from apps.post.managers import PostManager
 from apps.user.models import User
 from apps.klass.models import Class
 
@@ -63,6 +65,14 @@ class Post(models.Model):
         related_name="posts",
         blank=True,
     )
+
+    files = models.ManyToManyField(File)
+
+    objects = PostManager()
+
+    @property
+    def files_link(self):
+        return [{file.uuid: file.link} for file in self.files.all()]
 
     @property
     def seen_count(self):

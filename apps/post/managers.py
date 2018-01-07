@@ -1,0 +1,32 @@
+from django.db import models
+
+from apps.file.models import File
+from utils import exc
+
+
+class PostManager(models.Manager):
+    use_in_migrations = False
+
+    def _create_post(self, title, description, type, files, **extra_fields):
+        post = self.model(
+            title=title,
+            description=description,
+            type=type,
+            **extra_fields,
+        )
+        post.save(using=self._db)
+
+        for file in files:
+            post.files.add(file)
+        post.save()
+        return post
+
+    def create(self, title, description, type, files_uuid, **extra_fields):
+        files = []
+        try:
+            for file_uuid in files_uuid:
+                files.append(File.objects.get(uuid=file_uuid))
+        except File.DoesNotExist:
+            raise exc.FileNotFoundException
+
+        return self._create_post(title, description, type, files, **extra_fields)
