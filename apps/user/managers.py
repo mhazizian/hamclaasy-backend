@@ -9,6 +9,8 @@ from django.db import models
 from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
 
+from apps.file.models import File
+from apps.file.public_files import user_avatars_male, user_avatars_female
 from utils import exc
 
 
@@ -74,13 +76,14 @@ class UserManager(BaseUserManager):
             mobile = normalize_mobile(mobile)
         if email:
             email = normalize_email(email)
-
+        image = self.get_rnd_image(extra_fields.get('gender', "M"))
         now = timezone.now()
         user = self.model(username=username,
                           password=hash_password(now, password),
                           mobile=mobile,
                           email=email,
                           create_date=now,
+                          image=image,
                           **extra_fields)
         user.save(using=self._db)
         return user
@@ -105,6 +108,16 @@ class UserManager(BaseUserManager):
             raise ValueError('Superuser must have is_superuser=True.')
 
         return self._create_user(username, password, mobile, email, **extra_fields)
+
+    @staticmethod
+    def get_rnd_image(gender):
+        if gender == 'M':
+            user_avatars = user_avatars_male
+        else:
+            user_avatars = user_avatars_female
+
+        uuid = random.choice(list(user_avatars))
+        return File.objects.get(uuid=uuid)
 
 
 class AuthSmsManager(models.Manager):

@@ -1,23 +1,54 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from rest_framework.serializers import raise_errors_on_nested_writes
+from rest_framework.utils import model_meta
+
+from apps.file.models import File
+from apps.user.models import User
+from utils import exc
 
 
 class BaseUserSerializer(serializers.ModelSerializer):
     class Meta:
-        model = get_user_model()
-        fields = ('id', 'first_name', 'last_name', 'gender')
+        model = User
+        fields = ('id', 'first_name', 'last_name', 'gender', 'image_link',)
 
 
 class UserSerializer(BaseUserSerializer):
+    image_uuid = serializers.CharField(write_only=True)
+
+    def update(self, instance, validated_data):
+        # TODO : refactor this func.
+        raise_errors_on_nested_writes('update', self, validated_data)
+        info = model_meta.get_field_info(instance)
+
+        for attr, value in validated_data.items():
+            if attr == 'image_uuid':
+                try:
+                    image = File.objects.get(uuid=validated_data['image_uuid'])
+                except File.DoesNotExist:
+                    raise exc.FileNotFoundException
+                instance.image = image
+                continue
+
+            if attr in info.relations and info.relations[attr].to_many:
+                field = getattr(instance, attr)
+                field.set(value)
+            else:
+                setattr(instance, attr, value)
+
+        instance.save()
+        return instance
+
     class Meta:
         model = get_user_model()
-        fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent')
+        fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent', 'image_uuid')
         read_only_fields = ('mobile',)
 
 
 class ProfileSerializer(BaseUserSerializer):
     class Meta:
-        model = get_user_model()
+        model = User
         fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent')
         read_only_fields = ('mobile',)
 
@@ -28,7 +59,8 @@ class SignUpSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ('id', 'mobile', 'password', 'first_name', 'last_name', 'gender',
-                  'is_teacher', 'is_parent', 'code',)
+                  'is_teacher', 'is_parent', 'code', 'image_link')
+        read_only_fields = ('image_link',)
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):

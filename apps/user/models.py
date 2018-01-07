@@ -8,6 +8,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
+from apps.file.models import File
 from utils.common import get_random_5_digit
 from .managers import UserManager, AuthSmsManager, hash_password
 from utils.sms import sms_send
@@ -67,6 +68,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         blank=True,
         null=True,
     )
+    image = models.ForeignKey(File)
 
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
@@ -102,6 +104,10 @@ class User(PermissionsMixin, AbstractBaseUser):
             res.append(STUDENT_KEYWORD)
 
         return res
+
+    @property
+    def image_link(self):
+        return self.image.link
 
     def create_child(self, first_name, last_name, gender):
         child = User(
