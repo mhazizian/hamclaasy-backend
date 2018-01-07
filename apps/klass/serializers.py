@@ -1,31 +1,64 @@
 from rest_framework import serializers
+from rest_framework.serializers import raise_errors_on_nested_writes
+from rest_framework.utils import model_meta
+
+from apps.file.models import File
+from utils import exc
 from .models import Class
 from apps.user.serializers import StudentSerializer, BaseUserSerializer
 
 
 class TeacherClassSerializer(serializers.ModelSerializer):
     owner = BaseUserSerializer(many=False, read_only=True)
+    image_uuid = serializers.CharField(write_only=True)
 
     class Meta:
         model = Class
         fields = ('id', 'title', 'grade', 'create_date', 'invite_code',
-                  'gender', 'owner', 'students_count', 'pending_students_count')
+                  'gender', 'owner', 'students_count', 'pending_students_count', 'image_link', 'image_uuid')
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code',
-                            'students_count', 'pending_students_count')
+                            'students_count', 'pending_students_count', 'image_link',)
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
     students = serializers.SerializerMethodField(read_only=True)
     pending_students = StudentSerializer(many=True, read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
+    image_uuid = serializers.CharField(write_only=True)
 
     def get_students(self, klass):
         return klass.get_students_info()
 
+    def update(self, instance, validated_data):
+        # TODO : refactor this func.
+        raise_errors_on_nested_writes('update', self, validated_data)
+        info = model_meta.get_field_info(instance)
+
+        for attr, value in validated_data.items():
+            if attr == 'image_uuid':
+                try:
+                    image = File.objects.get(uuid=validated_data['image_uuid'])
+                except File.DoesNotExist:
+                    raise exc.FileNotFoundException
+                instance.image = image
+                continue
+
+            if attr in info.relations and info.relations[attr].to_many:
+                field = getattr(instance, attr)
+                field.set(value)
+            else:
+                setattr(instance, attr, value)
+
+        instance.save()
+
+        return instance
+
     class Meta:
         model = Class
         fields = (
-            'id', 'title', 'grade', 'create_date', 'invite_code', 'gender', 'owner', 'students', 'pending_students')
+            'id', 'title', 'grade', 'create_date', 'invite_code', 'gender', 'owner', 'students', 'pending_students',
+            'image_link', 'image_uuid'
+        )
 
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code',)
 
@@ -35,9 +68,9 @@ class StudentClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'image_link')
 
-        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',)
+        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'image_link')
 
 
 class ParentClassSerializer(serializers.ModelSerializer):
@@ -45,9 +78,9 @@ class ParentClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'students_count')
+        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'students_count', 'image_link')
 
-        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'students_count')
+        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner', 'students_count', 'image_link')
 
 
 class JoinClassSerializer(serializers.Serializer):

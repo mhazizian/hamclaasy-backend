@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.db import connection
 
+from apps.file.models import File
 from apps.user.models import User
 from utils import exc
 from utils.common import dict_fetchall
@@ -54,6 +55,8 @@ class Class(models.Model):
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     grade = models.CharField(max_length=2, choices=GRADE_CHOICES)
 
+    image = models.ForeignKey(File, null=True)
+
     owner = models.ForeignKey(
         User,
         related_name='owned_classes',
@@ -90,6 +93,10 @@ class Class(models.Model):
     @property
     def pending_students_count(self):
         return self.pending_students.count()
+
+    @property
+    def image_link(self):
+        return self.image.link
 
     def student_remove(self, student):
         try:
