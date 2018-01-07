@@ -64,6 +64,9 @@ class Group(models.Model):
         if not self.members.filter(id=user.id).exists():
             GroupMembership.create(user, self)
 
+        if not self.klass.students.filter(id=user.id).exists():
+            raise exc.StudentIsNotInClassException
+
     def __str__(self):
         return self.title
 
