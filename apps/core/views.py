@@ -111,6 +111,7 @@ def backtory_download_webhook(request):
     if domain == 'cdn.backtory.com':
         return JsonResponse(dict(accept=True))
 
+    # TODO: check public permission
     file_uuid = data['headers'].get('Y-Storage-File-UUID')
     authorization = data['headers'].get('Y-Storage-Authorization')
     # user_agent = data['headers'].get('user-agent')
