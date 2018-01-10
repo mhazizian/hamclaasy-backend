@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.crypto import get_random_string
 
+from apps.badge.models import Badge
 from apps.file.models import File
 from utils import exc
 
@@ -18,6 +19,7 @@ class ClassManager(models.Manager):
             **extra_fields,
         )
         klass.save(using=self._db)
+        Badge.init_klass(klass)
         return klass
 
     def create(self, title, owner, gender, image_uuid, **extra_fields):

@@ -3,7 +3,10 @@ from django.db.models import Count
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
-from apps.klass.models import Class
+from apps.badge import default_badges
+from apps.badge.managers import BadgeManager
+from apps.file.models import File
+# from apps.klass.models import Class
 from apps.user.models import User
 
 
@@ -13,7 +16,7 @@ class Badge(models.Model):
         max_length=100
     )
     create_date = models.DateTimeField(default=timezone.now)
-    # pic = models.CharField()
+    image = models.ForeignKey(File)
 
     creator = models.ForeignKey(
         User,
@@ -21,7 +24,7 @@ class Badge(models.Model):
         related_name='created_badges',
     )
     klass = models.ForeignKey(
-        Class,
+        'klass.Class',
         on_delete=models.CASCADE,
         related_name='badges',
     )
@@ -31,6 +34,12 @@ class Badge(models.Model):
         through_fields=('badge', 'user'),
         blank=True,
     )
+
+    objects = BadgeManager()
+
+    @property
+    def image_link(self):
+        return self.image.link
 
     def assign_to_group(self, group, assigner):
         now = timezone.now()
@@ -44,6 +53,19 @@ class Badge(models.Model):
 
     def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
         return UserBadge.create(user=user, badge=self, assigner=assigner, group=group, assign_date=assign_date)
+
+    @classmethod
+    def init_klass(cls, klass):
+        for item in default_badges:
+            image = File.objects.get(uuid=item['image_uuid'])
+            badge = cls(
+                title=item['title'],
+                image=image,
+                klass=klass,
+                creator=klass.owner,
+                create_date=klass.create_date
+            )
+            badge.save()
 
     def __str__(self):
         return (self.title or '') + " " + (self.klass.title or '')
@@ -66,7 +88,7 @@ class UserBadge(models.Model):
         related_name='assigned_badges',
     )
     klass = models.ForeignKey(
-        Class,
+        'klass.Class',
         on_delete=models.CASCADE,
         related_name='assigned_badges',
     )
@@ -146,7 +168,7 @@ class GroupBadge(models.Model):
         return obj
 
     @classmethod
-    def get_badge_count(cls, group_id,):
+    def get_badge_count(cls, group_id, ):
         return cls.objects.filter(group_id=group_id) \
             .values('badge_id') \
             .annotate(count=Count('badge_id'))
