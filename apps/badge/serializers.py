@@ -4,10 +4,12 @@ from apps.user.serializers import BaseUserSerializer
 
 
 class BadgeSerializer(serializers.ModelSerializer):
+    image_uuid = serializers.CharField(write_only=True)
+
     class Meta:
         model = Badge
-        fields = ('id', 'title', 'klass', 'creator')
-        read_only_fields = ('id', 'creator', 'klass')
+        fields = ('id', 'title', 'klass', 'creator', 'image_link', 'image_uuid')
+        read_only_fields = ('id', 'creator', 'klass', 'image_link')
 
 
 class BadgeRelationForStudentSerializer(serializers.ModelSerializer):
