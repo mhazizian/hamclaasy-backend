@@ -22,6 +22,7 @@ from rest_framework.views import APIView
 
 from apps.file.models import File
 from apps.user.permissions import has_class_permission
+from utils.aes_cipher import decrypt
 
 
 def authentication_context_csrf(request):
@@ -104,17 +105,33 @@ class InitialView(APIView):
         return Response(data=response, status=status.HTTP_200_OK)
 
 
+def hamclassy_encrypt(token):
+    encoded_token = ''
+    for char in token:
+        encoded_token += chr(ord(char) + 1)
+    return encoded_token
+
+
+def hamclassy_decrypt(encoded_token):
+    token = ''
+    for char in encoded_token:
+        token += chr(ord(char) - 1)
+    return token
+
+
 @csrf_exempt
 def backtory_download_webhook(request):
     data = json.loads(request.body.decode("utf-8"))
     domain = data['domain']
-    if domain == 'cdn.backtory.com':
-        return JsonResponse(dict(accept=True))
-
-    # TODO: check public permission
+    resource = data['resource']
     file_uuid = data['headers'].get('Y-Storage-File-UUID')
     authorization = data['headers'].get('Y-Storage-Authorization')
     # user_agent = data['headers'].get('user-agent')
+
+    if resource.startswith('/hamclassy/public/'):
+        return JsonResponse(dict(accept=True))
+    if domain == 'cdn.backtory.com':
+        return JsonResponse(dict(accept=True))
 
     try:
         file_obj = File.objects.get(uuid=file_uuid)
@@ -127,7 +144,8 @@ def backtory_download_webhook(request):
     if not (authorization and authorization.startswith('Bearer ')):
         return JsonResponse(dict(accept=False))
 
-    access_token = authorization[7:]
+    access_token_encrypted = authorization[7:]
+    access_token = decrypt(access_token_encrypted)
     try:
         access_token_obj = AccessToken.objects.get(token=access_token)
     except AccessToken.DoesNotExist:
