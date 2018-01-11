@@ -116,7 +116,7 @@ class UserManager(BaseUserManager):
         else:
             user_avatars = user_avatars_female
 
-        uuid = random.choice(list(user_avatars))
+        uuid = random.choice([obj['uuid'] for obj in user_avatars])
         return File.objects.get(uuid=uuid)
 
 
