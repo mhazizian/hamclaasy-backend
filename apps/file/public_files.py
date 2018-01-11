@@ -45,11 +45,17 @@ user_avatars_female = [
 ]
 
 class_images_male = [
-
+    {
+        "uuid": "d8b70e91-a128-4e26-8c31-d7414bfeabd2",
+        "link": "https://storage.backtory.com/hamclassy/public/d8b70e91-a128-4e26-8c31-d7414bfeabd2.png"
+    },
 ]
 
 class_images_female = [
-
+    {
+        "uuid": "d8b70e91-a128-4e26-8c31-d7414bfeabd2",
+        "link": "https://storage.backtory.com/hamclassy/public/d8b70e91-a128-4e26-8c31-d7414bfeabd2.png"
+    },
 ]
 
 badge_images = [
