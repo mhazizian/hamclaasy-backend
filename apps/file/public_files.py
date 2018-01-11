@@ -55,42 +55,52 @@ class_images_female = [
 badge_images = [
     {
         "uuid": "faae6b03-7097-4d68-aa3e-16333526ee40",
-        "link": "https://storage.backtory.com/hamclassy/public/faae6b03-7097-4d68-aa3e-16333526ee40.png"
+        "link": "https://storage.backtory.com/hamclassy/public/faae6b03-7097-4d68-aa3e-16333526ee40.png",
+        "title": "خلاق"
     },
     {
         "uuid": "37016052-5f8e-474e-839d-340d2ea08ba6",
-        "link": "https://storage.backtory.com/hamclassy/public/37016052-5f8e-474e-839d-340d2ea08ba6.png"
+        "link": "https://storage.backtory.com/hamclassy/public/37016052-5f8e-474e-839d-340d2ea08ba6.png",
+        "title": "نماز خوان"
     },
     {
         "uuid": "dc2d150b-8b03-41aa-b774-d25bac2d5770",
-        "link": "https://storage.backtory.com/hamclassy/public/dc2d150b-8b03-41aa-b774-d25bac2d5770.png"
+        "link": "https://storage.backtory.com/hamclassy/public/dc2d150b-8b03-41aa-b774-d25bac2d5770.png",
+        "title": "ماجراجو"
     },
     {
         "uuid": "dde51369-b0fb-4c2d-b8cb-3a8afdfafd98",
-        "link": "https://storage.backtory.com/hamclassy/public/dde51369-b0fb-4c2d-b8cb-3a8afdfafd98.png"
+        "link": "https://storage.backtory.com/hamclassy/public/dde51369-b0fb-4c2d-b8cb-3a8afdfafd98.png",
+        "title": "باهوش"
     },
     {
         "uuid": "59397450-753a-482d-aac5-93583e8756ad",
-        "link": "https://storage.backtory.com/hamclassy/public/59397450-753a-482d-aac5-93583e8756ad.png"
+        "link": "https://storage.backtory.com/hamclassy/public/59397450-753a-482d-aac5-93583e8756ad.png",
+        "title": "مهربان"
     },
     {
         "uuid": "6c4f3cb3-4e11-41d6-8ee3-ff59dd9fe392",
-        "link": "https://storage.backtory.com/hamclassy/public/6c4f3cb3-4e11-41d6-8ee3-ff59dd9fe392.png"
+        "link": "https://storage.backtory.com/hamclassy/public/6c4f3cb3-4e11-41d6-8ee3-ff59dd9fe392.png",
+        "title": "دوست خوب"
     },
     {
         "uuid": "10239198-c809-4d21-985d-430f9cd0771e",
-        "link": "https://storage.backtory.com/hamclassy/public/10239198-c809-4d21-985d-430f9cd0771e.png"
+        "link": "https://storage.backtory.com/hamclassy/public/10239198-c809-4d21-985d-430f9cd0771e.png",
+        "title": "امانت دار"
     },
     {
         "uuid": "05e3f24f-6f16-4033-a872-275d9a63d8d3",
-        "link": "https://storage.backtory.com/hamclassy/public/05e3f24f-6f16-4033-a872-275d9a63d8d3.png"
+        "link": "https://storage.backtory.com/hamclassy/public/05e3f24f-6f16-4033-a872-275d9a63d8d3.png",
+        "title": "نقاش"
     },
     {
         "uuid": "8dbd7b29-c516-47a6-9361-2168d4ede0e7",
-        "link": "https://storage.backtory.com/hamclassy/public/8dbd7b29-c516-47a6-9361-2168d4ede0e7.png"
+        "link": "https://storage.backtory.com/hamclassy/public/8dbd7b29-c516-47a6-9361-2168d4ede0e7.png",
+        "title": "اجتماعی"
     },
     {
         "uuid": "cc356123-713f-4079-8c3a-836f0d59bc50",
-        "link": "https://storage.backtory.com/hamclassy/public/cc356123-713f-4079-8c3a-836f0d59bc50.png"
+        "link": "https://storage.backtory.com/hamclassy/public/cc356123-713f-4079-8c3a-836f0d59bc50.png",
+        "title": "تر تمیز"
     },
 ]

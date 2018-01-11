@@ -3,10 +3,9 @@ from django.db.models import Count
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
-from apps.badge import default_badges
 from apps.badge.managers import BadgeManager
 from apps.file.models import File
-# from apps.klass.models import Class
+from apps.file.public_files import badge_images
 from apps.user.models import User
 
 
@@ -56,8 +55,8 @@ class Badge(models.Model):
 
     @classmethod
     def init_klass(cls, klass):
-        for item in default_badges:
-            image = File.objects.get(uuid=item['image_uuid'])
+        for item in badge_images:
+            image = File.objects.get(uuid=item['uuid'])
             badge = cls(
                 title=item['title'],
                 image=image,
