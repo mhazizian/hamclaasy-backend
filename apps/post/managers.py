@@ -21,7 +21,7 @@ class PostManager(models.Manager):
         post.save()
         return post
 
-    def create(self, title, description, type, files_uuid, **extra_fields):
+    def create(self, description, type, files_uuid, title='', **extra_fields):
         files = []
         try:
             for file_uuid in files_uuid:
