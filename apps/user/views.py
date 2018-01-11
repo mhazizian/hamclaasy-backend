@@ -6,8 +6,8 @@ from rest_framework.views import APIView
 
 from apps.user.permissions import ParentPermission
 from utils import exc
-from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer,\
-    MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer
+from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
+    MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, ChildSerializer
 from .models import User, ActivationCode, MobileResetCode
 
 
@@ -151,7 +151,7 @@ class ChildesView(generics.ListCreateAPIView):
     API endpoint for creating new child.
     """
     permission_classes = (ParentPermission,)
-    serializer_class = BaseUserSerializer
+    serializer_class = ChildSerializer
 
     def get_queryset(self):
         user = self.request.user

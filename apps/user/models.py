@@ -109,7 +109,12 @@ class User(PermissionsMixin, AbstractBaseUser):
     def image_link(self):
         return self.image.link
 
-    def create_child(self, first_name, last_name, gender):
+    def create_child(self, first_name, last_name, gender, image_uuid):
+        try:
+            image = File.objects.get(uuid=image_uuid)
+        except File.DoesNotExist:
+            raise exc.FileNotFoundException
+
         child = User(
             first_name=first_name,
             last_name=last_name,
@@ -117,6 +122,7 @@ class User(PermissionsMixin, AbstractBaseUser):
             username=None,
             mobile=None,
             _parent=self,
+            image=image,
             is_student=True
         )
         child.save()

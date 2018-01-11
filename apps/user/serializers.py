@@ -12,6 +12,16 @@ class BaseUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'first_name', 'last_name', 'gender', 'image_link',)
+        read_only_fields = ('image_link',)
+
+
+class ChildSerializer(BaseUserSerializer):
+    image_uuid = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = get_user_model()
+        fields = BaseUserSerializer.Meta.fields + ('image_uuid',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields
 
 
 class UserSerializer(BaseUserSerializer):
@@ -43,14 +53,14 @@ class UserSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent', 'image_uuid')
-        read_only_fields = ('mobile',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', )
 
 
 class ProfileSerializer(BaseUserSerializer):
     class Meta:
         model = User
         fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent')
-        read_only_fields = ('mobile',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
 
 
 class SignUpSerializer(serializers.ModelSerializer):
