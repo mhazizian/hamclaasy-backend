@@ -7,7 +7,7 @@ from apps.user.permissions import SeePostPermission, TeacherOrParentPermission
 from ..serializers import AddEmojiSerializer
 
 
-class PostDetail(GenericAPIView):
+class SeePost(GenericAPIView):
     """
     See a post, in response:
     if is_teacher return seen_count
