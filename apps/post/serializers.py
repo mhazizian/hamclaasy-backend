@@ -1,22 +1,28 @@
 from rest_framework import serializers
-from apps.post.models import Post, EMOJI_CHOICES
+from apps.post.models import Post, EMOJI_CHOICES, MAX_LIKE_COUNT_FOR_USER
 from apps.user.serializers import BaseUserSerializer
 
 
 class BasePostSerializer(serializers.ModelSerializer):
     writer = BaseUserSerializer(many=False, read_only=True)
     has_seen = serializers.SerializerMethodField(read_only=True)
+    my_like_count = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Post
         fields = (
             'id', 'title', 'description', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen', 'files_link',
+            'my_like_count'
         )
-        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen')
+        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'emoji_count', 'has_seen', 'my_like_count')
 
     def get_has_seen(self, post):
         user = self.context['request'].user
         return post.i_have_seen(user)
+
+    def get_my_like_count(self, post):
+        user = self.context['request'].user
+        return post.my_like_count(user)
 
 
 class TeacherPostSerializer(BasePostSerializer):
@@ -24,8 +30,14 @@ class TeacherPostSerializer(BasePostSerializer):
 
     class Meta:
         model = Post
-        fields = BasePostSerializer.Meta.fields + ('type', 'seen_count', 'files_uuid')
-        read_only_fields = BasePostSerializer.Meta.read_only_fields + ('seen_count',)
+        # fields = BasePostSerializer.Meta.fields + ('type', 'seen_count', 'files_uuid',)
+        # read_only_fields = BasePostSerializer.Meta.read_only_fields + (
+        #     'seen_count',
+        # )
+        fields = BasePostSerializer.Meta.fields + ('type', 'seen_count', 'files_uuid', 'like_count', 'likes')
+        read_only_fields = BasePostSerializer.Meta.read_only_fields + (
+            'seen_count', 'like_count', 'likes',
+        )
 
 
 class ParentPostSerializer(BasePostSerializer):
@@ -44,3 +56,7 @@ class StudentPostSerializer(BasePostSerializer):
 
 class AddEmojiSerializer(serializers.Serializer):
     emoji = serializers.ChoiceField(choices=EMOJI_CHOICES, required=True)
+
+
+class LikePostSerializer(serializers.Serializer):
+    count = serializers.IntegerField(max_value=MAX_LIKE_COUNT_FOR_USER, required=True)

@@ -14,4 +14,5 @@ urlpatterns = [
 
     url(r'^add/emoji/(?P<post_id>[0-9]+)/$', views.AddEmojiPost.as_view()),
     url(r'^see/(?P<post_id>[0-9]+)/$', views.SeePost.as_view()),
+    url(r'^like/(?P<post_id>[0-9]+)/$', views.LikePost.as_view()),
 ]

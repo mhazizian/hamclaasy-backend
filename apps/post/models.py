@@ -20,6 +20,7 @@ EMOJI_CHOICES = (
     ('E3', 'Happy emoji'),
     ('E4', 'Love emoji'),
 )
+MAX_LIKE_COUNT_FOR_USER = 50
 
 
 def get_empty_dic():
@@ -49,6 +50,7 @@ class Post(models.Model):
     )
     create_date = models.DateTimeField(default=timezone.now)
     emoji_count = JSONField(default=get_empty_dic)
+    like_count = models.IntegerField(default=0)
 
     writer = models.ForeignKey(
         User,
@@ -79,6 +81,16 @@ class Post(models.Model):
     def seen_count(self):
         return self.users.count()
 
+    @property
+    def likes(self):
+        return [
+            {
+                'user': obj.user_id,
+                'like_count': obj.like_count
+            } for obj in
+            PostUserActivity.objects.filter(post=self)
+        ]
+
     def update_emoji(self, user, emoji):
         # TODO: implement validation on emoji_choices
         user_activity = self._get_or_create_user_activity(user)
@@ -95,6 +107,24 @@ class Post(models.Model):
     def see(self, user):
         self._get_or_create_user_activity(user)
 
+    def like(self, user, count):
+        user_activity = self._get_or_create_user_activity(user)
+
+        self.like_count -= user_activity.like_count
+
+        user_activity.set_like_count(count)
+
+        self.like_count += user_activity.like_count
+        self.save()
+
+    def my_like_count(self, user):
+        try:
+            user_activity = PostUserActivity.objects.get(post=self, user=user)
+        except PostUserActivity.DoesNotExist:
+            return 0
+
+        return user_activity.like_count
+
     def i_have_seen(self, user):
         return PostUserActivity.objects.filter(post=self, user=user).exists()
 
@@ -110,6 +140,7 @@ class PostUserActivity(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
 
     seen_date = models.DateTimeField(default=timezone.now)
+    like_count = models.IntegerField(default=0)
     emojis = ArrayField(
         models.CharField(
             max_length=2,
@@ -130,6 +161,10 @@ class PostUserActivity(models.Model):
         self.emojis.append(emoji)
         self.save()
         return True
+
+    def set_like_count(self, count):
+        self.like_count = min(count, MAX_LIKE_COUNT_FOR_USER)
+        self.save()
 
     @classmethod
     def create(cls, user, post):

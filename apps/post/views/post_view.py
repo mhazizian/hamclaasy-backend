@@ -4,7 +4,7 @@ from rest_framework.response import Response
 
 from apps.post.models import Post
 from apps.user.permissions import SeePostPermission, TeacherOrParentPermission
-from ..serializers import AddEmojiSerializer
+from ..serializers import AddEmojiSerializer, LikePostSerializer
 
 
 class SeePost(GenericAPIView):
@@ -52,3 +52,26 @@ class AddEmojiPost(generics.CreateAPIView):
                 status=status.HTTP_200_OK
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class LikePost(generics.CreateAPIView):
+    """
+    add emoji
+    """
+    permission_classes = (SeePostPermission,)
+    # permission_classes = (ParentPostPermission,)
+
+    queryset = Post.objects.all()
+    serializer_class = LikePostSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'post_id'
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        post = self.get_object()
+        post.like(self.request.user, serializer['count'].value)
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT
+        )
