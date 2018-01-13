@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timedelta
 
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.utils.translation import ugettext_lazy as _
@@ -12,8 +12,12 @@ from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
+from django.utils.decorators import method_decorator
+from django.views.decorators.debug import sensitive_post_parameters
 
 from oauth2_provider.models import Application, AccessToken
+from oauth2_provider.settings import oauth2_settings
+from oauth2_provider.views.mixins import OAuthLibMixin
 from oauthlib.oauth2.rfc6749.tokens import random_token_generator
 
 from rest_framework import status, permissions
@@ -22,7 +26,7 @@ from rest_framework.views import APIView
 
 from apps.file.models import File
 from apps.user.permissions import has_class_permission
-from utils.aes_cipher import decrypt
+from utils.aes_cipher import decrypt, encrypt
 
 
 def authentication_context_csrf(request):
@@ -87,6 +91,32 @@ class LoginView(View):
         return render_to_response('login.html', context=context)
 
 
+@method_decorator(csrf_exempt, name="dispatch")
+class TokenView(OAuthLibMixin, View):
+    """
+    Implements an endpoint to provide access tokens
+
+    The endpoint is used in the following flows:
+    * Authorization code
+    * Password
+    * Client credentials
+    """
+    server_class = oauth2_settings.OAUTH2_SERVER_CLASS
+    validator_class = oauth2_settings.OAUTH2_VALIDATOR_CLASS
+    oauthlib_backend_class = oauth2_settings.OAUTH2_BACKEND_CLASS
+
+    @method_decorator(sensitive_post_parameters("password"))
+    def post(self, request, *args, **kwargs):
+        url, headers, body, status = self.create_token_response(request)
+        json_body = json.loads(body)
+        json_body['backtory_token'] = encrypt(json_body['access_token'])
+        response = HttpResponse(content=json.dumps(json_body), status=status)
+
+        for k, v in headers.items():
+            response[k] = v
+        return response
+
+
 class ProfileView(TemplateView):
     login_required = True
     template_name = 'profile.html'
@@ -105,27 +135,13 @@ class InitialView(APIView):
         return Response(data=response, status=status.HTTP_200_OK)
 
 
-def hamclassy_encrypt(token):
-    encoded_token = ''
-    for char in token:
-        encoded_token += chr(ord(char) + 1)
-    return encoded_token
-
-
-def hamclassy_decrypt(encoded_token):
-    token = ''
-    for char in encoded_token:
-        token += chr(ord(char) - 1)
-    return token
-
-
 @csrf_exempt
 def backtory_download_webhook(request):
     data = json.loads(request.body.decode("utf-8"))
     domain = data['domain']
     resource = data['resource']
     file_uuid = data['headers'].get('Y-Storage-File-UUID')
-    authorization = data['headers'].get('Y-Storage-Authorization')
+    encrypted_token = data['headers'].get('Y-Storage-Token')
     # user_agent = data['headers'].get('user-agent')
 
     if resource.startswith('/hamclassy/public/'):
@@ -141,20 +157,19 @@ def backtory_download_webhook(request):
     if file_obj.is_public:
         return JsonResponse(dict(accept=True))
 
-    if not (authorization and authorization.startswith('Bearer ')):
+    if not encrypted_token:
         return JsonResponse(dict(accept=False))
 
-    access_token_encrypted = authorization[7:]
-    access_token = decrypt(access_token_encrypted)
+    token = decrypt(encrypted_token)
     try:
-        access_token_obj = AccessToken.objects.get(token=access_token)
+        access_token = AccessToken.objects.get(token=token)
     except AccessToken.DoesNotExist:
         return JsonResponse(dict(accept=False))
 
-    if access_token_obj.is_expired():
+    if access_token.is_expired():
         return JsonResponse(dict(accept=False))
 
-    user = access_token_obj.user
+    user = access_token.user
     klass = file_obj.klass
     if not has_class_permission(user, klass):
         return JsonResponse(dict(accept=False))

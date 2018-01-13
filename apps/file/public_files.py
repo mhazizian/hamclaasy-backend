@@ -46,15 +46,15 @@ user_avatars_female = [
 
 class_images_male = [
     {
-        "uuid": "d8b70e91-a128-4e26-8c31-d7414bfeabd2",
-        "link": "https://storage.backtory.com/hamclassy/public/d8b70e91-a128-4e26-8c31-d7414bfeabd2.png"
+        "uuid": "e3b13806-2adb-407a-8158-4ce0d1a396e1",
+        "link": "https://storage.backtory.com/hamclassy/public/e3b13806-2adb-407a-8158-4ce0d1a396e1.png"
     },
 ]
 
 class_images_female = [
     {
-        "uuid": "d8b70e91-a128-4e26-8c31-d7414bfeabd2",
-        "link": "https://storage.backtory.com/hamclassy/public/d8b70e91-a128-4e26-8c31-d7414bfeabd2.png"
+        "uuid": "e3b13806-2adb-407a-8158-4ce0d1a396e1",
+        "link": "https://storage.backtory.com/hamclassy/public/e3b13806-2adb-407a-8158-4ce0d1a396e1.png"
     },
 ]
 
