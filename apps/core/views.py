@@ -62,7 +62,7 @@ def redirect_to_consumer_page(request):
         expires=expires,
         scope=settings.OAUTH2_PROVIDER['SCOPES']
     )
-    url = "{}?access_token={}&backtory_token={},is_teacher={}&is_parent={}".format(
+    url = "{}?access_token={}&backtory_token={}&is_teacher={}&is_parent={}".format(
         redirect_uris,
         access_token.token,
         encrypt(access_token.token),
