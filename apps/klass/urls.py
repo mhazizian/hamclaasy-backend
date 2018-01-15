@@ -16,4 +16,6 @@ urlpatterns = [
     url(r'^parent/childes/(?P<child_id>[0-9]+)/join/$', views.ParentJoinClass.as_view()),
 
     url(r'^(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassDetailPerStudent.as_view()),
+
+    url(r'^grade-info/$', views.ClassGrades.as_view()),
 ]

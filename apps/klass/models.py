@@ -36,16 +36,16 @@ CLASS_JOIN_METHOD_CHOICES = (
 )
 
 GRADE_CHOICES = (
-    ('M', "Pre Preschool ( Mahd )"),
-    ('P1', "1st grade on Preschool"),
-    ('P2', "2nd grade on Preschool"),
-    ('E1', "1st grade on elementarySchool"),
-    ('E2', "2nd grade on elementarySchool"),
-    ('E3', "3rd grade on elementarySchool"),
-    ('E4', "4th grade on elementarySchool"),
-    ('E5', "5th grade on elementarySchool"),
-    ('E6', "6th grade on elementarySchool"),
-    ('SE', "Something else"),
+    ('M', "مهد"),
+    ('P1', "پیش‌دبستانی اول"),
+    ('P2', "پیش‌دبستانی دوم"),
+    ('E1', "پایه اول"),
+    ('E2', "پایه دوم"),
+    ('E3', "پایه سوم"),
+    ('E4', "پایه چهارم"),
+    ('E5', "پایه پنجم"),
+    ('E6', "پایه ششم"),
+    ('SE', "سایر"),
 )
 
 

@@ -2,9 +2,11 @@ from django.contrib.auth import get_user_model
 from rest_framework import permissions, status
 from rest_framework.generics import GenericAPIView, get_object_or_404
 from rest_framework.response import Response
+from rest_framework.views import APIView
+
 from apps.user.permissions import TeacherStudentPermission
 
-from ..models import Class
+from ..models import Class, GRADE_CHOICES
 
 
 class ClassStudentTuple:
@@ -40,3 +42,10 @@ class ClassDetailPerStudent(GenericAPIView):
         klass = obj.klass
         klass.student_remove(obj.student)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ClassGrades(APIView):
+    def get(self, request):
+        res = [{"key": choice[0], "value": choice[1]} for choice in GRADE_CHOICES]
+
+        return Response(res)
