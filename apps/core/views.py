@@ -110,7 +110,8 @@ class TokenView(OAuthLibMixin, View):
     def post(self, request, *args, **kwargs):
         url, headers, body, status = self.create_token_response(request)
         json_body = json.loads(body)
-        json_body['backtory_token'] = encrypt(json_body['access_token'])
+        if 'error' not in json_body:
+            json_body['backtory_token'] = encrypt(json_body['access_token'])
         response = HttpResponse(content=json.dumps(json_body), status=status)
 
         for k, v in headers.items():
@@ -127,9 +128,15 @@ class InitialView(APIView):
     # permission_classes = (permissions.AllowAny,)
 
     def post(self, request, format=None):
+        user = request.user
         response = {
-            'is_teacher': request.user.is_teacher,
-            'is_parent': request.user.is_parent,
+            'id': user.id,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'gender': user.gender,
+            'image_link': user.image_link,
+            'is_teacher': user.is_teacher,
+            'is_parent': user.is_parent,
             'force_update': False,
             'latest_android_version': 1
         }
