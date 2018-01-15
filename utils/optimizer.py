@@ -5,7 +5,7 @@ from os import remove
 
 
 def image_optimizer(filepath, convert_path, size='500x', out_type='resize',
-                    quality=90, remove_original=True):
+                    quality=90, remove_original=False):
     source_filepath = filepath
     orig_filename, file_ext = splitext(basename(source_filepath))
     converted_filename = str(uuid4()) + file_ext
@@ -27,6 +27,7 @@ def image_optimizer(filepath, convert_path, size='500x', out_type='resize',
     )
     subprocess.run(convert_cmd, shell=True)
 
+    # TODO: Remove file
     if remove_original:
         remove(filepath)
 
