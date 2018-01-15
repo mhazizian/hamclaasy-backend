@@ -28,10 +28,9 @@ class UploadToClassView(GenericAPIView):
         if not request.FILES:
             raise exc.NullFilesRequestException
 
-        file_objs = save_files_to_media(
-            request.FILES, request.user, klass=klass)
+        file_objs = save_files_to_media(request, is_public=False)
         response = upload_files(file_objs, klass=klass)
-        return Response(data=response, status=status.HTTP_200_OK)
+        return Response(data=response)
 
 
 class UploadPublicFileView(APIView):
@@ -41,42 +40,41 @@ class UploadPublicFileView(APIView):
         if not request.FILES:
             raise exc.NullFilesRequestException
 
-        file_objs = save_files_to_media(
-            request.FILES, request.user, is_public=True)
+        file_objs = save_files_to_media(request, is_public=True)
         response = upload_files(file_objs, is_public=True)
-        return Response(data=response, status=status.HTTP_200_OK)
+        return Response(data=response)
 
 
 class UserAvatarsMaleView(APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
-        return Response(data=public_files.user_avatars_male, status=status.HTTP_200_OK)
+        return Response(data=public_files.user_avatars_male)
 
 
 class UserAvatarsFeMaleView(APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
-        return Response(data=public_files.user_avatars_female, status=status.HTTP_200_OK)
+        return Response(data=public_files.user_avatars_female)
 
 
 class ClassImagesMaleView(APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
-        return Response(data=public_files.class_images_male, status=status.HTTP_200_OK)
+        return Response(data=public_files.class_images_male)
 
 
 class ClassImagesFemaleView(APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
-        return Response(data=public_files.class_images_female, status=status.HTTP_200_OK)
+        return Response(data=public_files.class_images_female)
 
 
 class BadgeImagesView(APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
-        return Response(data=public_files.badge_images, status=status.HTTP_200_OK)
+        return Response(data=public_files.badge_images)

@@ -1,5 +1,7 @@
+import json
 import random
 import subprocess
+import re
 
 from uuid import uuid4
 from os import mkdir
@@ -8,6 +10,8 @@ from os.path import splitext, basename, join
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.utils.crypto import get_random_string
+
+from utils.optimizer import image_optimizer
 
 
 def get_random_5_digit():
@@ -41,6 +45,23 @@ def get_filesize(filepath):
     return int(raw_result[0].decode('utf8'))
 
 
+def get_meta_info(filename):
+    cmd_get_meta = "exiftool -j {filename}".format(filename=filename)
+    process = subprocess.Popen(cmd_get_meta,
+                               stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT,
+                               shell=True)
+    raw_result = process.communicate()
+    meta = json.loads(raw_result[0])[0]
+
+    pop_keys = ['SourceFile', 'FileName', 'Directory', 'FilePermissions']
+    for key in pop_keys:
+        if key in meta.keys():
+            meta.pop(key)
+
+    return meta
+
+
 def save_file_to_media(input_file, user, is_public=False, klass=None):
     from apps.file.models import File
 
@@ -57,6 +78,7 @@ def save_file_to_media(input_file, user, is_public=False, klass=None):
         uuid=file_uuid,
         md5sum=get_md5sum(filepath),
         filesize=get_filesize(filepath),
+        meta=get_meta_info(filepath),
         creator=user
     )
     if is_public:
@@ -68,14 +90,29 @@ def save_file_to_media(input_file, user, is_public=False, klass=None):
     return file_obj
 
 
-def save_files_to_media(request_files, user, is_public=False, klass=None):
+def save_files_to_media(request, is_public=False, klass=None):
     from apps.file.models import File
-
     fs = FileSystemStorage()
 
+    file_items = {}
+    for data_item in request.data:
+        match = re.search('^fileItems\[(\d)\].(\w+)$', data_item)
+        if match.groups:
+            item_index = match.groups()[0]
+            item_key = match.groups()[1]
+
+            if item_index not in file_items:
+                file_items[item_index] = {}
+
+            if item_key == 'fileToUpload':
+                file_items[item_index]['file_to_upload'] = request.data[data_item]
+            elif item_key == 'optimizeType':
+                file_items[item_index]['optimize_type'] = request.data[data_item]
+
     files = []
-    for input_file_key in request_files:
-        input_file = request_files[input_file_key]
+    for file_item_key in file_items:
+        input_file = file_items[file_item_key]['file_to_upload']
+        optimize_type = file_items[file_item_key].get('optimize_type')
 
         file_uuid = str(uuid4())
         if is_public:
@@ -89,12 +126,17 @@ def save_files_to_media(request_files, user, is_public=False, klass=None):
 
         filepath = join(directory_name, filename)
         fs.save(filepath, input_file)
+
+        if optimize_type == 'image':
+            filepath = image_optimizer(filepath, settings.MEDIA_ROOT)
+
         file_obj = File(
             orig_name=filename,
             uuid=file_uuid,
             md5sum=get_md5sum(filepath),
             filesize=get_filesize(filepath),
-            creator=user
+            meta=get_meta_info(filepath),
+            creator=request.user
         )
         if is_public:
             file_obj.is_public = True
