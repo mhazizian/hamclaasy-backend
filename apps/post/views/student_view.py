@@ -33,7 +33,7 @@ class StudentPostList(generics.ListAPIView):
         klass = self.get_klass()
 
         post_type = self.request.query_params.get('type', None)
-        return klass.posts.filter(type=post_type)
+        return klass.posts.filter(type=post_type).order_by('-create_date')
 
 
 class StudentPostDetail(generics.RetrieveAPIView):

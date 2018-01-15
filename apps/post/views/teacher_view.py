@@ -34,7 +34,7 @@ class TeacherPostList(generics.ListCreateAPIView):
         klass = self.get_klass()
 
         post_type = self.request.query_params.get('type', None)
-        return klass.posts.filter(type=post_type)
+        return klass.posts.filter(type=post_type).order_by('-create_date')
 
     def perform_create(self, serializer):
         serializer.save(writer=self.request.user, klass=self.get_klass())
