@@ -150,3 +150,15 @@ class FileNotFoundException(AppException):
     code = 1023
     message = "File not found."
     status = 404
+
+
+class BadgeDoesNotMatchWithClassException(AppException):
+    code = 1024
+    message = "Given badge does not match with this class."
+    status = 404
+
+
+class BadgeDoesNotMatchWithGroupException(AppException):
+    code = 1025
+    message = "Given badge does not match with this group(badge should match with group's class)."
+    status = 404

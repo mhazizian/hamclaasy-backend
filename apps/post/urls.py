@@ -6,8 +6,9 @@ urlpatterns = [
     url(r'^teacher/class/(?P<class_id>[0-9]+)/$', views.TeacherPostList.as_view()),
     url(r'^teacher/(?P<post_id>[0-9]+)/$', views.TeacherPostDetail.as_view()),
 
-    url(r'^parent/class/(?P<class_id>[0-9]+)/$', views.ParentPostList.as_view()),
+    url(r'^parent/class/(?P<class_id>[0-9]+)/$', views.ParentClassPostList.as_view()),
     url(r'^parent/(?P<post_id>[0-9]+)/$', views.ParentPostDetail.as_view()),
+    url(r'^parent/child/(?P<child_id>[0-9]+)/$', views.ParentPostsList.as_view()),
 
     url(r'^student/class/(?P<class_id>[0-9]+)/$', views.StudentPostList.as_view()),
     url(r'^student/(?P<post_id>[0-9]+)/$', views.StudentPostDetail.as_view()),
