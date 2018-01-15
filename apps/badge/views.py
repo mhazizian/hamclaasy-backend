@@ -103,8 +103,7 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
 
         badge = serializer.validated_data['badge']
         if badge.klass_id != klass.id:
-            # TODO: raise appropriate exc
-            pass
+            raise exc.BadgeDoesNotMatchWithClassException
 
         user_badge = badge.assign_to_user(user=student, assigner=self.request.user)
         return Response(
@@ -164,8 +163,8 @@ class GroupBadgesList(generics.ListCreateAPIView):
 
         badge = serializer.validated_data['badge']
         if badge.klass_id != group.klass.id:
-            # TODO: raise appropriate exc
-            pass
+            raise exc.BadgeDoesNotMatchWithGroupException
+
         group_badge = badge.assign_to_group(group=group, assigner=self.request.user)
 
         return Response(
