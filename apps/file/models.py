@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
+from django.contrib.postgres.fields import JSONField
 
 
 class File(models.Model):
@@ -9,6 +10,7 @@ class File(models.Model):
     md5sum = models.CharField(_('md5sum'), max_length=32, null=True)
     filesize = models.PositiveIntegerField(_('Filesize'), null=True)
     link = models.CharField(_('link'), max_length=1000)
+    meta = JSONField(default={})
     creator = models.ForeignKey(
         'user.User',
         on_delete=models.SET_DEFAULT,
