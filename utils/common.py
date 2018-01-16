@@ -52,7 +52,7 @@ def get_meta_info(filename):
                                stderr=subprocess.STDOUT,
                                shell=True)
     raw_result = process.communicate()
-    meta = json.loads(raw_result[0])[0]
+    meta = json.loads(str(raw_result[0], 'utf-8'))[0]
 
     pop_keys = ['SourceFile', 'FileName', 'Directory', 'FilePermissions']
     for key in pop_keys:
