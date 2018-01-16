@@ -20,6 +20,7 @@ urlpatterns = [
     url(r'^api/posts/', include('apps.post.urls', namespace='post')),
     url(r'^api/groups/', include('apps.group.urls', namespace='group')),
     url(r'^api/badges/', include('apps.badge.urls', namespace='badge')),
+    url(r'^api/notification/', include('apps.notification.urls', namespace='notification')),
 ]
 
 GlobalConfig()
