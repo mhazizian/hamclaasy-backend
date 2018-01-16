@@ -42,11 +42,11 @@ def get_filesize(filepath):
                                stderr=subprocess.STDOUT,
                                shell=True)
     raw_result = process.communicate()
-    return int(raw_result[0].decode('utf8'))
+    return int(raw_result[0].decode('utf-8'))
 
 
 def get_meta_info(filename):
-    cmd_get_meta = "exiftool -j {filename}".format(filename=filename)
+    cmd_get_meta = 'exiftool -j "{filename}"'.format(filename=filename)
     process = subprocess.Popen(cmd_get_meta,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT,

@@ -19,7 +19,8 @@ def image_optimizer(source_filepath, size='500x', out_type='resize',
     elif out_type == 'force_resize':
         convert_options = '-resize {}! -quality {}'.format(size, quality)
 
-    convert_cmd = 'convert {input_file} {output_option} {output_file}'.format(
+    # TODO: Convert input_file name to linux input_file
+    convert_cmd = 'convert "{input_file}" {output_option} {output_file}'.format(
         input_file=source_filepath,
         output_option=convert_options,
         output_file=convert_filepath
