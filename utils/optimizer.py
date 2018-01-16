@@ -1,15 +1,14 @@
 import subprocess
-from uuid import uuid4
-from os.path import join, splitext, basename
+from os.path import join, basename, dirname, splitext
 from os import remove
+from uuid import uuid4
 
 
-def image_optimizer(filepath, convert_path, size='500x', out_type='resize',
-                    quality=90, remove_original=False):
-    source_filepath = filepath
+def image_optimizer(source_filepath, size='500x', out_type='resize',
+                    quality=90, remove_source=True):
     orig_filename, file_ext = splitext(basename(source_filepath))
     converted_filename = str(uuid4()) + file_ext
-    convert_filepath = join(convert_path, converted_filename)
+    convert_filepath = join(dirname(source_filepath), converted_filename)
 
     convert_options = ''
     if out_type == 'crop':
@@ -27,8 +26,7 @@ def image_optimizer(filepath, convert_path, size='500x', out_type='resize',
     )
     subprocess.run(convert_cmd, shell=True)
 
-    # TODO: Remove file
-    if remove_original:
-        remove(filepath)
+    if remove_source:
+        remove(source_filepath)
 
     return convert_filepath

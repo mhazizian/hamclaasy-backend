@@ -93,6 +93,8 @@ def upload_files(file_objs, is_public=False, klass=None):
         )
         if file_obj.is_public:
             file_path = 'public'
+        elif file_obj.is_optimized:
+            file_path = 'class/{}'.format(str(file_obj.klass_id))
         else:
             file_path = 'class/{}/{}'.format(str(file_obj.klass_id), file_obj.uuid)
         data.append(
@@ -116,25 +118,33 @@ def upload_files(file_objs, is_public=False, klass=None):
         if is_public:
             public_path = backtory_response_split[1]
             real_filename = backtory_response_split[2]
-            file_uuid, file_ext = splitext(basename(real_filename))
-            file_obj.link = "{}/{}/{}".format(
+            link = "{}/{}/{}".format(
                 settings.BACKTORY_STORAGE_SERVE_PREFIX,
                 public_path,
+                real_filename
+            )
+        elif file_obj.is_optimized:
+            class_id = backtory_response_split[2]
+            real_filename = backtory_response_split[3]
+            link = "{}/class/{}/{}".format(
+                settings.BACKTORY_STORAGE_SERVE_PREFIX,
+                class_id,
                 real_filename
             )
         else:
             file_uuid = backtory_response_split[3]
             real_filename = backtory_response_split[4]
-            file_obj.link = "{}/class/{}/{}/{}".format(
+            link = "{}/class/{}/{}/{}".format(
                 settings.BACKTORY_STORAGE_SERVE_PREFIX,
                 klass.id,
                 file_uuid,
                 real_filename
             )
 
+        file_obj.link = link
         file_obj.save()
 
-        saved_files_uuid.append(file_uuid)
+        saved_files_uuid.append(file_obj.uuid)
 
     response = {
         'saved_files_uuid': saved_files_uuid

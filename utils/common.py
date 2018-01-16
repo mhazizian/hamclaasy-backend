@@ -127,8 +127,11 @@ def save_files_to_media(request, is_public=False, klass=None):
         filepath = join(directory_name, filename)
         fs.save(filepath, input_file)
 
+        is_optimized = False
         if optimize_type == 'image':
-            filepath = image_optimizer(filepath, settings.MEDIA_ROOT)
+            filepath = image_optimizer(filepath)
+            filename = basename(filepath)
+            is_optimized = True
 
         file_obj = File(
             orig_name=filename,
@@ -136,6 +139,7 @@ def save_files_to_media(request, is_public=False, klass=None):
             md5sum=get_md5sum(filepath),
             filesize=get_filesize(filepath),
             meta=get_meta_info(filepath),
+            is_optimized=is_optimized,
             creator=request.user
         )
         if is_public:

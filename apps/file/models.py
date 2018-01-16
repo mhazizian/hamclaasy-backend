@@ -26,6 +26,7 @@ class File(models.Model):
         default=None
     )
     is_public = models.BooleanField(default=False)
+    is_optimized = models.BooleanField(default=False)
     create_date = models.DateTimeField(default=timezone.now)
 
     def __str__(self):

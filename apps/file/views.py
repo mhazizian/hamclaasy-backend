@@ -28,7 +28,7 @@ class UploadToClassView(GenericAPIView):
         if not request.FILES:
             raise exc.NullFilesRequestException
 
-        file_objs = save_files_to_media(request, is_public=False)
+        file_objs = save_files_to_media(request, klass=klass)
         response = upload_files(file_objs, klass=klass)
         return Response(data=response)
 
