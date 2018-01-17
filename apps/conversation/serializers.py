@@ -1,19 +1,33 @@
 from rest_framework import serializers
 
-from apps.conversation.models import Conversation
+from apps.conversation.models import Conversation, Message
 from apps.user.serializers import BaseUserSerializer
 
 
-class TeacherClassSerializer(serializers.ModelSerializer):
+class ConversationSerializer(serializers.ModelSerializer):
     teacher = BaseUserSerializer(many=False, read_only=True)
     parent = BaseUserSerializer(many=False, read_only=True)
     unread_count = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Conversation
-        fields = ('id', 'teacher', 'parent', 'last_message', 'teacher_last_seen_date',
+        fields = ('id', 'teacher', 'parent', 'last_message', 'teacher_last_seen_date', 'last_message_time',
                   'parent_last_seen_date', 'unread_count')
 
     def get_unread_count(self, conversation):
         user = self.context['request'].user
         return conversation.unread_count(user)
+
+
+class MessageSerializer(serializers.ModelSerializer):
+    is_mine = serializers.SerializerMethodField(read_only=True)
+    file_uuid = serializers.CharField(write_only=True, allow_blank=True)
+
+    class Meta:
+        model = Message
+        fields = ('id', 'text', 'file_link', 'create_date', 'file_uuid', 'is_mine')
+        read_only_fields = ('file_link', 'create_date')
+
+    def get_is_mine(self, message):
+        user = self.context['request'].user
+        return message.is_mine(user)

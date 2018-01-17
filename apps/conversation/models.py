@@ -1,9 +1,12 @@
 from django.contrib.postgres.fields import JSONField
 from django.db import models
 from django.utils import timezone
-
 from apps.file.models import File
 from apps.user.models import User
+from utils import exc
+from django.db import models
+
+from apps.file.models import File
 from utils import exc
 
 
@@ -11,11 +14,34 @@ def get_empty_dic():
     return {}
 
 
+class MessageManager(models.Manager):
+    use_in_migrations = False
+
+    def create(self, text, sender, conversation, file_uuid=None, **extra_fields):
+        message = self.model(
+            text=text,
+            conversation=conversation,
+            sender=sender,
+            **extra_fields,
+        )
+        if file_uuid:
+            try:
+                file = File.objects.get(uuid=file_uuid)
+                message.file = file
+            except File.DoesNotExist:
+                raise exc.FileNotFoundException
+
+        message.save(using=self._db)
+        conversation.add_message(message=message)
+        return message
+
+
 class Conversation(models.Model):
     teacher = models.ForeignKey(User, related_name='conversations_as_teacher')
     parent = models.ForeignKey(User, related_name='conversations_as_parent')
 
     last_message = JSONField(null=True)
+    last_message_time = models.DateTimeField(null=True)
 
     teacher_last_seen_date = models.DateTimeField(null=True)
     parent_last_seen_date = models.DateTimeField(null=True)
@@ -31,6 +57,23 @@ class Conversation(models.Model):
 
         raise exc.UserNotInConversationException
 
+    def add_message(self, message):
+        self.last_message['text'] = message.text
+        self.last_message['sender_id'] = message.sender_id
+        self.last_message['file'] = message.file
+        self.last_message_time = message.create_date
+
+        if message.sender_id == self.teacher_id:
+            self.teacher_unread_message_count = 0
+            self.parent_unread_message_count += 1
+            self.teacher_last_seen_date = message.create_date
+        else:
+            self.parent_unread_message_count = 0
+            self.teacher_unread_message_count += 1
+            self.parent_last_seen_date = message.create_date
+
+        self.save()
+
     def __str__(self):
         return 'conv_members: ({teacher_id}, {parent_id})'.format(conversation_id=self.id,
                                                                   teacher_id=self.teacher_id,
@@ -43,4 +86,15 @@ class Message(models.Model):
 
     sender = models.ForeignKey(User)
     conversation = models.ForeignKey(Conversation, related_name="messages")
-    file = models.ForeignKey(File)
+    file = models.ForeignKey(File, null=True)
+
+    @property
+    def file_link(self):
+        return self.file.link
+
+    def is_mine(self, user):
+        if user.id == self.sender_id:
+            return True
+        return False
+
+    objects = MessageManager()
