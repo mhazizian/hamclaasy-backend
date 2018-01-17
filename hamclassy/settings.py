@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'apps.group',
     'apps.badge',
     'apps.notification',
+    'apps.conversation',
 ]
 
 AUTH_USER_MODEL = 'user.User'
