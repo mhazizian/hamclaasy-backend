@@ -161,4 +161,10 @@ class BadgeDoesNotMatchWithClassException(AppException):
 class BadgeDoesNotMatchWithGroupException(AppException):
     code = 1025
     message = "Given badge does not match with this group(badge should match with group's class)."
-    status = 404
+    status = 400
+
+
+class UserNotInConversationException(AppException):
+    code = 1026
+    message = "Given user is not joined in this conversation."
+    status = 403

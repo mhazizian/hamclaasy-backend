@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from apps.file.models import File
 from apps.user.models import User
+from utils import exc
 
 
 def get_empty_dic():
@@ -21,6 +22,14 @@ class Conversation(models.Model):
 
     teacher_unread_message_count = models.IntegerField(default=0)
     parent_unread_message_count = models.IntegerField(default=0)
+
+    def unread_count(self, user):
+        if user.id == self.teacher_id:
+            return self.teacher_unread_message_count
+        if user.id == self.parent_id:
+            return self.parent_unread_message_count
+
+        raise exc.UserNotInConversationException
 
     def __str__(self):
         return 'conv_members: ({teacher_id}, {parent_id})'.format(conversation_id=self.id,
