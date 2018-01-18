@@ -26,6 +26,7 @@ class Badge(models.Model):
         'klass.Class',
         on_delete=models.CASCADE,
         related_name='badges',
+        db_index=True,
     )
     users = models.ManyToManyField(
         User,

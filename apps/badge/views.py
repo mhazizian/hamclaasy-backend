@@ -3,7 +3,7 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.badge.models import UserBadge, GroupBadge
+from apps.badge.models import UserBadge, GroupBadge, Badge
 from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer, BadgeRelationForGroupSerializer, \
     BadgeCountsForStudentSerializer
 from apps.group.models import Group
@@ -48,6 +48,28 @@ class ClassBadgeList(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         klass = self.get_klass_as_admin()
         serializer.save(klass=klass, creator=self.request.user)
+
+
+class ClassBadgeForParentList(generics.ListCreateAPIView):
+    """
+    List all of class's badges, or create a new badge.
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = BadgeSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'child_id'
+    pagination_class = None
+
+    def get_child(self):
+        child = get_object_or_404(
+            self.request.user.childes.all(),
+            id=self.kwargs[self.lookup_url_kwarg],
+        )
+        return child
+
+    def get_queryset(self):
+        klass_list = [klass.id for klass in self.get_child().joined_classes.all()]
+        return Badge.objects.filter(klass_id__in=klass_list)
 
 
 class ClassStudentBadgesList(generics.ListCreateAPIView):
