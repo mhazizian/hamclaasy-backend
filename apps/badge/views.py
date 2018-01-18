@@ -9,7 +9,7 @@ from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSeria
 from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
-from apps.user.permissions import ClassPermission, ClassOwnerPermission
+from apps.user.permissions import ClassPermission, ClassOwnerPermission, ParentPermission
 from utils import exc
 
 
@@ -110,6 +110,52 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
             self.get_serializer_class()(instance=user_badge).data,
             status=status.HTTP_200_OK
         )
+
+
+class ChildBadgesList(generics.ListAPIView):
+    """
+    List all of a students badges in a class or assign badge to student.
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = BadgeRelationForStudentSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'child_id'
+    pagination_class = None
+
+    def get_child_id(self):
+        return self.kwargs[self.lookup_url_kwarg]
+
+    def get_queryset(self):
+        if not self.request.user.childes.filter(id=self.get_child_id()).exists():
+            raise exceptions.PermissionDenied()
+
+        queryset = UserBadge.objects.filter(
+            user_id=self.get_child_id()
+        )
+        return queryset
+
+
+class ChildBadgesListCount(generics.ListAPIView):
+    """
+    List all of a students badges in a class or assign badge to student.
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = BadgeCountsForStudentSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'child_id'
+    pagination_class = None
+
+    def get_child_id(self):
+        return self.kwargs[self.lookup_url_kwarg]
+
+    def get_queryset(self):
+        if not self.request.user.childes.filter(id=self.get_child_id()).exists():
+            raise exceptions.PermissionDenied()
+
+        queryset = UserBadge.get_child_badge_count(
+            child_id=self.get_child_id()
+        )
+        return queryset
 
 
 class ClassStudentBadgesCount(generics.ListAPIView):

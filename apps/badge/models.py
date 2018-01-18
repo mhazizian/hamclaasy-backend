@@ -103,6 +103,7 @@ class UserBadge(models.Model):
     class Meta:
         indexes = [
             models.Index(fields=['user', 'klass']),
+            models.Index(fields=['user']),
         ]
         db_table = 'badge_user_badge'
 
@@ -128,6 +129,12 @@ class UserBadge(models.Model):
     @classmethod
     def get_badge_count(cls, klass_id, student_id):
         return cls.objects.filter(klass_id=klass_id, user_id=student_id) \
+            .values('badge_id') \
+            .annotate(count=Count('badge_id'))
+
+    @classmethod
+    def get_child_badge_count(cls, child_id):
+        return cls.objects.filter(user_id=child_id) \
             .values('badge_id') \
             .annotate(count=Count('badge_id'))
 
