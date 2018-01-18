@@ -58,9 +58,11 @@ class Conversation(models.Model):
         raise exc.UserNotInConversationException
 
     def add_message(self, message):
-        self.last_message['text'] = message.text
-        self.last_message['sender_id'] = message.sender_id
-        self.last_message['file'] = message.file
+        self.last_message = {
+            'text': message.text,
+            'sender_id': message.sender_id,
+            'file': message.file
+        }
         self.last_message_time = message.create_date
 
         if message.sender_id == self.teacher_id:
@@ -88,6 +90,8 @@ class Message(models.Model):
     conversation = models.ForeignKey(Conversation, related_name="messages")
     file = models.ForeignKey(File, null=True)
 
+    objects = MessageManager()
+
     @property
     def file_link(self):
         return self.file.link
@@ -97,4 +101,25 @@ class Message(models.Model):
             return True
         return False
 
-    objects = MessageManager()
+    @classmethod
+    def create_first_message(cls, text, parent_id, teacher_id, sender, file_uuid=None):
+        message = cls(
+            text=text,
+            sender=sender,
+        )
+        if file_uuid:
+            try:
+                file = File.objects.get(uuid=file_uuid)
+                message.file = file
+            except File.DoesNotExist:
+                raise exc.FileNotFoundException
+
+        conversation = Conversation(
+            parent_id=parent_id,
+            teacher_id=teacher_id
+        )
+        conversation.add_message(message)
+        message.conversation = conversation
+        message.save()
+
+        return message

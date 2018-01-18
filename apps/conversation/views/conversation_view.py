@@ -1,8 +1,10 @@
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, exceptions, status
 from rest_framework.generics import get_object_or_404
+from rest_framework.response import Response
 
-from apps.conversation.models import Conversation
-from apps.conversation.serializers import MessageSerializer
+from apps.conversation.models import Conversation, Message
+from apps.conversation.serializers import MessageSerializer, FirstMessageCreateSerializer, FirstMessageGetSerializer
+from apps.user.permissions import TeacherOrParentPermission, ConversationPermission, create_conversation_permission
 
 
 class MessageList(generics.ListCreateAPIView):
@@ -20,6 +22,9 @@ class MessageList(generics.ListCreateAPIView):
             Conversation.objects.all(),
             id=self.kwargs[self.lookup_url_kwarg]
         )
+        if not ConversationPermission.has_perm(self.request.user, conversation):
+            raise exceptions.PermissionDenied()
+
         return conversation
 
     def get_queryset(self):
@@ -28,3 +33,35 @@ class MessageList(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         conversation = self.get_conversation()
         serializer.save(sender=self.request.user, conversation=conversation)
+
+
+class FirstMessage(generics.CreateAPIView):
+    """
+    Create the first message of a conversation
+    """
+    permission_classes = (TeacherOrParentPermission,)
+    serializer_class = FirstMessageCreateSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        if not create_conversation_permission(
+                user=self.request.user,
+                teacher_id=serializer.validated_data['teacher_id'],
+                parent_id=serializer.validated_data['parent_id']
+        ):
+            raise exceptions.PermissionDenied()
+
+        message = Message.create_first_message(
+            text=serializer.validated_data['text'],
+            file_uuid=serializer.validated_data['file_uuid'],
+            teacher_id=serializer.validated_data['teacher_id'],
+            parent_id=serializer.validated_data['parent_id'],
+            sender=self.request.user,
+        )
+
+        return Response(
+            FirstMessageGetSerializer(instance=message).data,
+            status=status.HTTP_201_CREATED
+        )

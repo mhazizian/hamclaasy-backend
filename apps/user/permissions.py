@@ -1,5 +1,8 @@
 from rest_framework import permissions
 
+from apps.user.models import User
+from utils import exc
+
 
 class TeacherPermission(permissions.BasePermission):
     """
@@ -103,6 +106,7 @@ class ClassPermission(permissions.BasePermission):
     Object-level permission for Class to only allow members(teacher, student, parent)
     of class to view it
     """
+
     @classmethod
     def has_perm(cls, user, klass):
         return (
@@ -198,3 +202,34 @@ class GroupPermission(permissions.BasePermission):
             obj.members.filter(id=request.user.id).exists()
             or obj.creator == request.user
         )
+
+
+class ConversationPermission(permissions.BasePermission):
+    """
+    Object-level permission for Conversations
+    """
+
+    @classmethod
+    def has_perm(cls, user, conversation):
+        return user.id == conversation.teacher_id or user.id == conversation.parent_id
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+def create_conversation_permission(user, teacher_id, parent_id):
+    if user.id != teacher_id and user.id != parent_id:
+        return False
+
+    try:
+        parent = User.objects.get(id=parent_id)
+        if not parent.is_parent:
+            return False
+    except User.DoesNotExist:
+        raise exc.UserNotFoundException
+
+    for child in parent.childes.all():
+        for klass in child.joined_classes.all():
+            if klass.owner_id == teacher_id:
+                return True
+    return False

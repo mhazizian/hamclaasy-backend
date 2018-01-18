@@ -31,3 +31,20 @@ class MessageSerializer(serializers.ModelSerializer):
     def get_is_mine(self, message):
         user = self.context['request'].user
         return message.is_mine(user)
+
+
+class FirstMessageGetSerializer(MessageSerializer):
+    class Meta:
+        model = Message
+        fields = MessageSerializer.Meta.fields + ('conversation_id',)
+        read_only_fields = MessageSerializer.Meta.read_only_fields + ('conversation_id',)
+
+    def get_is_mine(self, message):
+        return True
+
+
+class FirstMessageCreateSerializer(serializers.Serializer):
+    text = serializers.CharField(max_length=600, required=True)
+    file_uuid = serializers.CharField(write_only=True, allow_blank=True)
+    teacher_id = serializers.IntegerField(required=True)
+    parent_id = serializers.IntegerField(required=True)
