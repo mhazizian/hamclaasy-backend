@@ -97,7 +97,7 @@ def save_files_to_media(request, is_public=False, klass=None):
     file_items = {}
     for data_item in request.data:
         match = re.search('^fileItems\[(\d)\].(\w+)$', data_item)
-        if match.groups:
+        if match and match.groups():
             item_index = match.groups()[0]
             item_key = match.groups()[1]
 
@@ -184,7 +184,9 @@ class GlobalConfig:
 
 
 def dict_fetchall(cursor):
-    "Returns all rows from a cursor as a dict"
+    """
+    Returns all rows from a cursor as a dict
+    """
     desc = cursor.description
     return [
         dict(zip([col[0] for col in desc], row))

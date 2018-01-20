@@ -35,6 +35,9 @@ def master_login():
 
 
 def storage_request(http_method, url, **kwargs):
+    if not kwargs['files']:
+        raise exc.NullFilesRequestException
+
     storage_header = {
         'X-Backtory-Storage-Id': settings.BACKTORY_STORAGE_ID,
         'Authorization': 'Bearer ' + GlobalConfig().backtory_master_access_token
