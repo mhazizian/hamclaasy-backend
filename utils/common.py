@@ -54,7 +54,9 @@ def get_meta_info(filename):
     raw_result = process.communicate()
     meta = json.loads(str(raw_result[0], 'utf-8'))[0]
 
-    pop_keys = ['SourceFile', 'FileName', 'Directory', 'FilePermissions']
+    pop_keys = ['SourceFile', 'FileName', 'Directory', 'FilePermissions',
+                'FileModifyDate', 'FileAccessDate', 'FileInodeChangeDate',
+                'ExifToolVersion', 'Directory', 'Error']
     for key in pop_keys:
         if key in meta.keys():
             meta.pop(key)

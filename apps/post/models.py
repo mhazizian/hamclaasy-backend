@@ -75,7 +75,11 @@ class Post(models.Model):
 
     @property
     def files_link(self):
-        return [{'uuid': file.uuid, 'link': file.link} for file in self.files.all()]
+        return [{
+                    'uuid': file.uuid,
+                    'link': file.link,
+                    'meta': file.meta,
+                } for file in self.files.all()]
 
     @property
     def seen_count(self):
