@@ -168,3 +168,9 @@ class UserNotInConversationException(AppException):
     code = 1026
     message = "Given user is not joined in this conversation."
     status = 403
+
+
+class ConnectionErrorException(AppException):
+    code = 1027
+    message = "Remote end closed connection without response"
+    status = 503

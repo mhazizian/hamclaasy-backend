@@ -96,17 +96,22 @@ def save_files_to_media(request, is_public=False, klass=None):
 
     file_items = {}
     for data_item in request.data:
-        match = re.search('^fileItems\[(\d)\].(\w+)$', data_item)
-        if match and match.groups():
-            item_index = match.groups()[0]
-            item_key = match.groups()[1]
+        file_match = re.search('^fileToUpload\[(\d+)\]$', data_item)
+        if file_match and file_match.groups():
+            item_index = file_match.groups()[0]
 
             if item_index not in file_items:
                 file_items[item_index] = {}
 
-            if item_key == 'fileToUpload':
-                file_items[item_index]['file_to_upload'] = request.data[data_item]
-            elif item_key == 'optimizeType':
+            file_items[item_index]['file_to_upload'] = request.data[data_item]
+        else:
+            optimize_match = re.search('^optimizeType\[(\d+)\]$', data_item)
+            if optimize_match and optimize_match.groups():
+                item_index = optimize_match.groups()[0]
+
+                if item_index not in file_items:
+                    file_items[item_index] = {}
+
                 file_items[item_index]['optimize_type'] = request.data[data_item]
 
     files = []
@@ -129,9 +134,9 @@ def save_files_to_media(request, is_public=False, klass=None):
 
         is_optimized = False
         if optimize_type == 'image':
-            filepath = image_optimizer(filepath)
+            is_success, filepath = image_optimizer(filepath)
             filename = basename(filepath)
-            is_optimized = True
+            is_optimized = is_success
 
         file_obj = File(
             orig_name=filename,

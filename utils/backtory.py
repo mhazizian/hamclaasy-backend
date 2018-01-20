@@ -15,11 +15,15 @@ def api_request(http_method, url, **kwargs):
     else:
         kwargs['headers'] = api_header
 
-    response = requests.api.request(
-        http_method,
-        settings.BACKTORY_API_SERVICE_PREFIX + url,
-        **kwargs
-    )
+    try:
+        response = requests.api.request(
+            http_method,
+            settings.BACKTORY_API_SERVICE_PREFIX + url,
+            **kwargs
+        )
+    except requests.exceptions.ConnectionError:
+        raise exc.ConnectionErrorException
+
     if 200 <= response.status_code <= 299:
         return response
     raise exc.BacktoryException(message=response.json(), status=response.status_code)
@@ -47,11 +51,14 @@ def storage_request(http_method, url, **kwargs):
     else:
         kwargs['headers'] = storage_header
 
-    response = requests.api.request(
-        http_method,
-        settings.BACKTORY_STORAGE_SERVICE_PREFIX + url,
-        **kwargs
-    )
+    try:
+        response = requests.api.request(
+            http_method,
+            settings.BACKTORY_STORAGE_SERVICE_PREFIX + url,
+            **kwargs
+        )
+    except requests.exceptions.ConnectionError:
+        raise exc.ConnectionErrorException
 
     status_code = response.status_code
     if 200 <= status_code <= 299:

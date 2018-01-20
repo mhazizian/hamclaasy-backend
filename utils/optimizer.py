@@ -6,6 +6,10 @@ from uuid import uuid4
 
 def image_optimizer(source_filepath, size='500x', out_type='resize',
                     quality=90, remove_source=True):
+    """
+    Image Optimizer
+    :return: is_success, filepath
+    """
     orig_filename, file_ext = splitext(basename(source_filepath))
     converted_filename = str(uuid4()) + file_ext
     convert_filepath = join(dirname(source_filepath), converted_filename)
@@ -19,15 +23,21 @@ def image_optimizer(source_filepath, size='500x', out_type='resize',
     elif out_type == 'force_resize':
         convert_options = '-resize {}! -quality {}'.format(size, quality)
 
-    # TODO: Convert input_file name to linux input_file
-    convert_cmd = 'convert "{input_file}" {output_option} {output_file}'.format(
+    convert_cmd = 'convert "{input_file}" {output_option} "{output_file}"'.format(
         input_file=source_filepath,
         output_option=convert_options,
         output_file=convert_filepath
     )
     subprocess.run(convert_cmd, shell=True)
 
+    convert_process = subprocess.Popen(convert_cmd,
+                                       stdout=subprocess.PIPE,
+                                       stderr=subprocess.STDOUT,
+                                       shell=True)
+    convert_process_result = convert_process.communicate()
+    if convert_process_result[0]:
+        return False, source_filepath
+
     if remove_source:
         remove(source_filepath)
-
-    return convert_filepath
+    return True, convert_filepath
