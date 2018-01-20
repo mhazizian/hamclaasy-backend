@@ -1,4 +1,5 @@
 import requests
+import json
 from os.path import join, splitext, basename
 
 from hamclassy import settings
@@ -75,7 +76,10 @@ def storage_request(http_method, url, **kwargs):
 
         return storage_request(http_method, url, **kwargs)
 
-    raise exc.BacktoryException(message=response.json(), status=status_code)
+    try:
+        raise exc.BacktoryException(message=response.json(), status=status_code)
+    except json.decoder.JSONDecodeError:
+        raise exc.BacktoryException(status=status_code)
 
 
 def create_directory(path):

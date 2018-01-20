@@ -148,8 +148,18 @@ def backtory_download_webhook(request):
     data = json.loads(request.body.decode("utf-8"))
     domain = data['domain']
     resource = data['resource']
+    parameters = data['parameters']
+
     file_uuid = data['headers'].get('Y-Storage-File-UUID')
+    uuid_parameter = parameters.get('uuid')
+    if not file_uuid and uuid_parameter:
+        file_uuid = uuid_parameter
+
     encrypted_token = data['headers'].get('Y-Storage-Token')
+    token_parameter = parameters.get('token')
+    if not file_uuid and token_parameter:
+        encrypted_token = token_parameter
+
     # user_agent = data['headers'].get('user-agent')
 
     if resource.startswith('/hamclassy/public/'):
