@@ -19,6 +19,7 @@ from oauth2_provider.models import Application, AccessToken
 from oauth2_provider.settings import oauth2_settings
 from oauth2_provider.views.mixins import OAuthLibMixin
 from oauthlib.oauth2.rfc6749.tokens import random_token_generator
+from urllib import parse
 
 from rest_framework import status, permissions
 from rest_framework.response import Response
@@ -149,18 +150,17 @@ def backtory_download_webhook(request):
     domain = data['domain']
     resource = data['resource']
     parameters = data['parameters']
+    # user_agent = data['headers'].get('user-agent')
 
     file_uuid = data['headers'].get('Y-Storage-File-UUID')
     uuid_parameter = parameters.get('uuid')
     if not file_uuid and uuid_parameter:
-        file_uuid = uuid_parameter
+        file_uuid = parse.unquote(uuid_parameter[0])
 
     encrypted_token = data['headers'].get('Y-Storage-Token')
     token_parameter = parameters.get('token')
-    if not file_uuid and token_parameter:
-        encrypted_token = token_parameter
-
-    # user_agent = data['headers'].get('user-agent')
+    if not token_parameter and token_parameter:
+        encrypted_token = parse.unquote(token_parameter[0])
 
     if resource.startswith('/hamclassy/public/'):
         return JsonResponse(dict(accept=True))
