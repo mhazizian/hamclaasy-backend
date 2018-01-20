@@ -159,7 +159,7 @@ def backtory_download_webhook(request):
 
     encrypted_token = data['headers'].get('Y-Storage-Token')
     token_parameter = parameters.get('token')
-    if not token_parameter and token_parameter:
+    if not encrypted_token and token_parameter:
         encrypted_token = parse.unquote(token_parameter[0])
 
     if resource.startswith('/hamclassy/public/'):
