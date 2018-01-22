@@ -101,11 +101,13 @@ class Message(models.Model):
 
     @property
     def file_data(self):
-        return {
-            'uuid': self.file.uuid,
-            'link': self.file.link,
-            'meta': self.file.meta,
-        }
+        if self.file:
+            return {
+                'uuid': self.file.uuid,
+                'link': self.file.link,
+                'meta': self.file.meta,
+            }
+        return None
 
     def is_mine(self, user):
         if user.id == self.sender_id:
