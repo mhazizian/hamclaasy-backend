@@ -100,8 +100,12 @@ class Message(models.Model):
     objects = MessageManager()
 
     @property
-    def file_link(self):
-        return self.file.link
+    def file_data(self):
+        return {
+            'uuid': self.file.uuid,
+            'link': self.file.link,
+            'meta': self.file.meta,
+        }
 
     def is_mine(self, user):
         if user.id == self.sender_id:
