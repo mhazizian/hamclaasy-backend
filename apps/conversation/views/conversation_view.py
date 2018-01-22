@@ -1,9 +1,10 @@
 from rest_framework import generics, permissions, exceptions, status
-from rest_framework.generics import get_object_or_404
+from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
 from apps.conversation.models import Conversation, Message
-from apps.conversation.serializers import MessageSerializer, FirstMessageCreateSerializer, FirstMessageGetSerializer
+from apps.conversation.serializers import MessageSerializer, FirstMessageCreateSerializer, FirstMessageGetSerializer, \
+    ConversationSerializer
 from apps.user.permissions import TeacherOrParentPermission, ConversationPermission, create_conversation_permission
 
 
@@ -65,3 +66,19 @@ class FirstMessage(generics.CreateAPIView):
             FirstMessageGetSerializer(instance=message).data,
             status=status.HTTP_201_CREATED
         )
+
+
+class SeeConversaion(GenericAPIView):
+    """
+    Update last seen date for current user
+    """
+    permission_classes = (TeacherOrParentPermission,)
+    lookup_field = 'id'
+    lookup_url_kwarg = 'conversation_id'
+    queryset = Conversation.objects.all()
+    serializer_class = ConversationSerializer
+
+    def get(self, request, *args, **kwargs):
+        conversation = self.get_object()
+        conversation.update_last_seen(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)

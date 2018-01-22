@@ -1,12 +1,9 @@
 from django.contrib.postgres.fields import JSONField
-from django.db import models
 from django.utils import timezone
-from apps.file.models import File
-from apps.user.models import User
-from utils import exc
 from django.db import models
 
 from apps.file.models import File
+from apps.user.models import User
 from utils import exc
 
 
@@ -74,6 +71,16 @@ class Conversation(models.Model):
             self.teacher_unread_message_count += 1
             self.parent_last_seen_date = message.create_date
 
+        self.save()
+
+    def update_last_seen(self, user):
+        if user.id != self.teacher_id and user.id != self.parent_id:
+            raise exc.UserNotInConversationException
+
+        if user.id == self.teacher_id:
+            self.teacher_last_seen_date = timezone.now()
+        if user.id == self.parent_id:
+            self.parent_last_seen_date = timezone.now()
         self.save()
 
     def __str__(self):
