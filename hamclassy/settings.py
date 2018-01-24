@@ -35,6 +35,7 @@ ALLOWED_HOSTS = ['82.102.12.207', '94.182.227.193', 'hamclassy-test']
 
 # Application definition
 INSTALLED_APPS = [
+    # django apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -42,9 +43,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # external apps
     'rest_framework',
     'oauth2_provider',
+    'fcm_django',
 
+    # internal apps
     'apps.core',
     'apps.file',
     'apps.user',
@@ -83,6 +87,11 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
     'PAGE_SIZE': 30
 }
+
+FCM_DJANGO_SETTINGS = {
+    "FCM_SERVER_KEY": os.environ.get('HAMCLASSY_FCM_SERVER_KEY')
+}
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
