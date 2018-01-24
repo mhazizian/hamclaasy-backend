@@ -78,6 +78,7 @@ class Post(models.Model):
         return [{
                     'uuid': file.uuid,
                     'link': file.link,
+                    'orig_name': file.orig_name,
                     'meta': file.meta,
                 } for file in self.files.all()]
 
