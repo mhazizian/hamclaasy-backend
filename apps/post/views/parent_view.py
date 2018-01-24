@@ -66,7 +66,8 @@ class ParentPostsList(generics.ListAPIView):
         return child
 
     def get_queryset(self):
-        klass_list = [klass.id for klass in self.get_child().joined_classes.all()]
-
         post_type = self.request.query_params.get('type', None)
-        return Post.objects.filter(klass_id__in=klass_list, type=post_type).order_by('-create_date')
+        return Post.objects.filter(
+            klass_id__in=self.get_child().joined_classes_list,
+            type=post_type
+        ).order_by('-create_date')

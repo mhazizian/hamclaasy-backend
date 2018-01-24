@@ -68,8 +68,7 @@ class ClassBadgeForParentList(generics.ListCreateAPIView):
         return child
 
     def get_queryset(self):
-        klass_list = [klass.id for klass in self.get_child().joined_classes.all()]
-        return Badge.objects.filter(klass_id__in=klass_list)
+        return Badge.objects.filter(klass_id__in=self.get_child().joined_classes_list)
 
 
 class ClassStudentBadgesList(generics.ListCreateAPIView):

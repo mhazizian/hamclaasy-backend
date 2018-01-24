@@ -105,6 +105,7 @@ class Class(models.Model):
             raise exc.StudentIsNotInClassException()
 
         membership.delete()
+        student.update_joined_classes_list()
 
     def accept_student(self, student):
         try:
@@ -119,6 +120,7 @@ class Class(models.Model):
             request_date=request_obj.request_date,
         )
         request_obj.delete()
+        student.update_joined_classes_list()
 
     def decline_student(self, student):
         try:

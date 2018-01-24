@@ -109,6 +109,16 @@ class User(PermissionsMixin, AbstractBaseUser):
     def image_link(self):
         return self.image.link
 
+    @property
+    def joined_classes_list(self):
+        # TODO: Implement redis cashing for klass_list
+        klass_list = [klass.id for klass in self.joined_classes.all()]
+        return klass_list
+
+    def update_joined_classes_list(self):
+        # TODO: Implement redis cashing for klass_list
+        pass
+
     def create_child(self, first_name, last_name, gender, image_uuid):
         try:
             image = File.objects.get(uuid=image_uuid)
