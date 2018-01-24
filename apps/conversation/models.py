@@ -58,7 +58,7 @@ class Conversation(models.Model):
         self.last_message = {
             'text': message.text,
             'sender_id': message.sender_id,
-            'file': message.file
+            'file_data': message.file_data
         }
         self.last_message_time = message.create_date
 
