@@ -46,6 +46,9 @@ class Conversation(models.Model):
     teacher_unread_message_count = models.IntegerField(default=0)
     parent_unread_message_count = models.IntegerField(default=0)
 
+    class Meta:
+        unique_together = ("teacher", "parent")
+
     def unread_count(self, user):
         if user.id == self.teacher_id:
             return self.teacher_unread_message_count
@@ -94,7 +97,11 @@ class Message(models.Model):
     create_date = models.DateTimeField(default=timezone.now)
 
     sender = models.ForeignKey(User)
-    conversation = models.ForeignKey(Conversation, related_name="messages")
+    conversation = models.ForeignKey(
+        Conversation,
+        related_name="messages",
+        on_delete=models.CASCADE
+    )
     file = models.ForeignKey(File, null=True)
 
     objects = MessageManager()
@@ -127,10 +134,13 @@ class Message(models.Model):
             except File.DoesNotExist:
                 raise exc.FileNotFoundException
 
-        conversation = Conversation(
-            parent_id=parent_id,
-            teacher_id=teacher_id
-        )
+        if Conversation.objects.filter(parent_id=parent_id, teacher_id=teacher_id).exists():
+            conversation = Conversation.objects.get(parent_id=parent_id, teacher_id=teacher_id)
+        else:
+            conversation = Conversation(
+                parent_id=parent_id,
+                teacher_id=teacher_id
+            )
         conversation.add_message(message)
         message.conversation = conversation
         message.save()
