@@ -98,6 +98,14 @@ class Class(models.Model):
     def image_link(self):
         return self.image.link
 
+    @property
+    def parents_list(self):
+        parents_list = [student._parent_id for student in self.students.all() if student._parent]
+        return parents_list
+
+    def update_parents_list(self):
+        pass
+
     def student_remove(self, student):
         try:
             membership = ClassStudentMembership.objects.get(klass=self, student=student)
@@ -106,6 +114,7 @@ class Class(models.Model):
 
         membership.delete()
         student.update_joined_classes_list()
+        self.update_parents_list()
 
     def accept_student(self, student):
         try:
@@ -121,6 +130,7 @@ class Class(models.Model):
         )
         request_obj.delete()
         student.update_joined_classes_list()
+        self.update_parents_list()
 
     def decline_student(self, student):
         try:
