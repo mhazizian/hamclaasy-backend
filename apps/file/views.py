@@ -9,7 +9,7 @@ from apps.klass.models import Class
 from apps.user.permissions import TeacherPermission
 from utils import exc
 from utils.backtory import upload_files
-from utils.common import save_files_to_media
+from utils.common import save_files_to_media, save_files_to_media2
 
 
 class UploadToClassView(GenericAPIView):
@@ -29,6 +29,27 @@ class UploadToClassView(GenericAPIView):
             raise exc.NullFilesRequestException
 
         file_objs = save_files_to_media(request, klass=klass)
+        response = upload_files(file_objs, klass=klass)
+        return Response(data=response)
+
+
+class UploadToClassView2(GenericAPIView):
+    # TODO: Check Permission
+    permission_classes = (TeacherPermission,)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def post(self, request, class_id, format=None):
+        try:
+            klass = Class.objects.get(id=class_id)
+        except Class.DoesNotExist:
+            raise exc.ClassNotFoundException
+
+        if not request.FILES:
+            raise exc.NullFilesRequestException
+
+        file_objs = save_files_to_media2(request, klass=klass)
         response = upload_files(file_objs, klass=klass)
         return Response(data=response)
 
