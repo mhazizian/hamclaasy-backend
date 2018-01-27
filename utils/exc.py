@@ -16,161 +16,161 @@ class AppException(Exception):
 
 class UsernameAlreadyTakenException(AppException):
     code = 1001
-    message = 'That username is already taken'
+    message = 'نام کاربری پیش از این انتخاب شده است'
     status = 409
 
 
 class MobileAlreadyTakenException(AppException):
     code = 1002
-    message = 'That mobile is already taken'
+    message = 'شماره موبایل پیش از این انتخاب شده است'
     status = 409
 
 
 class EmailAlreadyTakenException(AppException):
     code = 1003
-    message = 'That email is already taken'
+    message = 'ایمیل پیش از این انتخاب شده است'
     status = 409
 
 
 class MobileInvalidException(AppException):
     code = 1004
-    message = 'The mobile number is not valid'
+    message = 'شماره موبایل وارد شده معتبر نمی‌باشد'
     status = 400
 
 
 class EmailInvalidException(AppException):
     code = 1005
-    message = 'The email is not valid'
+    message = 'ایمیل وارد شده معتبر نمی‌باشد'
     status = 400
 
 
 class SmsServerNotRespondingException(AppException):
     code = 1006
-    message = 'Sms Server is not responding'
+    message = 'سرور ارسال پیامک پاسخ نمی‌دهد'
     status = 503
 
 
 class VerificationCodeTooManyException(AppException):
     code = 1007
-    message = 'Verification code too many request'
+    message = 'درخواست دریافت کد تایید بیش از حد مجاز ارسال شده'
     status = 429
 
 
 class VerificationCodeIsNotValidException(AppException):
     code = 1008
-    message = "Given verification code isn't valid"
+    message = "کد تایید معتبر نمی‌باشد"
     status = 404
 
 
 class VerificationCodeIsExpiredException(AppException):
     code = 1009
-    message = "Given verification code is expired"
+    message = "کد تایید منقضی شده است"
     status = 410
 
 
 class VerificationCodeAlreadyUsedException(AppException):
     code = 1010
-    message = "Given verification code already used"
+    message = "کد تایید پیش از این استفاده شده است"
     status = 410
 
 
 class PasswordValidationException(AppException):
     code = 1011
-    message = "Password is not valid"
+    message = "رمز عبور وارد شده قابل قبول نیست"
     status = 400
 
 
 class CurrentPasswordIncorrectException(AppException):
     code = 1012
-    message = "The current password is incorrect"
+    message = "رمز عبور جاری صحیح نمی‌باشد"
     status = 400
 
 
 class UserShouldBeStudentException(AppException):
     code = 1013
-    message = 'Only students can access this field'
+    message = 'این بخش برای دانش آموزان قابل دسترس می‌باشد'
     status = 403
 
 
 class StudentIsNotInClassException(AppException):
     code = 1014
-    message = "Student has not joined the class"
+    message = "این بخش برای دانش آموزان عضو کلاس قابل دسترس است"
     status = 400
 
 
 class UserGenderDoesNotMatchWithClassException(AppException):
     code = 1015
-    message = "student gender doesn't match with class gender"
+    message = "جنسیت دانش آموز با کلاس مطابقت ندارد"
     status = 400
 
 
 class UserIsNotStudentException(AppException):
     code = 1016
-    message = "given user isn't registered as student"
+    message = "کاربر به عنوان دانش آموز ثبت نشده است"
     status = 400
 
 
 class ClassNotFoundException(AppException):
     code = 1017
-    message = "Class not found."
+    message = "کلاس مورد نظر یافت نشد"
     status = 404
 
 
 class UserNotFoundException(AppException):
     code = 1018
-    message = "User not found."
+    message = "کاربر مورد نظر یافت نشد"
     status = 404
 
 
 class UpdateClassInfoDeniedPermission(AppException):
     code = 1019
-    message = "Can't update class basic information when there are some students inside it."
+    message = "با توجه به اینکه دانش آموزانی در کلاس ثبت نام نموده اند، امکان ویرایش کلاس وجود ندارد"
     status = 403
 
 
 class BacktoryException(AppException):
     code = 1020
-    message = "Backtory exception"
+    message = "خطای سرور ذخیره‌سازی فایل ها رخ داد"
     status = 400
 
 
 class NullFilesRequestException(AppException):
     code = 1021
-    message = "Null request for upload"
+    message = "در درخواست ارسال شده فایلی وجود ندارد"
     status = 400
 
 
 class MemberNotFoundException(AppException):
     code = 1022
-    message = "Given user is not a member of requested group"
+    message = "کاربر عضو گروه نمی‌باشد"
     status = 404
 
 
 class FileNotFoundException(AppException):
     code = 1023
-    message = "File not found."
+    message = "فایل مورد نظر یافت نشد"
     status = 404
 
 
 class BadgeDoesNotMatchWithClassException(AppException):
     code = 1024
-    message = "Given badge does not match with this class."
+    message = "مدال برای این کلاس ثبت نشده است"
     status = 404
 
 
 class BadgeDoesNotMatchWithGroupException(AppException):
     code = 1025
-    message = "Given badge does not match with this group(badge should match with group's class)."
+    message = "مدال برای این گروه ثبت نشده است"
     status = 400
 
 
 class UserNotInConversationException(AppException):
     code = 1026
-    message = "Given user is not joined in this conversation."
+    message = "کاربر به این گفتگو تعلق ندارد"
     status = 403
 
 
 class ConnectionErrorException(AppException):
     code = 1027
-    message = "Remote end closed connection without response"
+    message = "برقراری ارتباط با سرور مورد نظر امکان‌پذیر نمی‌باشد"
     status = 503
