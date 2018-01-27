@@ -112,6 +112,7 @@ class Message(models.Model):
             return {
                 'uuid': self.file.uuid,
                 'link': self.file.link,
+                'orig_name': self.file.orig_name,
                 'meta': self.file.meta,
             }
         return None
