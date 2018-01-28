@@ -36,7 +36,7 @@ class Group(models.Model):
 
     @property
     def recent_members(self):
-        return self.members.all().reverse()[:2]
+        return self.members.all().reverse()[:3]
 
     @property
     def badges_by_count(self):
