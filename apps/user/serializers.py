@@ -62,6 +62,7 @@ class UserSerializer(BaseUserSerializer):
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
 
+
 class ProfileSerializer(BaseUserSerializer):
     class Meta:
         model = User
@@ -104,3 +105,4 @@ class StudentSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + ('parent',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('parent',)

@@ -1,7 +1,13 @@
 from rest_framework import generics, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from apps.badge.models import UserBadge
+from apps.badge.serializers import BadgeCountsForStudentSerializer
+from apps.group.models import Group
+from apps.group.serializers import GroupListSerializer
+from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, ClassStudentSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission
@@ -33,11 +39,6 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
-    # def get(self, request, *args, **kwargs):
-    #     klass = self.get_object()
-    #     res = klass.get_students_info()
-    #     return Response(res, status=status.HTTP_200_OK)
-
     def perform_update(self, serializer):
         """
         update class basic info only when there is no student inside it.
@@ -62,7 +63,7 @@ class ClassStudentMembership(GenericAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
-    def get_student(self):
+    def get_pending_student(self):
         student = get_object_or_404(
             self.get_object().pending_students.all(),
             id=self.kwargs['student_id'],
@@ -71,14 +72,46 @@ class ClassStudentMembership(GenericAPIView):
 
     def post(self, request, *args, **kwargs):
         klass = self.get_object()
-        student = self.get_student()
+        student = self.get_pending_student()
 
         klass.accept_student(student)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def delete(self, request, *args, **kwargs):
         klass = self.get_object()
-        student = self.get_student()
+        student = self.get_pending_student()
 
         klass.decline_student(student)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class StudentProfile(GenericAPIView):
+    permission_classes = (TeacherPermission,)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def get_student(self):
+        student = get_object_or_404(
+            self.get_object().students.all(),
+            id=self.kwargs['student_id'],
+        )
+        return student
+
+    def get(self, request, *args, **kwargs):
+        student = self.get_student()
+
+        badges = UserBadge.get_badge_count(
+            klass_id=self.kwargs['class_id'],
+            student_id=self.kwargs['student_id'],
+        )
+
+        groups = student.joined_groups.filter(klass_id=self.kwargs['class_id'])
+
+        return Response(
+            {
+                "student": StudentSerializer(student).data,
+                "badges_by_count": BadgeCountsForStudentSerializer(badges, many=True).data,
+                # "groups": GroupListSerializer(groups, many=True, read_only=True)
+            }
+        )
