@@ -9,6 +9,9 @@ from apps.klass.models import Class
 
 from django.contrib.postgres.fields import ArrayField, JSONField
 
+from utils import exc
+from utils.common import convert_to_file_object
+
 TYPE_CHOICES = (
     ('S', "Story"),
     ('A', "Announcement"),
@@ -111,6 +114,17 @@ class Post(models.Model):
 
     def see(self, user):
         self._get_or_create_user_activity(user)
+
+    def set_files(self, files_uuid):
+        new_files = convert_to_file_object(files_uuid)
+
+        for post_file in self.files.all():
+            if not (post_file.uuid in files_uuid):
+                self.files.remove(post_file)
+                post_file.delete()
+
+        for new_file in new_files:
+            self.files.add(new_file)
 
     def inc_like(self, user, count):
         user_activity = self._get_or_create_user_activity(user)

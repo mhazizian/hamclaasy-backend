@@ -12,8 +12,6 @@ class TeacherPostList(generics.ListCreateAPIView):
     List all of class's posts, or create a new post.
     """
     permission_classes = (TeacherPermission,)
-    # permission_classes = (TeacherPermission, ClassOwnerPermission)
-
     serializer_class = TeacherPostSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
@@ -26,7 +24,6 @@ class TeacherPostList(generics.ListCreateAPIView):
 
         if not ClassOwnerPermission.has_perm(self.request.user, klass):
             raise exceptions.PermissionDenied()
-        # self.check_object_permissions(self.request, klass)
 
         return klass
 
@@ -48,6 +45,22 @@ class TeacherPostDetail(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = (TeacherPermission, TeacherPostPermission)
     queryset = Post.objects.all()
     serializer_class = TeacherPostSerializer
-
     lookup_field = 'id'
     lookup_url_kwarg = 'post_id'
+
+    def get_klass(self):
+        klass = get_object_or_404(
+            Class.objects.all(),
+            id=self.kwargs[self.lookup_url_kwarg],
+        )
+
+        if not ClassOwnerPermission.has_perm(self.request.user, klass):
+            raise exceptions.PermissionDenied()
+
+        return klass
+
+    def perform_update(self, serializer):
+        if 'files_uuid' in serializer.validated_data:
+            self.get_object().set_files(serializer.validated_data['files_uuid'])
+
+        serializer.save()
