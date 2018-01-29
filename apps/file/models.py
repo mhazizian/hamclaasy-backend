@@ -29,6 +29,10 @@ class File(models.Model):
     is_optimized = models.BooleanField(default=False)
     create_date = models.DateTimeField(default=timezone.now)
 
+    def delete(self, **kwargs):
+        # TODO: delete file from backtory
+        super(File, self).delete()
+
     def __str__(self):
         return self.link
 

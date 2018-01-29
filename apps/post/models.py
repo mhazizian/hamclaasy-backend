@@ -141,6 +141,11 @@ class Post(models.Model):
         else:
             return PostUserActivity.create(user, self)
 
+    def delete(self, **kwargs):
+        for file in self.files:
+            file.delete()
+        super(Post, self).delete()
+
 
 class PostUserActivity(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
