@@ -14,7 +14,10 @@ def get_empty_dic():
 class MessageManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, text, sender, conversation, file_uuid=None, **extra_fields):
+    def create(self, sender, conversation, text=None, file_uuid=None, **extra_fields):
+        if (not text) and (not file_uuid):
+            raise exc.CreateMessageNoDataException
+
         message = self.model(
             text=text,
             conversation=conversation,
@@ -93,7 +96,7 @@ class Conversation(models.Model):
 
 
 class Message(models.Model):
-    text = models.CharField(max_length=600)
+    text = models.CharField(max_length=600, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
     sender = models.ForeignKey(User)
@@ -102,7 +105,7 @@ class Message(models.Model):
         related_name="messages",
         on_delete=models.CASCADE
     )
-    file = models.ForeignKey(File, null=True)
+    file = models.ForeignKey(File, null=True, default=None)
 
     objects = MessageManager()
 

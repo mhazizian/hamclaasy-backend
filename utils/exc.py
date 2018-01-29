@@ -174,3 +174,8 @@ class ConnectionErrorException(AppException):
     code = 1027
     message = "برقراری ارتباط با سرور مورد نظر امکان‌پذیر نمی‌باشد"
     status = 503
+
+class CreateMessageNoDataException(AppException):
+    code = 1028
+    message = "حداقل یکی از مقادیر متن یا پرونده باید پر شوند"
+    status = 400
