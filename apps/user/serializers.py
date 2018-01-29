@@ -23,6 +23,11 @@ class ChildSerializer(BaseUserSerializer):
         fields = BaseUserSerializer.Meta.fields + ('image_uuid',)
         read_only_fields = BaseUserSerializer.Meta.read_only_fields
 
+    def create(self, validated_data):
+        parent = validated_data['parent']
+        child = parent.create_child(**validated_data)
+        return child
+
 
 class UserSerializer(BaseUserSerializer):
     image_uuid = serializers.CharField(write_only=True)
@@ -53,7 +58,7 @@ class UserSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent', 'image_uuid')
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', )
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
 
 
 class ProfileSerializer(BaseUserSerializer):

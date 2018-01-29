@@ -107,7 +107,9 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     @property
     def image_link(self):
-        return self.image.link
+        if self.image:
+            return self.image.link
+        return None
 
     @property
     def joined_classes_list(self):
@@ -119,7 +121,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         # TODO: Implement redis cashing for klass_list
         pass
 
-    def create_child(self, first_name, last_name, gender, image_uuid):
+    def create_child(self, first_name, last_name, gender, image_uuid, *args, **kwargs):
         try:
             image = File.objects.get(uuid=image_uuid)
         except File.DoesNotExist:
