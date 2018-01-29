@@ -76,11 +76,11 @@ class Post(models.Model):
     @property
     def files_link(self):
         return [{
-                    'uuid': file.uuid,
-                    'link': file.link,
-                    'orig_name': file.orig_name,
-                    'meta': file.meta,
-                } for file in self.files.all()]
+            'uuid': file.uuid,
+            'link': file.link,
+            'orig_name': file.orig_name,
+            'meta': file.meta,
+        } for file in self.files.all()]
 
     @property
     def seen_count(self):
@@ -112,15 +112,17 @@ class Post(models.Model):
     def see(self, user):
         self._get_or_create_user_activity(user)
 
-    def like(self, user, count):
+    def inc_like(self, user, count):
         user_activity = self._get_or_create_user_activity(user)
+        _count = min(user_activity.like_count + count, MAX_LIKE_COUNT_FOR_USER) - user_activity.like_count
 
-        self.like_count -= user_activity.like_count
+        self.like_count += _count
+        user_activity.like_count += _count
 
-        user_activity.set_like_count(count)
-
-        self.like_count += user_activity.like_count
         self.save()
+        user_activity.save()
+
+        return user_activity.like_count
 
     def my_like_count(self, user):
         try:
