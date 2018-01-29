@@ -52,14 +52,18 @@ class UserSerializer(BaseUserSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent', 'image_uuid')
+        fields = BaseUserSerializer.Meta.fields + (
+            'mobile', 'is_teacher', 'is_parent', 'image_uuid'
+        )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', )
 
 
 class ProfileSerializer(BaseUserSerializer):
     class Meta:
         model = User
-        fields = BaseUserSerializer.Meta.fields + ('mobile', 'is_teacher', 'is_parent')
+        fields = BaseUserSerializer.Meta.fields + (
+            'mobile', 'is_teacher', 'is_parent'
+        )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
 
 
@@ -68,12 +72,13 @@ class SignUpSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = ('id', 'mobile', 'password', 'first_name', 'last_name', 'gender',
-                  'is_teacher', 'is_parent', 'code', 'image_link')
+        fields = ('id', 'mobile', 'password', 'first_name', 'last_name',
+                  'gender', 'is_teacher', 'is_parent', 'code', 'image_link')
         read_only_fields = ('image_link',)
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):
+        # TODO: checking validation. for example `mobile` not exist
         user = get_user_model().signup(**validated_data)
         return user
 

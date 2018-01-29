@@ -11,7 +11,8 @@ class ConversationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Conversation
-        fields = ('id', 'teacher', 'parent', 'last_message', 'teacher_last_seen_date', 'last_message_time',
+        fields = ('id', 'teacher', 'parent', 'last_message',
+                  'teacher_last_seen_date', 'last_message_time',
                   'parent_last_seen_date', 'unread_count')
 
     def get_unread_count(self, conversation):
