@@ -28,6 +28,7 @@ class Group(models.Model):
         User,
         through='GroupMembership',
         blank=True,
+        related_name='joined_groups'
     )
 
     @property
