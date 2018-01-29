@@ -14,8 +14,8 @@ class GroupDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Group
-        fields = ('id', 'title', 'klass', 'create_date', 'creator', 'members', 'badges_by_count')
-        read_only_fields = ('id', 'creator', 'create_date', 'members', 'badges_by_count', 'klass')
+        fields = ('id', 'title', 'klass', 'create_date', 'creator', 'members', 'badges_by_count', 'taken_badges_count')
+        read_only_fields = ('id', 'creator', 'create_date', 'members', 'badges_by_count', 'klass', 'taken_badges_count')
 
 
 class GroupListSerializer(serializers.ModelSerializer):
@@ -25,8 +25,9 @@ class GroupListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Group
-        fields = ('id', 'title', 'klass', 'create_date', 'creator', 'recent_members', 'member_count', 'new_members')
-        read_only_fields = ('id', 'creator', 'klass', 'create_date', 'member_count')
+        fields = ('id', 'title', 'klass', 'create_date', 'creator', 'recent_members', 'member_count', 'new_members',
+                  'taken_badges_count')
+        read_only_fields = ('id', 'creator', 'klass', 'create_date', 'member_count', 'taken_badges_count')
 
     def create(self, validated_data):
         ModelClass = self.Meta.model
