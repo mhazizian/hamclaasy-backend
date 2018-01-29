@@ -2,7 +2,7 @@ from rest_framework import generics, status
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
-from apps.post.models import Post
+from apps.post.models import Post, MAX_LIKE_COUNT_FOR_USER
 from apps.user.permissions import SeePostPermission, TeacherOrParentPermission
 from ..serializers import AddEmojiSerializer, LikePostSerializer
 
@@ -70,8 +70,12 @@ class LikePost(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         post = self.get_object()
-        post.like(self.request.user, serializer['count'].value)
+        count = post.inc_like(self.request.user, serializer['count'].value)
 
         return Response(
+            {
+                "count": count,
+                "is_max": count == MAX_LIKE_COUNT_FOR_USER
+            },
             status=status.HTTP_204_NO_CONTENT
         )

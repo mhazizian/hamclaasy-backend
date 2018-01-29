@@ -84,6 +84,7 @@ REST_FRAMEWORK = {
         'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
         'rest_framework.authentication.SessionAuthentication',
     ),
+    'EXCEPTION_HANDLER': 'utils.drf_custom.custom_exception_handler',
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
     'PAGE_SIZE': 30
 }
@@ -153,7 +154,7 @@ AUTHENTICATION_BACKENDS = [
 
 # Internationalization
 # https://docs.djangoproject.com/en/1.11/topics/i18n/
-# LANGUAGE_CODE = 'fa-ir'
+LANGUAGE_CODE = os.environ.get('HAMCLASSY_LANGUAGE_CODE', 'fa-ir')
 TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
 USE_L10N = True

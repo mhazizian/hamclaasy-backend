@@ -158,5 +158,6 @@ class ChildesView(generics.ListCreateAPIView):
         return user.childes.all()
 
     def perform_create(self, serializer):
-        parent = self.request.user
-        child = parent.create_child(**serializer.validated_data)
+        serializer.save(parent=self.request.user)
+        # parent =
+        # child = parent.create_child(**serializer.validated_data)

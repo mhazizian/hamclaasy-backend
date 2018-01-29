@@ -15,162 +15,168 @@ class AppException(Exception):
 
 
 class UsernameAlreadyTakenException(AppException):
-    code = 1001
+    code = 1011
     message = 'نام کاربری پیش از این انتخاب شده است'
     status = 409
 
 
 class MobileAlreadyTakenException(AppException):
-    code = 1002
+    code = 1012
     message = 'شماره موبایل پیش از این انتخاب شده است'
     status = 409
 
 
 class EmailAlreadyTakenException(AppException):
-    code = 1003
+    code = 1013
     message = 'ایمیل پیش از این انتخاب شده است'
     status = 409
 
 
 class MobileInvalidException(AppException):
-    code = 1004
+    code = 1014
     message = 'شماره موبایل وارد شده معتبر نمی‌باشد'
     status = 400
 
 
 class EmailInvalidException(AppException):
-    code = 1005
+    code = 1015
     message = 'ایمیل وارد شده معتبر نمی‌باشد'
     status = 400
 
 
 class SmsServerNotRespondingException(AppException):
-    code = 1006
+    code = 1016
     message = 'سرور ارسال پیامک پاسخ نمی‌دهد'
     status = 503
 
 
 class VerificationCodeTooManyException(AppException):
-    code = 1007
+    code = 1017
     message = 'درخواست دریافت کد تایید بیش از حد مجاز ارسال شده'
     status = 429
 
 
 class VerificationCodeIsNotValidException(AppException):
-    code = 1008
+    code = 1018
     message = "کد تایید معتبر نمی‌باشد"
     status = 404
 
 
 class VerificationCodeIsExpiredException(AppException):
-    code = 1009
+    code = 1019
     message = "کد تایید منقضی شده است"
     status = 410
 
 
 class VerificationCodeAlreadyUsedException(AppException):
-    code = 1010
+    code = 1020
     message = "کد تایید پیش از این استفاده شده است"
     status = 410
 
 
 class PasswordValidationException(AppException):
-    code = 1011
+    code = 1021
     message = "رمز عبور وارد شده قابل قبول نیست"
     status = 400
 
 
 class CurrentPasswordIncorrectException(AppException):
-    code = 1012
+    code = 1022
     message = "رمز عبور جاری صحیح نمی‌باشد"
     status = 400
 
 
 class UserShouldBeStudentException(AppException):
-    code = 1013
+    code = 1023
     message = 'این بخش برای دانش آموزان قابل دسترس می‌باشد'
     status = 403
 
 
 class StudentIsNotInClassException(AppException):
-    code = 1014
+    code = 1024
     message = "این بخش برای دانش آموزان عضو کلاس قابل دسترس است"
     status = 400
 
 
 class UserGenderDoesNotMatchWithClassException(AppException):
-    code = 1015
+    code = 1025
     message = "جنسیت دانش آموز با کلاس مطابقت ندارد"
     status = 400
 
 
 class UserIsNotStudentException(AppException):
-    code = 1016
+    code = 1026
     message = "کاربر به عنوان دانش آموز ثبت نشده است"
     status = 400
 
 
 class ClassNotFoundException(AppException):
-    code = 1017
+    code = 1027
     message = "کلاس مورد نظر یافت نشد"
     status = 404
 
 
 class UserNotFoundException(AppException):
-    code = 1018
+    code = 1028
     message = "کاربر مورد نظر یافت نشد"
     status = 404
 
 
 class UpdateClassInfoDeniedPermission(AppException):
-    code = 1019
+    code = 1029
     message = "با توجه به اینکه دانش آموزانی در کلاس ثبت نام نموده اند، امکان ویرایش کلاس وجود ندارد"
     status = 403
 
 
 class BacktoryException(AppException):
-    code = 1020
+    code = 1030
     message = "خطای سرور ذخیره‌سازی فایل ها رخ داد"
     status = 400
 
 
 class NullFilesRequestException(AppException):
-    code = 1021
+    code = 1031
     message = "در درخواست ارسال شده فایلی وجود ندارد"
     status = 400
 
 
 class MemberNotFoundException(AppException):
-    code = 1022
+    code = 1032
     message = "کاربر عضو گروه نمی‌باشد"
     status = 404
 
 
 class FileNotFoundException(AppException):
-    code = 1023
+    code = 1033
     message = "فایل مورد نظر یافت نشد"
     status = 404
 
 
 class BadgeDoesNotMatchWithClassException(AppException):
-    code = 1024
+    code = 1034
     message = "مدال برای این کلاس ثبت نشده است"
     status = 404
 
 
 class BadgeDoesNotMatchWithGroupException(AppException):
-    code = 1025
+    code = 1035
     message = "مدال برای این گروه ثبت نشده است"
     status = 400
 
 
 class UserNotInConversationException(AppException):
-    code = 1026
+    code = 1036
     message = "کاربر به این گفتگو تعلق ندارد"
     status = 403
 
 
 class ConnectionErrorException(AppException):
-    code = 1027
+    code = 1037
     message = "برقراری ارتباط با سرور مورد نظر امکان‌پذیر نمی‌باشد"
     status = 503
+
+
+class CreateMessageNoDataException(AppException):
+    code = 1038
+    message = "حداقل یکی از مقادیر متن یا پرونده باید پر شوند"
+    status = 400

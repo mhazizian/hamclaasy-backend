@@ -11,6 +11,8 @@ from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.utils.crypto import get_random_string
 
+from apps.file.models import File
+from utils import exc
 from utils.optimizer import image_optimizer
 
 
@@ -266,3 +268,15 @@ def dict_fetchall(cursor):
         dict(zip([col[0] for col in desc], row))
         for row in cursor.fetchall()
     ]
+
+
+def convert_to_file_object(files_uuid):
+    files = []
+    for file_uuid in files_uuid:
+        try:
+            file = File.objects.get(uuid=file_uuid)
+        except File.DoesNotExist:
+            raise exc.FileNotFoundException
+
+        files.append(file)
+    return files

@@ -26,14 +26,10 @@ class BasePostSerializer(serializers.ModelSerializer):
 
 
 class TeacherPostSerializer(BasePostSerializer):
-    files_uuid = serializers.ListField(write_only=True)
+    files_uuid = serializers.ListField(write_only=True, default=[])
 
     class Meta:
         model = Post
-        # fields = BasePostSerializer.Meta.fields + ('type', 'seen_count', 'files_uuid',)
-        # read_only_fields = BasePostSerializer.Meta.read_only_fields + (
-        #     'seen_count',
-        # )
         fields = BasePostSerializer.Meta.fields + (
             'type', 'seen_count', 'files_uuid', 'like_count', 'likes'
         )

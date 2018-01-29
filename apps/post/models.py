@@ -9,6 +9,9 @@ from apps.klass.models import Class
 
 from django.contrib.postgres.fields import ArrayField, JSONField
 
+from utils import exc
+from utils.common import convert_to_file_object
+
 TYPE_CHOICES = (
     ('S', "Story"),
     ('A', "Announcement"),
@@ -76,11 +79,11 @@ class Post(models.Model):
     @property
     def files_link(self):
         return [{
-                    'uuid': file.uuid,
-                    'link': file.link,
-                    'orig_name': file.orig_name,
-                    'meta': file.meta,
-                } for file in self.files.all()]
+            'uuid': file.uuid,
+            'link': file.link,
+            'orig_name': file.orig_name,
+            'meta': file.meta,
+        } for file in self.files.all()]
 
     @property
     def seen_count(self):
@@ -112,15 +115,28 @@ class Post(models.Model):
     def see(self, user):
         self._get_or_create_user_activity(user)
 
-    def like(self, user, count):
+    def set_files(self, files_uuid):
+        new_files = convert_to_file_object(files_uuid)
+
+        for post_file in self.files.all():
+            if not (post_file.uuid in files_uuid):
+                self.files.remove(post_file)
+                post_file.delete()
+
+        for new_file in new_files:
+            self.files.add(new_file)
+
+    def inc_like(self, user, count):
         user_activity = self._get_or_create_user_activity(user)
+        _count = min(user_activity.like_count + count, MAX_LIKE_COUNT_FOR_USER) - user_activity.like_count
 
-        self.like_count -= user_activity.like_count
+        self.like_count += _count
+        user_activity.like_count += _count
 
-        user_activity.set_like_count(count)
-
-        self.like_count += user_activity.like_count
         self.save()
+        user_activity.save()
+
+        return user_activity.like_count
 
     def my_like_count(self, user):
         try:
@@ -138,6 +154,11 @@ class Post(models.Model):
             return PostUserActivity.objects.get(post=self, user=user)
         else:
             return PostUserActivity.create(user, self)
+
+    def delete(self, **kwargs):
+        for file in self.files:
+            file.delete()
+        super(Post, self).delete()
 
 
 class PostUserActivity(models.Model):

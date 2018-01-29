@@ -22,7 +22,7 @@ class ConversationSerializer(serializers.ModelSerializer):
 
 class MessageSerializer(serializers.ModelSerializer):
     is_mine = serializers.SerializerMethodField(read_only=True)
-    file_uuid = serializers.CharField(write_only=True, allow_blank=True)
+    file_uuid = serializers.CharField(write_only=True, allow_blank=True, default=None)
 
     class Meta:
         model = Message

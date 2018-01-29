@@ -42,6 +42,11 @@ class Group(models.Model):
     def badges_by_count(self):
         return GroupBadge.get_badge_count(group_id=self.id)
 
+    @property
+    def taken_badges_count(self):
+        return GroupBadge.objects.filter(group_id=self.id).count()
+
+
     @classmethod
     def create(cls, title, klass, creator, new_members=None):
         group = cls(
