@@ -68,7 +68,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         blank=True,
         null=True,
     )
-    image = models.ForeignKey(File)
+    image = models.ForeignKey(File, null=True)
 
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
