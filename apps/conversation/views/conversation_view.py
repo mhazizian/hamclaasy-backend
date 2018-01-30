@@ -78,7 +78,7 @@ class SeeConversaion(GenericAPIView):
     queryset = Conversation.objects.all()
     serializer_class = ConversationSerializer
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         conversation = self.get_object()
         conversation.update_last_seen(request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
