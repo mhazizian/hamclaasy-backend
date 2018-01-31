@@ -126,7 +126,7 @@ class Message(models.Model):
         return False
 
     @classmethod
-    def create_first_message(cls, text, parent_id, teacher_id, sender, file_uuid=None):
+    def create_first_message(cls, text, parent_id, teacher_id, sender, file_uuid=None, force_first_message=False):
         message = cls(
             text=text,
             sender=sender,
@@ -139,6 +139,8 @@ class Message(models.Model):
                 raise exc.FileNotFoundException
 
         if Conversation.objects.filter(parent_id=parent_id, teacher_id=teacher_id).exists():
+            if force_first_message:
+                return
             conversation = Conversation.objects.get(parent_id=parent_id, teacher_id=teacher_id)
         else:
             conversation = Conversation(
