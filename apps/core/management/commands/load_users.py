@@ -75,6 +75,11 @@ class Command(BaseCommand):
             if user['is_student']:
                 add_student(user)
 
+        for user in User.objects.all():
+            if user.mobile and user.mobile != "" and user.mobile != " ":
+                user.username = user.mobile
+                user.save()
+
         print('- Load Users Successful')
 
     def handle(self, *args, **options):
