@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.db import connection
 
+from apps.conversation.models import Message
 from apps.file.models import File
 from apps.user.models import User
 from utils import exc
@@ -48,8 +49,13 @@ GRADE_CHOICES = (
     ('SE', "سایر"),
 )
 
+SCHOOL_NAME_CHOICES = (
+    ('S1', 'سراج'),
+)
+
 
 class Class(models.Model):
+    school_name = models.CharField(max_length=2, choices=SCHOOL_NAME_CHOICES, null=True)
     title = models.CharField(max_length=100)
     create_date = models.DateTimeField(default=timezone.now)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
@@ -104,6 +110,22 @@ class Class(models.Model):
         parents_list = [student._parent_id for student in self.students.all() if student._parent]
         return parents_list
 
+    @property
+    def grade_caption(self):
+        for grade in GRADE_CHOICES:
+            if grade[0] == self.grade:
+                return grade[1]
+
+    @property
+    def school_name_caption(self):
+        for schoold in SCHOOL_NAME_CHOICES:
+            if schoold[0] == self.school_name:
+                return schoold[1]
+
+    @property
+    def welcome_message(self):
+        return "سلام، خوش آمدید"
+
     def update_parents_list(self):
         pass
 
@@ -132,6 +154,13 @@ class Class(models.Model):
         request_obj.delete()
         student.update_joined_classes_list()
         self.update_parents_list()
+
+        Message.create_first_message(
+            text=self.welcome_message,
+            parent_id=student._parent_id,
+            teacher_id=self.owner_id,
+            sender=self.owner,
+        )
 
     def decline_student(self, student):
         try:
