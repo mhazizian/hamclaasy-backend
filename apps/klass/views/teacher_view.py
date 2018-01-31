@@ -112,6 +112,6 @@ class StudentProfile(GenericAPIView):
             {
                 "student": StudentSerializer(student).data,
                 "badges_by_count": BadgeCountsForStudentSerializer(badges, many=True).data,
-                # "groups": GroupListSerializer(groups, many=True, read_only=True)
+                "groups": GroupListSerializer(groups, many=True).data
             }
         )
