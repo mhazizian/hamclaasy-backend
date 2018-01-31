@@ -160,6 +160,7 @@ class Class(models.Model):
             parent_id=student._parent_id,
             teacher_id=self.owner_id,
             sender=self.owner,
+            force_first_message=True,
         )
 
     def decline_student(self, student):
