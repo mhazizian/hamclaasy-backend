@@ -96,7 +96,7 @@ class Conversation(models.Model):
 
 
 class Message(models.Model):
-    text = models.CharField(max_length=600, null=True, default=None)
+    text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
     sender = models.ForeignKey(User)
@@ -126,11 +126,15 @@ class Message(models.Model):
         return False
 
     @classmethod
-    def create_first_message(cls, text, parent_id, teacher_id, sender, file_uuid=None, force_first_message=False):
+    def create_first_message(cls, text, parent_id, teacher_id, sender, file_uuid=None, create_date=None,
+                             force_first_message=False):
         message = cls(
             text=text,
             sender=sender,
         )
+        if create_date:
+            message.create_date = create_date
+
         if file_uuid:
             try:
                 file = File.objects.get(uuid=file_uuid)
@@ -147,6 +151,7 @@ class Message(models.Model):
                 parent_id=parent_id,
                 teacher_id=teacher_id
             )
+
         conversation.add_message(message)
         message.conversation = conversation
         message.save()
