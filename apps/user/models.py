@@ -37,6 +37,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         },
         null=True
     )
+    has_new_password = models.BooleanField(default=True)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
     email = models.EmailField(blank=True, null=True)
     mobile = models.CharField(
