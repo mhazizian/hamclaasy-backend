@@ -50,14 +50,14 @@ INSTALLED_APPS = [
 
     # internal apps
     'apps.core',
-    'apps.file',
     'apps.user',
     'apps.klass',
+    'apps.file',
     'apps.post',
     'apps.group',
     'apps.badge',
-    'apps.notification',
     'apps.conversation',
+    'apps.notification',
 ]
 
 AUTH_USER_MODEL = 'user.User'
