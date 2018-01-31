@@ -121,6 +121,8 @@ def save_files_to_media(request, is_public=False, klass=None):
     files = []
     for file_item_key in file_items:
         input_file = file_items[file_item_key]['file_to_upload']
+        # TODO: checking validation. if input_file.name is not exist
+
         optimize_type = file_items[file_item_key].get('optimize_type')
 
         file_uuid = str(uuid4())

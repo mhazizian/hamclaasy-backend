@@ -28,8 +28,6 @@ def image_optimizer(source_filepath, size='500x', out_type='resize',
         output_option=convert_options,
         output_file=convert_filepath
     )
-    subprocess.run(convert_cmd, shell=True)
-
     convert_process = subprocess.Popen(convert_cmd,
                                        stdout=subprocess.PIPE,
                                        stderr=subprocess.STDOUT,
