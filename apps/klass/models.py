@@ -54,6 +54,7 @@ class Class(models.Model):
     create_date = models.DateTimeField(default=timezone.now)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     grade = models.CharField(max_length=2, choices=GRADE_CHOICES)
+    description = models.CharField(_('class description'), max_length=500, null=True, default=None)
 
     image = models.ForeignKey(File, null=True)
 

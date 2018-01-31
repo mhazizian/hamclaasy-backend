@@ -14,9 +14,9 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'grade', 'create_date', 'invite_code',
+        fields = ('id', 'title', 'description',  'grade', 'create_date', 'invite_code',
                   'gender', 'owner', 'students_count', 'pending_students_count',
-                  'image_link', 'image_uuid')
+                  'image_link', 'image_uuid',)
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code',
                             'students_count', 'pending_students_count',
                             'image_link',)
@@ -58,7 +58,7 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Class
         fields = (
-            'id', 'title', 'grade', 'create_date', 'invite_code', 'gender',
+            'id', 'title', 'description', 'grade', 'create_date', 'invite_code', 'gender',
             'owner', 'students', 'pending_students', 'image_link', 'image_uuid'
         )
 
@@ -70,10 +70,10 @@ class StudentClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',
+        fields = ('id', 'title',  'description' 'grade', 'create_date', 'gender', 'owner',
                   'image_link')
 
-        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender',
+        read_only_fields = ('id', 'title',  'description' 'grade', 'create_date', 'gender',
                             'owner', 'image_link')
 
 
@@ -82,10 +82,10 @@ class ParentClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'grade', 'create_date', 'gender', 'owner',
+        fields = ('id', 'title',  'description' 'grade', 'create_date', 'gender', 'owner',
                   'students_count', 'image_link')
 
-        read_only_fields = ('id', 'title', 'grade', 'create_date', 'gender',
+        read_only_fields = ('id', 'title',  'description' 'grade', 'create_date', 'gender',
                             'owner', 'students_count', 'image_link')
 
 
