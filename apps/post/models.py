@@ -156,7 +156,7 @@ class Post(models.Model):
             return PostUserActivity.create(user, self)
 
     def delete(self, **kwargs):
-        for file in self.files:
+        for file in self.files.all():
             file.delete()
         super(Post, self).delete()
 
