@@ -1,3 +1,5 @@
+import hashlib
+
 from django.contrib.auth.models import AnonymousUser
 from .models import User
 from .managers import hash_password
@@ -14,10 +16,16 @@ class AuthBackend(object):
         except User.DoesNotExist:
             return AnonymousUser
         else:
-            hashed_pass = hash_password(user.create_date, password)
-            if user.password.encode() == hashed_pass and self.user_can_authenticate(user):
-                return user
-            return AnonymousUser
+            if user.has_new_password:
+                hashed_pass = hash_password(user.create_date, password)
+                if user.password.encode() == hashed_pass and self.user_can_authenticate(user):
+                    return user
+                return AnonymousUser
+            else:
+                if user.password == hashlib.md5(password).hexdigest():
+                    user._update_password(password)
+                    return user
+                return AnonymousUser
 
     def user_can_authenticate(self, user):
         """

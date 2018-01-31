@@ -195,8 +195,14 @@ class User(PermissionsMixin, AbstractBaseUser):
             except Exception as e:
                 raise exc.PasswordValidationException(message=e.messages)
 
+        self._update_password(new_password)
+
+    def _update_password(self, new_password):
         self.password = hash_password(self.create_date, new_password)
+        self.has_new_password = True
         self.save()
+
+
 
     def __str__(self):
         return self.username or (self.first_name or '') + ' ' + (self.last_name or '')
