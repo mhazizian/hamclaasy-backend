@@ -10,7 +10,7 @@ class File(models.Model):
     md5sum = models.CharField(_('md5sum'), max_length=32, null=True)
     filesize = models.PositiveIntegerField(_('Filesize'), null=True)
     link = models.CharField(_('link'), max_length=1000)
-    meta = JSONField(null=True)
+    meta = JSONField(default={})
     creator = models.ForeignKey(
         'user.User',
         on_delete=models.SET_DEFAULT,

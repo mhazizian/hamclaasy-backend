@@ -55,11 +55,12 @@ SCHOOL_NAME_CHOICES = (
 
 
 class Class(models.Model):
-    school_name = models.CharField(max_length=2, choices=SCHOOL_NAME_CHOICES, null=True)
-    title = models.CharField(max_length=100)
+    school_name = models.CharField(max_length=100, null=True, default=None)
+    title = models.CharField(max_length=100, null=True, default=None)
+    grade = models.CharField(max_length=2, choices=GRADE_CHOICES)
+
     create_date = models.DateTimeField(default=timezone.now)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
-    grade = models.CharField(max_length=2, choices=GRADE_CHOICES)
     description = models.CharField(_('class description'), max_length=500, null=True, default=None)
 
     image = models.ForeignKey(File, null=True)
@@ -118,13 +119,19 @@ class Class(models.Model):
 
     @property
     def school_name_caption(self):
-        for schoold in SCHOOL_NAME_CHOICES:
-            if schoold[0] == self.school_name:
-                return schoold[1]
+        for school in SCHOOL_NAME_CHOICES:
+            if school[0] == self.school_name:
+                return school[1]
 
     @property
     def welcome_message(self):
         return "سلام، خوش آمدید"
+
+    @property
+    def caption(self):
+        if self.title:
+            return self.title
+        return self.school_name + " ، " + self.grade_caption
 
     def update_parents_list(self):
         pass

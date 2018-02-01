@@ -180,3 +180,9 @@ class CreateMessageNoDataException(AppException):
     code = 1038
     message = "حداقل یکی از مقادیر متن یا پرونده باید پر شوند"
     status = 400
+
+
+class CreateClassNoDataException(AppException):
+    code = 1039
+    message = "حداقل یکی از مقادیر عنوان یا نام کلاس باید پر شوند"
+    status = 400

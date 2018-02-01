@@ -9,8 +9,12 @@ from utils import exc
 class ClassManager(models.Manager):
     use_in_migrations = False
 
-    def _create_class(self, title, owner, gender, inv_code, image, description=None, **extra_fields):
+    def _create_class(self, school_name, title, owner, gender, inv_code, image, description=None, **extra_fields):
+        if (not title) and (not school_name):
+            raise exc.CreateClassNoDataException
+
         klass = self.model(
+            school_name=school_name,
             title=title,
             gender=gender,
             owner=owner,
@@ -23,14 +27,15 @@ class ClassManager(models.Manager):
         Badge.init_klass(klass)
         return klass
 
-    def create(self, title, owner, gender, image_uuid, description=None, **extra_fields):
+    def create(self, owner, gender, image_uuid, description=None, school_name=None, title=None, **extra_fields):
         inv_code = self.generate_invite_code()
+
         try:
             image = File.objects.get(uuid=image_uuid)
         except File.DoesNotExist:
             raise exc.FileNotFoundException
 
-        return self._create_class(title, owner, gender, inv_code, image, description, **extra_fields)
+        return self._create_class(school_name, title, owner, gender, inv_code, image, description, **extra_fields)
 
     def generate_invite_code(self):
         invite_code = self._gen_inv_code()
@@ -43,5 +48,5 @@ class ClassManager(models.Manager):
     def _gen_inv_code(cls):
         return get_random_string(
             length=5,
-            allowed_chars='123456789QWERTYUIOPASDFGHJKLZXCVBNM',
+            allowed_chars='123456789QWERTYUPASDFGHJKLZXCVBNM',
         )
