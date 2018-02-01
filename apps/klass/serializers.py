@@ -14,7 +14,7 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'school_name', 'description',  'grade', 'create_date', 'invite_code',
+        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'invite_code',
                   'gender', 'owner', 'students_count', 'pending_students_count',
                   'image_link', 'image_uuid', 'caption',)
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code',
@@ -70,10 +70,10 @@ class StudentClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'school_name',  'description' 'grade', 'create_date', 'gender', 'owner',
+        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender', 'owner',
                   'image_link', 'caption',)
 
-        read_only_fields = ('id', 'title', 'school_name',  'description' 'grade', 'create_date', 'gender',
+        read_only_fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
                             'owner', 'image_link', 'caption',)
 
 
@@ -82,10 +82,10 @@ class ParentClassSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'school_name',  'description' 'grade', 'create_date', 'gender', 'owner',
+        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender', 'owner',
                   'students_count', 'image_link', 'caption',)
 
-        read_only_fields = ('id', 'title', 'school_name',  'description' 'grade', 'create_date', 'gender',
+        read_only_fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
                             'owner', 'students_count', 'image_link', 'caption',)
 
 
