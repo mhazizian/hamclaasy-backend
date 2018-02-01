@@ -43,7 +43,7 @@ class Post(models.Model):
     )
     description = models.CharField(
         _("Post description"),
-        max_length=600,
+        max_length=1500,
         blank=True,
     )
     type = models.CharField(
