@@ -1,112 +1,160 @@
-user_avatars_male = [
-    {
-        "uuid": "6e30cb8e-98e0-49e2-8179-3aa857cb6313",
-        "link": "https://storage.backtory.com/hamclassy/public/6e30cb8e-98e0-49e2-8179-3aa857cb6313.png"
-    },
-    {
-        "uuid": "7cd39881-8d4b-402b-884c-d7f5140c3f88",
-        "link": "https://storage.backtory.com/hamclassy/public/7cd39881-8d4b-402b-884c-d7f5140c3f88.png"
-    },
-    {
-        "uuid": "43ed5675-4698-45ce-a296-cc9a34f83b60",
-        "link": "https://storage.backtory.com/hamclassy/public/43ed5675-4698-45ce-a296-cc9a34f83b60.png"
-    },
-    {
-        "uuid": "122f8d5e-a33c-4e91-9dd9-af3c077d3f4a",
-        "link": "https://storage.backtory.com/hamclassy/public/122f8d5e-a33c-4e91-9dd9-af3c077d3f4a.png"
-    },
-    {
-        "uuid": "646de385-bf53-4d08-b47b-708677a268bd",
-        "link": "https://storage.backtory.com/hamclassy/public/646de385-bf53-4d08-b47b-708677a268bd.png"
-    },
-    {
-        "uuid": "097644ce-f261-4997-a176-05d04af14ae8",
-        "link": "https://storage.backtory.com/hamclassy/public/097644ce-f261-4997-a176-05d04af14ae8.png"
-    },
-    {
-        "uuid": "dd034aa3-7629-4852-8b25-c86d250e3a93",
-        "link": "https://storage.backtory.com/hamclassy/public/dd034aa3-7629-4852-8b25-c86d250e3a93.png"
-    },
-    {
-        "uuid": "e3b13806-2adb-407a-8158-4ce0d1a396e1",
-        "link": "https://storage.backtory.com/hamclassy/public/e3b13806-2adb-407a-8158-4ce0d1a396e1.png"
-    },
+teacher_or_parents_avatars_male = [
+    {"uuid": "5c68e35b-ea7e-453d-8bb9-850f9a7ecde5",
+     "link": "http://storage.backtory.com/hamclassy/public/5c68e35b-ea7e-453d-8bb9-850f9a7ecde5.png"},
+    {"uuid": "168f6966-99de-445b-91c1-02839d6821e5",
+     "link": "http://storage.backtory.com/hamclassy/public/168f6966-99de-445b-91c1-02839d6821e5.png"},
+    {"uuid": "2945641b-04de-4bfb-9f3d-b33f86604d42",
+     "link": "http://storage.backtory.com/hamclassy/public/2945641b-04de-4bfb-9f3d-b33f86604d42.png"},
+    {"uuid": "dea6aead-1d2c-4496-96d1-a9a8c73c42cd",
+     "link": "http://storage.backtory.com/hamclassy/public/dea6aead-1d2c-4496-96d1-a9a8c73c42cd.png"},
 ]
 
-user_avatars_female = [
-    {
-        "uuid": "06053b6e-b384-490f-9359-6d52c621e140",
-        "link": "https://storage.backtory.com/hamclassy/public/06053b6e-b384-490f-9359-6d52c621e140.png"
-    },
-    {
-        "uuid": "613c9510-09f8-4fea-9b6d-4410e7e71c76",
-        "link": "https://storage.backtory.com/hamclassy/public/613c9510-09f8-4fea-9b6d-4410e7e71c76.png"
-    },
+student_avatars_male = [
+    {"uuid": "3091d45f-223a-43ff-bfa3-a7ff794fc5e8",
+     "link": "http://storage.backtory.com/hamclassy/public/3091d45f-223a-43ff-bfa3-a7ff794fc5e8.png"},
+    {"uuid": "caa15c69-6acd-409c-b8f7-c020ba98aa3c",
+     "link": "http://storage.backtory.com/hamclassy/public/caa15c69-6acd-409c-b8f7-c020ba98aa3c.png"},
+    {"uuid": "e542796a-db73-408a-90da-1978d0dfb344",
+     "link": "http://storage.backtory.com/hamclassy/public/e542796a-db73-408a-90da-1978d0dfb344.png"},
+    {"uuid": "77612b08-d2dc-4700-9d41-d0daf8b6ff5c",
+     "link": "http://storage.backtory.com/hamclassy/public/77612b08-d2dc-4700-9d41-d0daf8b6ff5c.png"},
+    {"uuid": "4f04f700-80a3-4e6c-ae54-3f0f65e797e5",
+     "link": "http://storage.backtory.com/hamclassy/public/4f04f700-80a3-4e6c-ae54-3f0f65e797e5.png"},
+    {"uuid": "b3526b97-09c6-4cbb-8770-7565418a3a29",
+     "link": "http://storage.backtory.com/hamclassy/public/b3526b97-09c6-4cbb-8770-7565418a3a29.png"},
+    {"uuid": "18fcc933-e26d-4430-ad27-7342e1d72b37",
+     "link": "http://storage.backtory.com/hamclassy/public/18fcc933-e26d-4430-ad27-7342e1d72b37.png"},
+    {"uuid": "d96cc31c-121b-4a84-92cc-7652a74463c6",
+     "link": "http://storage.backtory.com/hamclassy/public/d96cc31c-121b-4a84-92cc-7652a74463c6.png"},
+    {"uuid": "2b5beb48-d560-4264-a971-1864ba9e3d6b",
+     "link": "http://storage.backtory.com/hamclassy/public/2b5beb48-d560-4264-a971-1864ba9e3d6b.png"},
+    {"uuid": "a5b5627d-d57a-46c1-a13c-73ebedd21cf5",
+     "link": "http://storage.backtory.com/hamclassy/public/a5b5627d-d57a-46c1-a13c-73ebedd21cf5.png"},
+    {"uuid": "c8975fa9-5f23-4441-90f3-6fd39f0fd0a7",
+     "link": "http://storage.backtory.com/hamclassy/public/c8975fa9-5f23-4441-90f3-6fd39f0fd0a7.png"},
+    {"uuid": "0af0263a-2447-4d5b-83c7-afebfd103d2a",
+     "link": "http://storage.backtory.com/hamclassy/public/0af0263a-2447-4d5b-83c7-afebfd103d2a.png"},
+    {"uuid": "04381afb-1a4e-48ad-b041-4f46cc225dff",
+     "link": "http://storage.backtory.com/hamclassy/public/04381afb-1a4e-48ad-b041-4f46cc225dff.png"},
+    {"uuid": "1aa91220-f87d-4661-94d3-24d6e20ee376",
+     "link": "http://storage.backtory.com/hamclassy/public/1aa91220-f87d-4661-94d3-24d6e20ee376.png"},
+    {"uuid": "f37c61a0-9bfe-47bc-9f36-f31d83575d0e",
+     "link": "http://storage.backtory.com/hamclassy/public/f37c61a0-9bfe-47bc-9f36-f31d83575d0e.png"},
+    {"uuid": "1a4f65ef-ca81-4acd-b454-f3be29558ad2",
+     "link": "http://storage.backtory.com/hamclassy/public/1a4f65ef-ca81-4acd-b454-f3be29558ad2.png"},
+    {"uuid": "8caa2737-ee1a-4631-9607-03c3371fe55f",
+     "link": "http://storage.backtory.com/hamclassy/public/8caa2737-ee1a-4631-9607-03c3371fe55f.png"}
+]
+
+teacher_or_parents_avatars_female = [
+    {"uuid": "7606dbfc-070d-4307-8491-674bbb446c24",
+     "link": "http://storage.backtory.com/hamclassy/public/7606dbfc-070d-4307-8491-674bbb446c24.png"},
+    {"uuid": "b59fb662-bc62-43d9-96b5-ba9ab4aa2bcd",
+     "link": "http://storage.backtory.com/hamclassy/public/b59fb662-bc62-43d9-96b5-ba9ab4aa2bcd.png"},
+    {"uuid": "d0f0b597-b55e-4a3a-82ce-2d7776ed1d4f",
+     "link": "http://storage.backtory.com/hamclassy/public/d0f0b597-b55e-4a3a-82ce-2d7776ed1d4f.png"},
+    {"uuid": "e6c2df82-7eaa-45fb-9538-68076aa2eb79",
+     "link": "http://storage.backtory.com/hamclassy/public/e6c2df82-7eaa-45fb-9538-68076aa2eb79.png"},
+]
+
+student_avatars_female = [
+    {"uuid": "b0cffca0-9683-420f-aa8f-e13444971aec",
+     "link": "http://storage.backtory.com/hamclassy/public/b0cffca0-9683-420f-aa8f-e13444971aec.png"},
+    {"uuid": "7eded3c8-7705-4b4e-84a9-588fbe4d0e0e",
+     "link": "http://storage.backtory.com/hamclassy/public/7eded3c8-7705-4b4e-84a9-588fbe4d0e0e.png"},
+    {"uuid": "a7c4303d-aaf5-4551-b429-3f2fe13387f6",
+     "link": "http://storage.backtory.com/hamclassy/public/a7c4303d-aaf5-4551-b429-3f2fe13387f6.png"},
+    {"uuid": "e7e08071-72e3-40e3-bf9a-8f8dead71629",
+     "link": "http://storage.backtory.com/hamclassy/public/e7e08071-72e3-40e3-bf9a-8f8dead71629.png"},
+    {"uuid": "90041a7e-f589-4ad1-b8fe-00210ea35165",
+     "link": "http://storage.backtory.com/hamclassy/public/90041a7e-f589-4ad1-b8fe-00210ea35165.png"},
+    {"uuid": "0aeec7bc-0f68-44a6-9d97-612fe1f78e41",
+     "link": "http://storage.backtory.com/hamclassy/public/0aeec7bc-0f68-44a6-9d97-612fe1f78e41.png"},
+    {"uuid": "bd5bd617-6295-41ff-8df9-44f00d6938a5",
+     "link": "http://storage.backtory.com/hamclassy/public/bd5bd617-6295-41ff-8df9-44f00d6938a5.png"},
+    {"uuid": "7a30f6f6-31aa-4284-a198-0e8a56320eeb",
+     "link": "http://storage.backtory.com/hamclassy/public/7a30f6f6-31aa-4284-a198-0e8a56320eeb.png"},
+    {"uuid": "62fb8bc1-d431-49f6-be46-36ab29111fd3",
+     "link": "http://storage.backtory.com/hamclassy/public/62fb8bc1-d431-49f6-be46-36ab29111fd3.png"},
+    {"uuid": "cb349979-2b16-41b6-bc9c-d60435fda3d1",
+     "link": "http://storage.backtory.com/hamclassy/public/cb349979-2b16-41b6-bc9c-d60435fda3d1.png"},
+    {"uuid": "ae61c7c8-6942-428b-b093-7e6673fe9b36",
+     "link": "http://storage.backtory.com/hamclassy/public/ae61c7c8-6942-428b-b093-7e6673fe9b36.png"},
+    {"uuid": "abe88b03-3a39-419a-9e94-b821ea9f0aab",
+     "link": "http://storage.backtory.com/hamclassy/public/abe88b03-3a39-419a-9e94-b821ea9f0aab.png"},
+    {"uuid": "f4576993-3655-42ff-b3a5-ca32561ff2a6",
+     "link": "http://storage.backtory.com/hamclassy/public/f4576993-3655-42ff-b3a5-ca32561ff2a6.png"},
+    {"uuid": "a1c29e77-a4a6-49ab-be62-ed86a1e2d068",
+     "link": "http://storage.backtory.com/hamclassy/public/a1c29e77-a4a6-49ab-be62-ed86a1e2d068.png"},
+    {"uuid": "3c83f24b-536a-413a-b618-3ae9f655825d",
+     "link": "http://storage.backtory.com/hamclassy/public/3c83f24b-536a-413a-b618-3ae9f655825d.png"},
+    {"uuid": "b0bf5bd2-f6c9-4112-adc5-dd619b037a02",
+     "link": "http://storage.backtory.com/hamclassy/public/b0bf5bd2-f6c9-4112-adc5-dd619b037a02.png"},
+    {"uuid": "cd6008e3-e1a8-4a6d-af45-cbc9cc865130",
+     "link": "http://storage.backtory.com/hamclassy/public/cd6008e3-e1a8-4a6d-af45-cbc9cc865130.png"},
+    {"uuid": "ba93ee7c-9661-42a3-855c-b3ff0e9663c5",
+     "link": "http://storage.backtory.com/hamclassy/public/ba93ee7c-9661-42a3-855c-b3ff0e9663c5.png"},
+    {"uuid": "b8eb3e33-ca89-4ba5-bc0a-2aa5d8ac3882",
+     "link": "http://storage.backtory.com/hamclassy/public/b8eb3e33-ca89-4ba5-bc0a-2aa5d8ac3882.png"},
+    {"uuid": "964a2298-8e19-45be-88b2-86cf4b420b46",
+     "link": "http://storage.backtory.com/hamclassy/public/964a2298-8e19-45be-88b2-86cf4b420b46.png"},
+    {"uuid": "f06c3efb-05d1-45ef-ad08-2bd3ecd590b7",
+     "link": "http://storage.backtory.com/hamclassy/public/f06c3efb-05d1-45ef-ad08-2bd3ecd590b7.png"},
+    {"uuid": "150b6a05-9a9d-422f-82ad-c8676fefdaf6",
+     "link": "http://storage.backtory.com/hamclassy/public/150b6a05-9a9d-422f-82ad-c8676fefdaf6.png"},
+    {"uuid": "8442332b-ba9b-4dd1-9001-dc6972a30210",
+     "link": "http://storage.backtory.com/hamclassy/public/8442332b-ba9b-4dd1-9001-dc6972a30210.png"},
+    {"uuid": "75201b68-4ea7-4418-b5f4-3b429fff91e7",
+     "link": "http://storage.backtory.com/hamclassy/public/75201b68-4ea7-4418-b5f4-3b429fff91e7.png"},
+    {"uuid": "1296e2f4-96a7-4735-a1db-50af3251746b",
+     "link": "http://storage.backtory.com/hamclassy/public/1296e2f4-96a7-4735-a1db-50af3251746b.png"},
+    {"uuid": "d0fa4ee5-4d2a-44a6-a510-736339f506cd",
+     "link": "http://storage.backtory.com/hamclassy/public/d0fa4ee5-4d2a-44a6-a510-736339f506cd.png"}
 ]
 
 class_images_male = [
     {
-        "uuid": "e3b13806-2adb-407a-8158-4ce0d1a396e1",
-        "link": "https://storage.backtory.com/hamclassy/public/e3b13806-2adb-407a-8158-4ce0d1a396e1.png"
+        "uuid": "ca002928-230b-4a43-b5f5-844d9d00058b",
+        "link": "http://storage.backtory.com/hamclassy/public/ca002928-230b-4a43-b5f5-844d9d00058b.png"
     },
 ]
 
 class_images_female = [
     {
-        "uuid": "e3b13806-2adb-407a-8158-4ce0d1a396e1",
-        "link": "https://storage.backtory.com/hamclassy/public/e3b13806-2adb-407a-8158-4ce0d1a396e1.png"
+        "uuid": "a512e337-6015-4ba4-99e2-0771a11c5c17",
+        "link": "http://storage.backtory.com/hamclassy/public/a512e337-6015-4ba4-99e2-0771a11c5c17.png"
     },
 ]
 
 badge_images = [
     {
-        "uuid": "faae6b03-7097-4d68-aa3e-16333526ee40",
-        "link": "https://storage.backtory.com/hamclassy/public/faae6b03-7097-4d68-aa3e-16333526ee40.png",
-        "title": "خلاق"
-    },
-    {
-        "uuid": "37016052-5f8e-474e-839d-340d2ea08ba6",
-        "link": "https://storage.backtory.com/hamclassy/public/37016052-5f8e-474e-839d-340d2ea08ba6.png",
-        "title": "نماز خوان"
-    },
-    {
-        "uuid": "dc2d150b-8b03-41aa-b774-d25bac2d5770",
-        "link": "https://storage.backtory.com/hamclassy/public/dc2d150b-8b03-41aa-b774-d25bac2d5770.png",
-        "title": "ماجراجو"
-    },
-    {
-        "uuid": "dde51369-b0fb-4c2d-b8cb-3a8afdfafd98",
-        "link": "https://storage.backtory.com/hamclassy/public/dde51369-b0fb-4c2d-b8cb-3a8afdfafd98.png",
-        "title": "باهوش"
-    },
-    {
-        "uuid": "59397450-753a-482d-aac5-93583e8756ad",
-        "link": "https://storage.backtory.com/hamclassy/public/59397450-753a-482d-aac5-93583e8756ad.png",
-        "title": "مهربان"
-    },
-    {
-        "uuid": "6c4f3cb3-4e11-41d6-8ee3-ff59dd9fe392",
-        "link": "https://storage.backtory.com/hamclassy/public/6c4f3cb3-4e11-41d6-8ee3-ff59dd9fe392.png",
-        "title": "دوست خوب"
-    },
-    {
-        "uuid": "10239198-c809-4d21-985d-430f9cd0771e",
-        "link": "https://storage.backtory.com/hamclassy/public/10239198-c809-4d21-985d-430f9cd0771e.png",
-        "title": "امانت دار"
-    },
-    {
-        "uuid": "05e3f24f-6f16-4033-a872-275d9a63d8d3",
-        "link": "https://storage.backtory.com/hamclassy/public/05e3f24f-6f16-4033-a872-275d9a63d8d3.png",
-        "title": "نقاش"
-    },
-    {
-        "uuid": "8dbd7b29-c516-47a6-9361-2168d4ede0e7",
-        "link": "https://storage.backtory.com/hamclassy/public/8dbd7b29-c516-47a6-9361-2168d4ede0e7.png",
-        "title": "اجتماعی"
-    },
-    {
-        "uuid": "cc356123-713f-4079-8c3a-836f0d59bc50",
-        "link": "https://storage.backtory.com/hamclassy/public/cc356123-713f-4079-8c3a-836f0d59bc50.png",
+        "uuid": "92a3b500-2470-4e5d-8e3c-bc4750a42f37",
+        "link": "http://storage.backtory.com/hamclassy/public/92a3b500-2470-4e5d-8e3c-bc4750a42f37.png",
         "title": "تر تمیز"
+    },
+    {
+        "uuid": "f048b42c-f110-434b-b384-57328d10f593",
+        "link": "http://storage.backtory.com/hamclassy/public/f048b42c-f110-434b-b384-57328d10f593.png",
+        "title": "کار بلد"
+    },
+    {
+        "uuid": "af583677-07be-4ad4-8cb6-c2de4c2e6962",
+        "link": "http://storage.backtory.com/hamclassy/public/af583677-07be-4ad4-8cb6-c2de4c2e6962.png",
+        "title": "خوش سر زبون"
+    },
+    {
+        "uuid": "2f0d4bad-aa3f-4ab5-b7bc-de71a13900d6",
+        "link": "http://storage.backtory.com/hamclassy/public/2f0d4bad-aa3f-4ab5-b7bc-de71a13900d6.png",
+        "title": "دوست"
+    },
+    {
+        "uuid": "19eaf4a5-3fdf-4584-bf8f-d7b5c733d1ff",
+        "link": "http://storage.backtory.com/hamclassy/public/19eaf4a5-3fdf-4584-bf8f-d7b5c733d1ff.png",
+        "title": "درس خون"
+    },
+    {
+        "uuid": "96a832d1-73c4-46ab-a849-6399175273f3",
+        "link": "http://storage.backtory.com/hamclassy/public/96a832d1-73c4-46ab-a849-6399175273f3.png",
+        "title": "باهوش"
     },
 ]

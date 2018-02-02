@@ -10,7 +10,7 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
 
 from apps.file.models import File
-from apps.file.public_files import user_avatars_male, user_avatars_female
+from apps.file import public_files
 from utils import exc
 
 
@@ -76,7 +76,7 @@ class UserManager(BaseUserManager):
             mobile = normalize_mobile(mobile)
         if email:
             email = normalize_email(email)
-        image = self.get_rnd_image(extra_fields.get('gender', "M"))
+        image = self.get_rnd_image(extra_fields.get('gender', "F"))
         now = timezone.now()
         user = self.model(username=username,
                           password=hash_password(now, password),
@@ -110,11 +110,17 @@ class UserManager(BaseUserManager):
         return self._create_user(username, password, mobile, email, **extra_fields)
 
     @staticmethod
-    def get_rnd_image(gender):
+    def get_rnd_image(gender, is_student=False):
         if gender == 'M':
-            user_avatars = user_avatars_male
+            if is_student:
+                user_avatars = public_files.student_avatars_male
+            else:
+                user_avatars = public_files.teacher_or_parents_avatars_male
         else:
-            user_avatars = user_avatars_female
+            if is_student:
+                user_avatars = public_files.student_avatars_female
+            else:
+                user_avatars = public_files.teacher_or_parents_avatars_female
 
         uuid = random.choice([obj['uuid'] for obj in user_avatars])
         return File.objects.get(uuid=uuid)

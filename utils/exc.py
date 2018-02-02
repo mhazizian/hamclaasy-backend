@@ -186,3 +186,9 @@ class CreateClassNoDataException(AppException):
     code = 1039
     message = "حداقل یکی از مقادیر عنوان یا نام کلاس باید پر شوند"
     status = 400
+
+
+class ParametersIsNotValidException(AppException):
+    code = 1040
+    message = "پارامترهای ارسال شده معتبر نمی باشند"
+    status = 400

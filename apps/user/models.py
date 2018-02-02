@@ -8,6 +8,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
+from apps.file import public_files
 from apps.file.models import File
 from utils.common import get_random_5_digit
 from .managers import UserManager, AuthSmsManager, hash_password
@@ -123,10 +124,25 @@ class User(PermissionsMixin, AbstractBaseUser):
         pass
 
     def create_child(self, first_name, last_name, gender, image_uuid, *args, **kwargs):
-        try:
-            image = File.objects.get(uuid=image_uuid)
-        except File.DoesNotExist:
-            raise exc.FileNotFoundException
+        uuid_found = False
+        if gender == 'M':
+            student_avatars = public_files.student_avatars_male
+        else:
+            student_avatars = public_files.student_avatars_female
+
+        for student_avatar in student_avatars:
+            if student_avatar['uuid'] == image_uuid:
+                uuid_found = True
+                break
+
+        if uuid_found:
+            try:
+                image = File.objects.get(uuid=image_uuid)
+            except File.DoesNotExist:
+                raise exc.FileNotFoundException
+        else:
+            uuid = random.choice([obj['uuid'] for obj in student_avatars])
+            image = File.objects.get(uuid=uuid)
 
         child = User(
             first_name=first_name,

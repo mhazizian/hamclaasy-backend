@@ -67,20 +67,23 @@ class UploadPublicFileView(APIView):
 
 
 class UserAvatarsMaleView(APIView):
+    # TODO: Remove This Class
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
-        return Response(data=public_files.user_avatars_male)
+        return Response(data=public_files.student_avatars_male)
 
 
 class UserAvatarsFeMaleView(APIView):
+    # TODO: Remove This Class
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
-        return Response(data=public_files.user_avatars_female)
+        return Response(data=public_files.student_avatars_female)
 
 
 class ClassImagesMaleView(APIView):
+    # TODO: Remove This Class
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
@@ -88,6 +91,7 @@ class ClassImagesMaleView(APIView):
 
 
 class ClassImagesFemaleView(APIView):
+    # TODO: Remove This Class
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
@@ -95,7 +99,28 @@ class ClassImagesFemaleView(APIView):
 
 
 class BadgeImagesView(APIView):
+    # TODO: Remove This Class
     permission_classes = (AllowAny,)
 
     def get(self, request, format=None):
         return Response(data=public_files.badge_images)
+
+
+class PublicIconsView(APIView):
+    permission_classes = (AllowAny,)
+
+    def get(self, request, format=None):
+        cat = request.GET.get('cat')
+        cat_icons = {
+            'student_male': public_files.student_avatars_male,
+            'student_female': public_files.student_avatars_male,
+            'teacher_or_parents_male': public_files.teacher_or_parents_avatars_male,
+            'teacher_or_parents_female': public_files.teacher_or_parents_avatars_female,
+            'class_images_male': public_files.class_images_male,
+            'class_images_female': public_files.class_images_female,
+            'badge_images': public_files.badge_images,
+        }
+        if cat not in cat_icons.keys():
+            raise exc.ParametersIsNotValidException
+
+        return Response(data=cat_icons[cat])

@@ -11,4 +11,5 @@ urlpatterns = [
     url(r'^public/class-images-male/$', views.ClassImagesMaleView.as_view()),
     url(r'^public/class-images-female/$', views.ClassImagesFemaleView.as_view()),
     url(r'^public/badge-images/$', views.BadgeImagesView.as_view()),
+    url(r'^public/icons/$', views.PublicIconsView.as_view()),
 ]
