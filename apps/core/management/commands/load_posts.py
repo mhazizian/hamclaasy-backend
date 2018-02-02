@@ -11,6 +11,7 @@ from apps.file.public_files import class_images_male
 from apps.klass.managers import ClassManager
 from apps.klass.models import Class, ClassStudentMembership, ClassJoinMethod
 from apps.post.models import Post
+from apps.post.serializers import TeacherPostSerializer
 from apps.user.models import User
 import requests
 import pytz
@@ -36,15 +37,25 @@ class Command(BaseCommand):
         data = data.json()
 
         for post_data in data:
-            Post.objects.create(
+            post = Post.objects.create(
                 title=post_data['title'],
                 description=post_data['description'],
                 type=post_data['type'],
                 writer=User.objects.get(id=post_data['writer_id']),
                 files_uuid=[],
                 create_date=get_time(post_data['create_date']),
-                klass=Class.objects.get(id=post_data['klass_is']),
+                klass=Class.objects.get(id=post_data['klass_id']),
             )
+            for file_uuid in post_data['files']:
+                try:
+                    file = File.objects.get(uuid=file_uuid)
+                    post.files.add(file)
+                except File.DoesNotExist:
+                    print("- File not found: uuid={uuid}".format(uuid=file_uuid))
+
+            post.save()
+
+
 
         print('- Load Posts Successful')
 
