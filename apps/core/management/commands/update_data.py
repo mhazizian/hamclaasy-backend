@@ -11,8 +11,10 @@ class Command(BaseCommand):
 
     def update_public_files(self):
         image_lists = [
-            public_files.user_avatars_male,
-            public_files.user_avatars_female,
+            public_files.student_avatars_male,
+            public_files.student_avatars_female,
+            public_files.teacher_or_parents_avatars_male,
+            public_files.teacher_or_parents_avatars_female,
             public_files.class_images_male,
             public_files.class_images_female,
             public_files.badge_images,
