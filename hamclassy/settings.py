@@ -15,7 +15,6 @@ import os
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/1.11/howto/deployment/checklist/
 
@@ -33,7 +32,8 @@ DEBUG = False
 ALLOWED_HOSTS = ['195.201.13.227',
                  '82.102.12.207',
                  '94.182.227.193',
-                 'hamclassy-test']
+                 'hamclassy-test',
+                 'hamclassy.ir']
 
 # Application definition
 INSTALLED_APPS = [
@@ -95,7 +95,6 @@ FCM_DJANGO_SETTINGS = {
     "FCM_SERVER_KEY": os.environ.get('HAMCLASSY_FCM_SERVER_KEY')
 }
 
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -126,7 +125,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'hamclassy.wsgi.application'
-
 
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
@@ -161,7 +159,6 @@ TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
 USE_L10N = True
 USE_TZ = True
-
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.11/howto/static-files/
