@@ -33,7 +33,7 @@ ALLOWED_HOSTS = ['195.201.13.227',
                  '82.102.12.207',
                  '94.182.227.193',
                  'hamclassy-test',
-                 'hamclassy.ir']
+                 'backend.hamclassy.ir']
 
 # Application definition
 INSTALLED_APPS = [
