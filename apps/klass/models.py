@@ -201,7 +201,7 @@ class Class(models.Model):
     @staticmethod
     def add_student_request(invite_code, student, class_join_method):
         try:
-            klass = Class.objects.get(invite_code=invite_code)
+            klass = Class.objects.get(invite_code=invite_code.upper())
         except Class.DoesNotExist:
             raise exc.ClassNotFoundException
 
