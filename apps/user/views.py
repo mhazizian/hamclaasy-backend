@@ -1,4 +1,4 @@
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, logout
 
 from rest_framework import permissions, status, generics
 from rest_framework.response import Response
@@ -7,7 +7,8 @@ from rest_framework.views import APIView
 from apps.user.permissions import ParentPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
-    MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, ChildSerializer
+    MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer,\
+    ChildSerializer
 from .models import User, ActivationCode, MobileResetCode
 
 
@@ -134,6 +135,16 @@ class ProfileView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class LogoutView(APIView):
+    """
+    Logout With Api
+    """
+
+    def post(self, request, format=None):
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class SelfView(generics.RetrieveAPIView):

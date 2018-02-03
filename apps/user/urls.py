@@ -17,6 +17,7 @@ urlpatterns = [
     # User info
     url(r'^self/$', views.SelfView.as_view()),
     url(r'^profile/$', views.ProfileView.as_view()),
+    url(r'^logout/$', views.LogoutView.as_view()),
 
     # Parent
     url(r'^parent/childes/$', views.ChildesView.as_view()),
