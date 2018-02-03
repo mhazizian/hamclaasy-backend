@@ -137,16 +137,6 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
 
-class LogoutView(APIView):
-    """
-    Logout With Api
-    """
-
-    def post(self, request, format=None):
-        logout(request)
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
 class SelfView(generics.RetrieveAPIView):
     """
     Get information about the owner of the access_token.
