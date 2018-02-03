@@ -126,7 +126,7 @@ class ProfileView(TemplateView):
 
 
 class InitialView(APIView):
-    permission_classes = (permissions.AllowAny,)
+    # permission_classes = (permissions.AllowAny,)
 
     def post(self, request, format=None):
         user = request.user
