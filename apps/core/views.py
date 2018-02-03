@@ -126,7 +126,7 @@ class ProfileView(TemplateView):
 
 
 class InitialView(APIView):
-    # permission_classes = (permissions.AllowAny,)
+    permission_classes = (permissions.AllowAny,)
 
     def post(self, request, format=None):
         user = request.user
@@ -138,8 +138,10 @@ class InitialView(APIView):
             'image_link': user.image_link,
             'is_teacher': user.is_teacher,
             'is_parent': user.is_parent,
-            'force_update': False,
-            'latest_android_version': 1
+
+            'android_force_update': settings.ANDROID_FORCE_UPDATE,
+            'android_latest_version': settings.ANDROID_LATEST_VERSION,
+            'android_download_link': settings.ANDROID_DOWNLOAD_LINK
         }
         return Response(data=response, status=status.HTTP_200_OK)
 

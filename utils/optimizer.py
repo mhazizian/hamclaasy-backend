@@ -4,7 +4,7 @@ from os import remove
 from uuid import uuid4
 
 
-def image_optimizer(source_filepath, size='500x', out_type='resize',
+def image_optimizer(source_filepath, size='800x', out_type='resize',
                     quality=90, remove_source=True):
     """
     Image Optimizer
