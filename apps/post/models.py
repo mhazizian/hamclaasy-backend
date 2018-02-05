@@ -9,7 +9,6 @@ from apps.klass.models import Class
 
 from django.contrib.postgres.fields import ArrayField, JSONField
 
-from utils import exc
 from utils.common import convert_to_file_object
 
 TYPE_CHOICES = (

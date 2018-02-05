@@ -1,15 +1,14 @@
 from rest_framework import generics, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeCountsForStudentSerializer
-from apps.group.models import Group
 from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
-from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, ClassStudentSerializer
+from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer,\
+    ClassStudentSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission
 from ..models import Class
 

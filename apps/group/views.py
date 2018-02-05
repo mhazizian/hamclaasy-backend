@@ -2,10 +2,12 @@ from rest_framework import generics, exceptions
 from rest_framework.generics import get_object_or_404
 
 from apps.group.models import Group
-from apps.group.serializers import GroupDetailSerializer, GroupListSerializer, GroupMembershipSerializer
+from apps.group.serializers import GroupDetailSerializer, GroupListSerializer,\
+    GroupMembershipSerializer
 from apps.klass.models import Class
 from apps.user.models import User
-from apps.user.permissions import GroupAdminPermission, GroupPermission, TeacherPermission, ClassOwnerPermission
+from apps.user.permissions import GroupAdminPermission, GroupPermission, \
+    TeacherPermission, ClassOwnerPermission
 
 
 class GroupList(generics.ListAPIView):

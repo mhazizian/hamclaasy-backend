@@ -2,7 +2,8 @@ from rest_framework import generics, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
-from ..serializers import StudentClassSerializer, JoinClassSerializer, ParentClassSerializer
+from ..serializers import StudentClassSerializer, JoinClassSerializer, \
+    ParentClassSerializer
 from apps.user.permissions import ParentPermission, ClassParentPermission
 from ..models import Class, ClassJoinMethod
 

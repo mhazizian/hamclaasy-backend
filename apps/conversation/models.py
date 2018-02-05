@@ -92,9 +92,10 @@ class Conversation(models.Model):
         self.save()
 
     def __str__(self):
-        return 'conv_members: ({teacher_id}, {parent_id})'.format(conversation_id=self.id,
-                                                                  teacher_id=self.teacher_id,
-                                                                  parent_id=self.parent_id)
+        return 'conv_members: ({teacher_id}, {parent_id})'.format(
+            conversation_id=self.id,
+            teacher_id=self.teacher_id,
+            parent_id=self.parent_id)
 
 
 class Message(models.Model):
@@ -128,7 +129,8 @@ class Message(models.Model):
         return False
 
     @classmethod
-    def create_first_message(cls, text, parent_id, teacher_id, sender, file_uuid=None, create_date=None,
+    def create_first_message(cls, text, parent_id, teacher_id, sender,
+                             file_uuid=None, create_date=None,
                              force_first_message=False):
         message = cls(
             text=text,
