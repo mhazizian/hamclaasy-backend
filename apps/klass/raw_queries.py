@@ -64,9 +64,6 @@ def get_student_info_raw_query(klass_id):
        WHERE klass_id = {klass_id}
        GROUP BY user_id) AS badge
        ON badge.user_id = info.id;
-
-
-
     '''.format(klass_id=klass_id)
 
     return raw_query
