@@ -27,13 +27,13 @@ class Command(BaseCommand):
         print("     Student: " + str(User.objects.filter(is_student=True).count()))
         print("")
 
-        print("- Active User")
-        print("     Teacher")
-        print("         in Last Day: " + str(User.objects.filter(is_teacher=True, last_login__gt=yesterday).count()))
-        print("         in Last Week: " + str(User.objects.filter(is_teacher=True, last_login__gt=last_week).count()))
-        print("     Parent")
-        print("         in Last Day: " + str(User.objects.filter(is_parent=True, last_login__gt=yesterday).count()))
-        print("         in Last Week: " + str(User.objects.filter(is_parent=True, last_login__gt=last_week).count()))
+        # print("- Active User")
+        # print("     Teacher")
+        # print("         in Last Day: " + str(User.objects.filter(is_teacher=True, last_login__gt=yesterday).count()))
+        # print("         in Last Week: " + str(User.objects.filter(is_teacher=True, last_login__gt=last_week).count()))
+        # print("     Parent")
+        # print("         in Last Day: " + str(User.objects.filter(is_parent=True, last_login__gt=yesterday).count()))
+        # print("         in Last Week: " + str(User.objects.filter(is_parent=True, last_login__gt=last_week).count()))
 
         print("")
         print("- Recent Activities")
@@ -43,6 +43,15 @@ class Command(BaseCommand):
         print("     Created Posts")
         print("         in Last Day: " + str(Post.objects.filter(create_date__gt=yesterday).count()))
         print("         in Last Week: " + str(Post.objects.filter(create_date__gt=last_week).count()))
+
+        post_count = 0
+        clapp_count = 0
+        for post in Post.objects.filter(create_date__gt=last_week):
+            clapp_count += post.like_count
+            if post.like_count != 0:
+                post_count += 1
+        print("     Given {clapp_count} to {post_count} post in last week".format(clapp_count=clapp_count,
+                                                                                  post_count=post_count))
 
     def handle(self, *args, **options):
         self.view_recent_activity()
