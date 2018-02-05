@@ -85,8 +85,10 @@ class Conversation(models.Model):
 
         if user.id == self.teacher_id:
             self.teacher_last_seen_date = timezone.now()
+            self.teacher_unread_message_count = 0
         if user.id == self.parent_id:
             self.parent_last_seen_date = timezone.now()
+            self.parent_unread_message_count = 0
         self.save()
 
     def __str__(self):
