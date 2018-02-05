@@ -3,7 +3,8 @@ from .models import User, ActivationCode, MobileResetCode
 
 
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('username', 'first_name', 'last_name', 'gender', 'is_active', 'is_student', 'create_date')
+    list_display = ('username', 'first_name', 'last_name', 'gender',
+                    'is_active', 'is_student', 'create_date')
 
 
 class ActivationCodeAdmin(admin.ModelAdmin):

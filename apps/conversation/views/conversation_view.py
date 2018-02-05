@@ -3,9 +3,11 @@ from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
 from apps.conversation.models import Conversation, Message
-from apps.conversation.serializers import MessageSerializer, FirstMessageCreateSerializer, FirstMessageGetSerializer, \
+from apps.conversation.serializers import MessageSerializer, \
+    FirstMessageCreateSerializer, FirstMessageGetSerializer, \
     ConversationSerializer
-from apps.user.permissions import TeacherOrParentPermission, ConversationPermission, create_conversation_permission
+from apps.user.permissions import TeacherOrParentPermission, \
+    ConversationPermission, create_conversation_permission
 
 
 class MessageList(generics.ListCreateAPIView):

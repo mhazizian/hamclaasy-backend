@@ -218,8 +218,6 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.has_new_password = True
         self.save()
 
-
-
     def __str__(self):
         return self.username or (self.first_name or '') + ' ' + (self.last_name or '')
 
@@ -316,11 +314,11 @@ class ActivationCode(BaseVerificationCode):
 
     def is_valid(self, code, raise_exception=True):
         if self.get_expiration_date_time() < timezone.now():
-            raise exc.ActivationCodeIsExpiredException
+            raise exc.VerificationCodeIsExpiredException
 
         if str(self.code) != code:
             if raise_exception:
-                raise exc.ActivationCodeIsNotValidException
+                raise exc.VerificationCodeIsNotValidException
             return False
         return True
 

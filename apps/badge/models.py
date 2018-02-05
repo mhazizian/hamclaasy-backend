@@ -52,7 +52,8 @@ class Badge(models.Model):
         return self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
 
     def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
-        return UserBadge.create(user=user, badge=self, assigner=assigner, group=group, assign_date=assign_date)
+        return UserBadge.create(user=user, badge=self, assigner=assigner, 
+                                group=group, assign_date=assign_date)
 
     @classmethod
     def init_klass(cls, klass):
