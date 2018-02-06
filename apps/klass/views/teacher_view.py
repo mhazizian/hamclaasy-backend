@@ -22,7 +22,7 @@ class TeacherClassList(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return user.owned_classes.all()
+        return user.owned_classes.all().order_by("-create_date")
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)

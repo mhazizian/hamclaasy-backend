@@ -21,7 +21,7 @@ class ParentClassList(generics.ListAPIView):
         child_id = self.kwargs[self.lookup_url_kwarg]
         child = get_object_or_404(user.childes, pk=child_id)
 
-        return child.joined_classes.all().order_by('-id')
+        return child.joined_classes.all().order_by('-create_date')
 
 
 class ParentClassDetail(generics.RetrieveAPIView):
