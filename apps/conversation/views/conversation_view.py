@@ -31,7 +31,7 @@ class MessageList(generics.ListCreateAPIView):
         return conversation
 
     def get_queryset(self):
-        return self.get_conversation().messages.all().order_by('-id')
+        return self.get_conversation().messages.all().order_by('-create_date')
 
     def perform_create(self, serializer):
         conversation = self.get_conversation()
