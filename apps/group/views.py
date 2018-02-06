@@ -17,7 +17,7 @@ class GroupList(generics.ListAPIView):
     serializer_class = GroupListSerializer
 
     def get_queryset(self):
-        return Group.objects.filter(creator=self.request.user)
+        return Group.objects.filter(creator=self.request.user).order_by('-create_date')
 
 
 class ClassGroupList(generics.ListCreateAPIView):
@@ -41,7 +41,7 @@ class ClassGroupList(generics.ListCreateAPIView):
 
     def get_queryset(self):
         klass = self.get_klass()
-        return klass.groups.all()
+        return klass.groups.all().order_by('-create_date')
 
     def perform_create(self, serializer):
         klass = self.get_klass()
