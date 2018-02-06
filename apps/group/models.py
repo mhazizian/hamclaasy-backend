@@ -85,6 +85,7 @@ class GroupMembership(models.Model):
 
     class Meta:
         db_table = 'group_group_membership'
+        ordering = ['-joined_date']
 
     @classmethod
     def create(cls, user, group):
