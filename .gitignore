@@ -23,6 +23,7 @@ log/
 
 # admin statics
 static/admin/
+static/rest_framework/
 
 # media files
 media/
