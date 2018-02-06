@@ -16,7 +16,7 @@ class StudentClassList(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return user.joined_classes.all()
+        return user.joined_classes.all().order_by('last_name')
 
 
 class StudentClassDetail(generics.RetrieveAPIView):
@@ -25,7 +25,7 @@ class StudentClassDetail(generics.RetrieveAPIView):
     """
     permission_classes = (StudentPermission, ClassStudentPermission)
     serializer_class = StudentClassSerializer
-    queryset = Class.objects.all()
+    queryset = Class.objects.all().order_by('-id')
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
