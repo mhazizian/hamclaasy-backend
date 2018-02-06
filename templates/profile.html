@@ -1,10 +1,86 @@
 {% extends "base.html" %}
+{% load staticfiles %}
 
-{% block page_title %}پروفایل هم‌کلاسی{% endblock %}
+{% block page_title %}حساب کاربری{% endblock %}
+
+{% block right_item  %}
+    {% if user.is_superuser %}
+    <a href="{% url 'admin:index' %}" title="پنل مدیریت">
+        <img src="{% static 'images/panel.svg' %}" width="26" />
+    </a>
+    {% endif %}
+{% endblock %}
+
+{% block left_item  %}
+    <a href="{% url 'core:logout' %}" title="خروج">
+        <img src="{% static 'images/logout.png' %}" width="20" />
+    </a>
+{% endblock %}
 
 {% block content %}
-    <div>{{user}}</div>
-    <div>
-        <a href="{% url 'core:logout' %}" class="btn btn-danger">خروج از سیستم</a>
+
+<div id="hamclassy-profile" class="hamclassy-segment small centered">
+    <div class="profile-picture">
+        <img src="{{user.image}}" />
     </div>
+    <div class="hamclassy-form">
+        <div class="field required">
+            <div class="hamclassy-selection">
+                <div class="item">
+                    <input ng-change="checkDifferences()" type="checkbox" id="isTeacher" value="{{ user.is_teacher }}"
+                           class="ng-pristine ng-untouched ng-valid ng-not-empty">
+                    <label class="content" for="isTeacher">
+                        <img width="60px" src="http://hamclassy.ir/assets/images/teacher.png">
+                        <span class="title">معلم</span>
+                    </label>
+                </div>
+
+                <div class="item">
+                    <input ng-change="checkDifferences()" type="checkbox" id="isParent" value="{{ user.is_parent }}"
+                           class="ng-pristine ng-untouched ng-valid ng-not-empty">
+                    <label class="content" for="isParent">
+                        <img width="60px" src="http://hamclassy.ir/assets/images/parent.png">
+                        <span class="title">اولیاء</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="field required text-right">
+            <label class="hamclassy-label">نام</label>
+            <input ng-change="checkDifferences()" class="hamclassy-input ng-pristine ng-untouched ng-valid ng-not-empty"
+                   placeholder="نام" value="{{ user.first_name }}">
+        </div>
+        <div class="field required text-right">
+            <label class="hamclassy-label">نام خانوادگی</label>
+            <input ng-change="checkDifferences()" class="hamclassy-input ng-pristine ng-untouched ng-valid ng-not-empty"
+                   placeholder="نام خانوادگی" value="{{ user.last_name }}">
+        </div>
+
+        <div class="field required text-right">
+            <label class="hamclassy-label">جنسیت</label>
+            <div class="hamclassy-radio-button horizontal">
+                <div class="item">
+                    <input ng-change="checkDifferences()" type="radio" id="female" name="gender" value="F"
+                           {%if user.gender == 'F' %}checked{% endif %} class="ng-pristine ng-untouched ng-valid ng-not-empty">
+                    <div class="check"></div>
+                    <label for="female">خانم</label>
+                </div>
+                <div class="item">
+                    <input ng-change="checkDifferences()" type="radio" id="male" name="gender" value="M"
+                           {%if user.gender == 'M' %}checked{% endif %} class="ng-pristine ng-untouched ng-valid ng-not-empty">
+                    <div class="check"></div>
+                    <label for="male">آقا</label>
+                </div>
+            </div>
+        </div>
+        <div onclick="updateUserProfile()" id="update-profile" class="hamclassy-button disabled ng-binding">
+            ویرایش
+        </div>
+        <div onclick="showChangePasswordModal()" class="hamclassy-button basic ng-binding">
+            تغییر کلمه عبور
+        </div>
+    </div>
+</div>
+
 {% endblock content %}
