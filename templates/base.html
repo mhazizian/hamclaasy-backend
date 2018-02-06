@@ -1,26 +1,67 @@
 <!DOCTYPE html>
+{% load staticfiles %}
 <html>
 <head>
-    <title>همکلاسی</title>
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css">
-    <style type="text/css">
-        body {
-            padding-top: 70px;
-            direction: rtl;
-        }
-        .rtl {
-            direction: rtl;
-        }
-        .ltr {
-            direction: ltr;
-        }
-    </style>
-    {% block styles %}{% endblock styles %}
+    <title>هم‌کلاسی</title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+
+    <meta property="og:title" content="هم‌کلاسی" />
+    <meta property="og:description" content="بستری برای افزایش مشارکت معلمان، اولیاء و دانش‌آموزان در یادگیری" />
+    <meta property="og:image" content="http://hamclassy.ir/assets/images/logo.jpg" />
+
+    <script type="text/javascript">
+    	function validate() {
+    		if (document.getElementById("username").value === "")
+    			return false;
+    		if (document.getElementById("password").value === "")
+    			return false;
+    		document.getElementById("username").value = normalizeMobileNumber(document.getElementById("username").value);
+    		return true;
+    	}
+
+		function normalizeMobileNumber(mobileNumber) {
+	        mobileNumber = replacePersianDigitsWithEnglish(mobileNumber);
+	        if (mobileNumber[0] === '0')
+	            mobileNumber = mobileNumber.substring(1);
+	        if (mobileNumber.substring(0, 2) !== "98")
+	            mobileNumber = "98" + mobileNumber;
+	        return mobileNumber;
+	    }
+
+    	function replacePersianDigitsWithEnglish(number) {
+	        return number.toString()
+	            .replace(new RegExp('۰', 'g'), '0')
+	            .replace(new RegExp('۱', 'g'), '1')
+	            .replace(new RegExp('۲', 'g'), '2')
+	            .replace(new RegExp('۳', 'g'), '3')
+	            .replace(new RegExp('۴', 'g'), '4')
+	            .replace(new RegExp('۵', 'g'), '5')
+	            .replace(new RegExp('۶', 'g'), '6')
+	            .replace(new RegExp('۷', 'g'), '7')
+	            .replace(new RegExp('۸', 'g'), '8')
+	            .replace(new RegExp('۹', 'g'), '9');
+	    }
+
+    </script>
+
+    <link href="http://hamclassy.ir/dist/app.min.css" type="text/css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" type="text/css" rel="stylesheet">
+    {% block css %}{% endblock javascript %}
 </head>
 
 <body>
-    <div class="container">
+    <div class="hamclassy-header-container">
+        <div class="hamclassy-header">
+            <div class="right"></div>
+            <div class="title">{% block page_title %}{% endblock %}</div>
+            <div class="left"></div>
+        </div>
+    </div>
+    <div class="hamclassy-container hamclassy-landing ng-scope">
         {% if messages %}
         <ul class="messages">
             {% for message in messages %}
@@ -30,10 +71,8 @@
         {% endif %}
 
         {% block content %}{% endblock %}
-    </div>
 
-    <script src="//code.jquery.com/jquery-2.1.1.min.js"></script>
-    <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js"></script>
-    {% block javascript %}{% endblock javascript %}
+        {% block js %}{% endblock javascript %}
+    </div>
 </body>
 </html>

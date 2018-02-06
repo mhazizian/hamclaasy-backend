@@ -1,50 +1,32 @@
 {% extends "base.html" %}
 
-{% block styles %}
-  <style>
-    .form-login {
-      max-width: 330px;
-      padding: 15px;
-      margin: 0 auto;
-    }
-
-    .form-login-heading {
-      margin-bottom: 20px;
-      font-size: 24px;
-    }
-
-    .btn-login {
-      margin-top: 15px;
-    }
-
-    input[type="text"].input-lg {
-      margin-bottom: -1px;
-      border-bottom-right-radius: 0;
-      border-bottom-left-radius: 0;
-    }
-
-    input[type="password"].input-lg {
-      margin-bottom: 10px;
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-    }
-  </style>
-{% endblock styles %}
+{% block page_title %}ورود به هم‌کلاسی{% endblock %}
 
 {% block content %}
-  <form class="form-login" role="form" method="post" action="">
-    <h2 class="form-login-heading text-center">فرم ورود به سیستم</h2>
+<div class="hamclassy-segment relaxed small centered">
+    <img class="logo" src="http://hamclassy.ir/assets/images/logo.jpg">
+    <form  class="hamclassy-form" method="post" action="#">
+        {% csrf_token %}
+        <div class="field required">
+            <!--<label class="hamclassy-label">نام کاربری</label>-->
+            <input class="hamclassy-input ltr" name="{{ form.username.name }}" id="{{ form.username.auto_id }}"
+                   type="text" placeholder="Mobile. 98932*******">
+        </div>
+        <div class="field required">
+            <!--<label class="hamclassy-label">کلمه عبور</label>-->
+            <input class="hamclassy-input ltr" name="{{ form.password.name }}" id="{{ form.password.auto_id }}"
+                   type="password" placeholder="Password">
+        </div>
+        <input type="hidden" name="next" value="{{ next }}"/>
+        <input type="submit" value="ورود" class="hamclassy-button">
 
-    {% csrf_token %}
-    <input id="{{ form.username.auto_id }}" type="text" name="{{ form.username.name }}" class="form-control input-lg ltr" placeholder="Username" required>
-    <input id="{{ form.password.auto_id }}" type="password" name="{{ form.password.name }}" class="form-control input-lg ltr" placeholder="Password" required>
+    </form>
 
-    <input type="hidden" name="next" value="{{ next }}" />
-    <input value="ورود" type="submit" class="btn btn-lg btn-primary btn-block btn-login" />
-  </form>
-  {% if form.errors %}
-    <div class="row text-center">
-      <p style="color: darkred;">نام کاربری یا رمز عبور صحیح نمی‌باشد.</p>
-    </div>
-  {% endif %}
+{% if form.errors %}
+<div class="login-errors">
+    <p>نام کاربری یا رمز عبور صحیح نمی‌باشد.</p>
+</div>
+{% endif %}
+
+</div>
 {% endblock content %}

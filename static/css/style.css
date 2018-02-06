@@ -1,0 +1,48 @@
+@font-face {
+    font-family: IRANSans;
+    font-style: normal;
+    font-weight: bold;
+    src: url('/static/fonts/IRANSans/woff/IRANSansWeb_Bold.woff') format('woff');   /* All Major Browsers */
+}
+
+@font-face {
+    font-family: IRANSans;
+    font-style: normal;
+    font-weight: 500;
+    src: url('/static/fonts/IRANSans/woff/IRANSansWeb_Medium.woff') format('woff');   /* All Major Browsers */
+}
+
+@font-face {
+    font-family: IRANSans;
+    font-style: normal;
+    font-weight: 300;
+    src: url('/static/fonts/IRANSans/woff/IRANSansWeb_Light.woff') format('woff');   /* All Major Browsers */
+}
+
+@font-face {
+    font-family: IRANSans;
+    font-style: normal;
+    font-weight: 200;
+    src: url('/static/fonts/IRANSans/woff/IRANSansWeb_UltraLight.woff') format('woff');   /* All Major Browsers */
+}
+
+@font-face {
+    font-family: IRANSans;
+    font-style: normal;
+    font-weight: normal;
+    src: url('/static/fonts/IRANSans/woff/IRANSansWeb.woff') format('woff');   /* All Major Browsers */
+}
+
+body {
+    font-family: IRANSans;
+}
+.hamclassy-input {
+    padding: 8px;
+}
+.ltr {
+    direction: ltr;
+}
+.login-errors {
+    margin-top: 10px;
+    color: darkred;
+}
