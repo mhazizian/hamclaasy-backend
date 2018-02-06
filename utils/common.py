@@ -94,7 +94,7 @@ def save_file_to_media(input_file, user, is_public=False, klass=None):
     return file_obj
 
 
-def save_files_to_media(request, is_public=False, klass=None):
+def save_files_to_media(request, is_public=False, klass=None, conversation=None):
     from apps.file.models import File
     fs = FileSystemStorage()
 
@@ -157,6 +157,7 @@ def save_files_to_media(request, is_public=False, klass=None):
             file_obj.is_public = True
         else:
             file_obj.klass = klass
+            file_obj.conversation = conversation
 
         file_obj.save()
         files.append(file_obj)

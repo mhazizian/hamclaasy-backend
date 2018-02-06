@@ -3,9 +3,10 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser, AllowAny
 from rest_framework.views import APIView
 
+from apps.conversation.models import Conversation
 from . import public_files
 from apps.klass.models import Class
-from apps.user.permissions import TeacherPermission
+from apps.user.permissions import TeacherPermission, ConversationPermission
 from utils import exc
 from utils.backtory import upload_files
 from utils.common import save_files_to_media
@@ -29,6 +30,23 @@ class UploadToClassView(GenericAPIView):
 
         file_objs = save_files_to_media(request, klass=klass)
         response = upload_files(file_objs, klass=klass)
+        return Response(data=response)
+
+
+class UploadToConversationView(GenericAPIView):
+    permission_classes = (ConversationPermission,)
+    queryset = Conversation.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'conversation_id'
+
+    def post(self, request, format=None):
+        conversation = self.get_object()
+
+        if not request.FILES:
+            raise exc.NullFilesRequestException
+
+        file_objs = save_files_to_media(request, conversation=conversation)
+        response = upload_files(file_objs, conversation=conversation)
         return Response(data=response)
 
 

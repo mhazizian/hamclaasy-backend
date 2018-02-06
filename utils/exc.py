@@ -192,3 +192,9 @@ class ParametersIsNotValidException(AppException):
     code = 1040
     message = "پارامترهای ارسال شده معتبر نمی باشند"
     status = 400
+
+
+class ConversationNotFoundException(AppException):
+    code = 1028
+    message = "مکالمه مورد نظر یافت نشد"
+    status = 404

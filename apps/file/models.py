@@ -25,6 +25,13 @@ class File(models.Model):
         null=True,
         default=None
     )
+    conversation = models.ForeignKey(
+        'conversation.Conversation',
+        on_delete=models.SET_DEFAULT,
+        related_name='files',
+        null=True,
+        default=None
+    )
     is_public = models.BooleanField(default=False)
     is_optimized = models.BooleanField(default=False)
     create_date = models.DateTimeField(default=timezone.now)

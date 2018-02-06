@@ -91,12 +91,13 @@ def create_directory(path):
     )
 
 
-def upload_files(file_objs, is_public=False, klass=None):
+def upload_files(file_objs, is_public=False, klass=None, conversation=None):
     """
     Upload multiple files to backtory storage
     :param file_objs: List of File objects
     :param is_public: File objects is public
     :param klass: klass of File objects
+    :param conversation: conversation of File objects
     """
     multiple_files = []
     data = []
@@ -108,9 +109,18 @@ def upload_files(file_objs, is_public=False, klass=None):
         if file_obj.is_public:
             file_path = 'public'
         elif file_obj.is_optimized:
-            file_path = 'class/{}'.format(str(file_obj.klass_id))
+
+            if file_obj.klass:
+                file_path = 'class/{}'.format(str(file_obj.klass_id))
+            if file_obj.conversation:
+                file_path = 'conversation/{}'.format(str(file_obj.conversation_id))
+
         else:
-            file_path = 'class/{}/{}'.format(str(file_obj.klass_id), file_obj.uuid)
+            if file_obj.klass:
+                file_path = 'class/{}/{}'.format(str(file_obj.klass_id), file_obj.uuid)
+            if file_obj.conversation:
+                file_path = 'conversation/{}/{}'.format(str(file_obj.conversation_id), file_obj.uuid)
+
         data.append(
             ('fileItems[' + str(idx) + '].path', file_path)
         )
@@ -138,22 +148,41 @@ def upload_files(file_objs, is_public=False, klass=None):
                 real_filename
             )
         elif file_obj.is_optimized:
-            class_id = backtory_response_split[2]
-            real_filename = backtory_response_split[3]
-            link = "{}/class/{}/{}".format(
-                settings.BACKTORY_STORAGE_SERVE_PREFIX,
-                class_id,
-                real_filename
-            )
+            if file_obj.klass:
+                class_id = backtory_response_split[2]
+                real_filename = backtory_response_split[3]
+                link = "{}/class/{}/{}".format(
+                    settings.BACKTORY_STORAGE_SERVE_PREFIX,
+                    class_id,
+                    real_filename
+                )
+            if file_obj.conversation:
+                conversation_id = backtory_response_split[2]
+                real_filename = backtory_response_split[3]
+                link = "{}/conversation/{}/{}".format(
+                    settings.BACKTORY_STORAGE_SERVE_PREFIX,
+                    conversation_id,
+                    real_filename
+                )
         else:
-            file_uuid = backtory_response_split[3]
-            real_filename = backtory_response_split[4]
-            link = "{}/class/{}/{}/{}".format(
-                settings.BACKTORY_STORAGE_SERVE_PREFIX,
-                klass.id,
-                file_uuid,
-                real_filename
-            )
+            if file_obj.klass:
+                file_uuid = backtory_response_split[3]
+                real_filename = backtory_response_split[4]
+                link = "{}/class/{}/{}/{}".format(
+                    settings.BACKTORY_STORAGE_SERVE_PREFIX,
+                    klass.id,
+                    file_uuid,
+                    real_filename
+                )
+            if file_obj.conversation:
+                file_uuid = backtory_response_split[3]
+                real_filename = backtory_response_split[4]
+                link = "{}/conversation/{}/{}/{}".format(
+                    settings.BACKTORY_STORAGE_SERVE_PREFIX,
+                    conversation.id,
+                    file_uuid,
+                    real_filename
+                )
 
         file_obj.link = link
         file_obj.save()
