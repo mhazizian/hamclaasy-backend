@@ -82,7 +82,7 @@ class Post(models.Model):
             'link': file.link,
             'orig_name': file.orig_name,
             'meta': file.meta,
-        } for file in self.files.all()]
+        } for file in self.files.all().order_by('id')]
 
     @property
     def seen_count(self):
@@ -203,3 +203,4 @@ class PostUserActivity(models.Model):
     class Meta:
         db_table = 'post_post_user_activity'
         unique_together = ("post", "user")
+        ordering = ['-seen_date']
