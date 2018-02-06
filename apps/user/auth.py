@@ -2,7 +2,7 @@ import hashlib
 
 from django.contrib.auth.models import AnonymousUser
 from .models import User
-from .managers import hash_password
+from .managers import hash_password, represents_int, normalize_mobile
 
 
 class AuthBackend(object):
@@ -12,6 +12,9 @@ class AuthBackend(object):
 
     def authenticate(self, request, username=None, password=None, **kwargs):
         try:
+            if represents_int(username):
+                username = normalize_mobile(username)
+
             user = User.objects.get(username=username)
         except User.DoesNotExist:
             return AnonymousUser

@@ -4,6 +4,7 @@ from rest_framework import permissions, status, generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.user.managers import normalize_mobile
 from apps.user.permissions import ParentPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
@@ -32,10 +33,12 @@ class MobileActivationCodeView(APIView):
     permission_classes = (permissions.AllowAny,)
 
     def post(self, request, mobile, format=None):
-        if User.objects.filter(mobile=mobile).exists():
+        normalized_mobile = normalize_mobile(mobile)
+
+        if User.objects.filter(mobile=normalized_mobile).exists():
             raise exc.MobileAlreadyTakenException
 
-        activation_code, created = ActivationCode.objects.get_or_create(identity=mobile)
+        activation_code, created = ActivationCode.objects.get_or_create(identity=normalized_mobile)
         if not created:
             if activation_code.has_regenerate_permission():
                 activation_code.regenerate()
@@ -67,10 +70,12 @@ class MobileResetPasswordCodeView(APIView):
     permission_classes = (permissions.AllowAny,)
 
     def post(self, request, mobile, format=None):
-        if not User.objects.filter(mobile=mobile).exists():
+        normalized_mobile = normalize_mobile(mobile)
+
+        if not User.objects.filter(mobile=normalized_mobile).exists():
             raise exc.UserNotFoundException
 
-        mobile_reset_code, created = MobileResetCode.objects.get_or_create(identity=mobile)
+        mobile_reset_code, created = MobileResetCode.objects.get_or_create(identity=normalized_mobile)
         if not created:
             if mobile_reset_code.has_regenerate_permission():
                 mobile_reset_code.regenerate()

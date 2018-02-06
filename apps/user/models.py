@@ -11,7 +11,7 @@ from django.utils.translation import ugettext_lazy as _
 from apps.file import public_files
 from apps.file.models import File
 from utils.common import get_random_5_digit
-from .managers import UserManager, AuthSmsManager, hash_password
+from .managers import UserManager, AuthSmsManager, hash_password, normalize_mobile
 from utils.sms import sms_send
 from utils import exc
 
@@ -159,15 +159,19 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     @classmethod
     def already_registered(cls, mobile):
-        return cls.objects.filter(mobile=mobile).exists()
+        normalized_mobile = normalize_mobile(mobile)
+        return cls.objects.filter(mobile=normalized_mobile).exists()
 
     @classmethod
     def signup(cls, mobile, password, code, first_name=None, last_name=None,
                gender=None, is_teacher=False, is_parent=False):
-        activation_code = ActivationCode.get_valid_code(identity=mobile, code=code)
+
+        normalized_mobile = normalize_mobile(mobile)
+        activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code)
+
         user = cls.objects.create_user(
-            username=mobile,
-            mobile=mobile,
+            username=normalized_mobile,
+            mobile=normalized_mobile,
             password=password,
             is_active=True,
             first_name=first_name,
@@ -185,9 +189,11 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     @classmethod
     def reset_password(cls, mobile, password, code):
-        mobile_reset_code = MobileResetCode.get_valid_code(identity=mobile, code=code)
+        normalized_mobile = normalize_mobile(mobile)
+
+        mobile_reset_code = MobileResetCode.get_valid_code(identity=normalized_mobile, code=code)
         try:
-            user = cls.objects.get(mobile=mobile)
+            user = cls.objects.get(mobile=normalized_mobile)
         except cls.DoesNotExist:
             raise exc.UserNotFoundException
 
