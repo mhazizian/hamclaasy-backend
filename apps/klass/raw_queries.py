@@ -63,7 +63,8 @@ def get_student_info_raw_query(klass_id):
        FROM badge_user_badge
        WHERE klass_id = {klass_id}
        GROUP BY user_id) AS badge
-       ON badge.user_id = info.id;
+       ON badge.user_id = info.id
+    ORDER BY last_name;
     '''.format(klass_id=klass_id)
 
     return raw_query

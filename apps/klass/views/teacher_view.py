@@ -105,6 +105,7 @@ class StudentProfile(GenericAPIView):
             student_id=self.kwargs['student_id'],
         )
 
+        # TODO: check ordering of following queryset
         groups = student.joined_groups.filter(klass_id=self.kwargs['class_id'])
 
         return Response(

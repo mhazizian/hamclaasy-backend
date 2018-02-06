@@ -239,6 +239,8 @@ class ClassStudentMembership(models.Model):
     class Meta:
         db_table = 'klass_class_student_membership'
         unique_together = ("klass", "student")
+        # ordering = ['-joined_date']
+        # student's should be sorted by their last_name
 
 
 class ClassStudentMembershipRequest(models.Model):
@@ -260,3 +262,4 @@ class ClassStudentMembershipRequest(models.Model):
     class Meta:
         db_table = 'klass_class_student_membership_request'
         unique_together = ("klass", "student")
+        ordering = ['-request_date']
