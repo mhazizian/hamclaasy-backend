@@ -161,7 +161,7 @@ class ChildesView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return user.childes.all()
+        return user.childes.all().order_by('first_name')
 
     def perform_create(self, serializer):
         serializer.save(parent=self.request.user)
