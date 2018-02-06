@@ -42,7 +42,20 @@ body {
 .ltr {
     direction: ltr;
 }
+.rtl {
+    direction: rtl;
+}
+.text-right {
+    text-align: right;
+}
+.text-left {
+    text-align: left;
+}
 .login-errors {
     margin-top: 10px;
     color: darkred;
+}
+
+.logout {
+    cursor: pointer;
 }
