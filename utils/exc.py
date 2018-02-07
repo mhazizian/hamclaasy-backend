@@ -202,5 +202,5 @@ class ConversationNotFoundException(AppException):
 
 class UpdateStudentInfoDeniedPermission(AppException):
     code = 1042
-    message = "با توجه به اینکه فرزند شما در کلاس هایی عضو هست، تغییر جنسیت امکان‌پذیر نیست."
+    message = "با توجه به اینکه فرزند شما در کلاس هایی عضو هست، تغییر جنسیت امکان پذیر نیست."
     status = 403
