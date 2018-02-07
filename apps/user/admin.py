@@ -6,6 +6,26 @@ from django.utils.html import format_html
 from .models import User, ActivationCode, MobileResetCode
 
 
+def klass_list_to_html(class_queryset):
+    s = ""
+    for klass in class_queryset:
+        s += '<li style="list-style-type: square;">' \
+             '<a href="/admin/klass/class/{id}/change/"> {caption}</a> ' \
+             'Student_count: {student_count}' \
+             '</li>'.format(
+            id=str(klass.id),
+            caption=klass.caption,
+            student_count=klass.students_count,
+        )
+
+    if s == "":
+        return "بدون کلاس"
+
+    return format_html(
+        '<ul>' + s + '</ul>'
+    )
+
+
 class UserAdmin(admin.ModelAdmin):
     list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
                     'is_student', 'create_date')
@@ -14,18 +34,34 @@ class UserAdmin(admin.ModelAdmin):
         (None, {
             'fields': (
                 'username', 'first_name', 'last_name',
-                'gender', 'mobile', 'email', 'create_date', 'last_login', 'is_teacher', 'is_parent',
-                'is_student', '_parent', 'image_view'
+                'gender', 'mobile', 'email', 'create_date', 'last_login',
+                'is_teacher', 'is_parent', 'is_student', 'image_view'
             )
+        }),
+        ('Parent', {
+            'classes': ('collapse',),
+            'fields': ('childes_info',),
+        }),
+        ('Teacher', {
+            'classes': ('collapse',),
+            'fields': ('created_classes',),
+        }),
+        ('Student', {
+            'classes': ('collapse',),
+            'fields': ('joined_classes', 'parent'),
         }),
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'password', 'id', 'is_active', 'is_staff', 'is_superuser', 'has_new_password', 'groups', 'image',
+                'password', 'id', 'is_active', 'is_staff', 'is_superuser',
+                'has_new_password', 'groups', 'image', '_parent'
             ),
         }),
     )
-    readonly_fields = ('id', 'image_view')
+    readonly_fields = (
+        'image_view', 'childes_info', 'id', 'created_classes',
+        'joined_classes', 'parent'
+    )
 
     formfield_overrides = {
         models.CharField: {'widget': TextInput(attrs={'size': '30'})},
@@ -40,8 +76,55 @@ class UserAdmin(admin.ModelAdmin):
             obj.image.link,
         )
 
+    def childes_info(self, obj):
+        s = ""
+        for child in obj.childes.all():
+            s += '<li style="list-style-type: square;">' \
+                 '<a href="/admin/user/user/{id}/change/"> {first_name} {last_name} &#09; </a>' \
+                 '<b>Class Count</b> :{class_count}' \
+                 '</li>'.format(
+                id=str(child.id),
+                first_name=child.first_name,
+                last_name=child.last_name,
+                class_count=str(child.joined_classes.count())
+            )
+        if s == "":
+            return "بدون فرزند"
+        return format_html(
+            '<ul>' + s + '</ul>'
+        )
+
+    def created_classes(self, obj):
+        return klass_list_to_html(obj.owned_classes.all())
+
+    def joined_classes(self, obj):
+        return klass_list_to_html(obj.joined_classes.all())
+
+    def parent(self, obj):
+        if not obj._parent:
+            return "بدون والدین"
+
+        parent = obj._parent
+        print(parent.first_name)
+
+        return format_html(
+            '<a href="/admin/user/user/{}/change/">{}</a>'.format(
+                parent.id,
+                parent.username,
+            )
+        )
+
     def detail_link(self, obj):
         return format_html(u'<a href="/admin/user/user/%s/change/">مشاهده جزئیات</a>' % obj.id)
+
+    def has_change_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or (
+                request.method in ['GET', 'HEAD']
+                and super().has_change_permission(request, obj)
+            )
+        )
 
 
 class ActivationCodeAdmin(admin.ModelAdmin):
