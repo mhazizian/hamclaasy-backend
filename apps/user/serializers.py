@@ -16,7 +16,7 @@ class BaseUserSerializer(serializers.ModelSerializer):
 
 
 class ChildSerializer(BaseUserSerializer):
-    image_uuid = serializers.CharField(write_only=True)
+    image_uuid = serializers.CharField(write_only=True, default=None)
 
     class Meta:
         model = get_user_model()
@@ -35,6 +35,8 @@ class ChildSerializer(BaseUserSerializer):
 
         for attr, value in validated_data.items():
             if attr == 'image_uuid':
+                if not validated_data['image_uuid']:
+                    continue
                 try:
                     image = File.objects.get(uuid=validated_data['image_uuid'])
                 except File.DoesNotExist:
