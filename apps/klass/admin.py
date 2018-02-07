@@ -1,16 +1,90 @@
 from django.contrib import admin
+from django.utils.html import format_html
+
 from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
 
 
 # Register your models here.
 
 class ClassAdmin(admin.ModelAdmin):
-    list_display = ('title', 'school_name', 'gender', 'grade', 'owner', 'std_count', 'create_date')
+    list_display = ('title', 'gender', 'grade', 'owner', 'std_count', 'create_date')
 
-    readonly_fields = ('std_count',)
+    fieldsets = (
+        (None, {
+            'fields': (
+                'school_name', 'title', 'grade',
+                'gender', 'create_date', 'std_count', 'post_count'
+            )
+        }),
+        ('Students', {
+            'classes': ('collapse',),
+            'fields': ('class_students',),
+        }),
+        ('Posts', {
+            'classes': ('collapse',),
+            'fields': ('class_posts',),
+        }),
+        ('Advanced options', {
+            'classes': ('collapse',),
+            'fields': (
+                'description', 'image', 'owner', 'invite_code', 'id'
+            ),
+        }),
+    )
+
+    readonly_fields = ('std_count', 'post_count', 'class_students', 'class_posts', 'id')
+
+    def id(self, obj):
+        return str(obj.id)
 
     def std_count(self, obj):
         return obj.students.count()
+
+    def post_count(self, obj):
+        return obj.posts.count()
+
+    def class_students(self, obj):
+        s = ""
+        for child in obj.students.all():
+            s += '<li style="list-style-type: square;">' \
+                 '<a href="/admin/user/user/{id}/change/"> {first_name} {last_name} &#09; </a>' \
+                 '</li>'.format(
+                id=str(child.id),
+                first_name=child.first_name,
+                last_name=child.last_name,
+            )
+        if s == "":
+            return "بدون دانش آموز"
+        return format_html(
+            '<ul>' + s + '</ul>'
+        )
+
+    def class_posts(self, obj):
+        s = ""
+        for post in obj.posts.all():
+            s += '<li style="list-style-type: square;">' \
+                 '<a href="/admin/post/post/{}/change/"> {} </a>' \
+                 ': محتوا {}' \
+                 '</li>'.format(
+                str(post.id),
+                post.title if (post.title and post.title != '') else 'مطلب',
+                post.description
+
+            )
+        if s == "":
+            return "بدون مطلب"
+        return format_html(
+            '<ul>' + s + '</ul>'
+        )
+
+    def has_change_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or (
+                request.method in ['GET', 'HEAD']
+                and super().has_change_permission(request, obj)
+            )
+        )
 
 
 class ClassStudentMembershipAdmin(admin.ModelAdmin):
