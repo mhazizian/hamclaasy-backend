@@ -234,7 +234,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.__original_gender = self.gender
 
     def save(self, force_update=False, *args, **kwargs):
-        if self.is_student and not force_update:
+        if self.id and self.is_student and not force_update:
             if self.joined_classes.count() > 0 and self.gender != self.__original_gender:
                 raise exc.UpdateStudentInfoDeniedPermission
 
