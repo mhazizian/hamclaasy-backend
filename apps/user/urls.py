@@ -20,4 +20,5 @@ urlpatterns = [
 
     # Parent
     url(r'^parent/childes/$', views.ChildesView.as_view()),
+    url(r'^parent/childes/(?P<child_id>[0-9]+)/$', views.ChildesDetail.as_view()),
 ]

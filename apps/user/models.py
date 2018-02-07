@@ -40,6 +40,8 @@ class User(PermissionsMixin, AbstractBaseUser):
     )
     has_new_password = models.BooleanField(default=True)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
+    __original_name = None
+
     email = models.EmailField(blank=True, null=True)
     mobile = models.CharField(
         unique=True,
@@ -226,6 +228,18 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     def __str__(self):
         return self.username or (self.first_name or '') + ' ' + (self.last_name or '')
+
+    def __init__(self, *args, **kwargs):
+        super(User, self).__init__(*args, **kwargs)
+        self.__original_gender = self.gender
+
+    def save(self, force_update=False, *args, **kwargs):
+        if self.is_student and not force_update:
+            if self.joined_classes.count() > 0 and self.gender != self.__original_gender:
+                raise exc.UpdateStudentInfoDeniedPermission
+
+        super(User, self).save(*args, **kwargs)
+        self.__original_gender = self.gender
 
 
 class BaseVerificationCode(models.Model):

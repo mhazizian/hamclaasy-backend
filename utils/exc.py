@@ -195,6 +195,12 @@ class ParametersIsNotValidException(AppException):
 
 
 class ConversationNotFoundException(AppException):
-    code = 1028
+    code = 1041
     message = "مکالمه مورد نظر یافت نشد"
     status = 404
+
+
+class UpdateStudentInfoDeniedPermission(AppException):
+    code = 1042
+    message = "با توجه به اینکه فرزند شما در کلاس هایی عضو هست، تغییر جنسیت امکان‌پذیر نیست."
+    status = 403

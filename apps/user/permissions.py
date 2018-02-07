@@ -235,3 +235,16 @@ def create_conversation_permission(user, teacher_id, parent_id):
             if klass.owner_id == teacher_id:
                 return True
     return False
+
+
+class ParentChildPermission(permissions.BasePermission):
+    """
+    Object-level permission for parent's childes
+    """
+
+    @classmethod
+    def has_perm(cls, user, child):
+        return user.id == child._parent_id
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)

@@ -5,10 +5,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.user.managers import normalize_mobile
-from apps.user.permissions import ParentPermission
+from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
-    MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer,\
+    MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
     ChildSerializer
 from .models import User, ActivationCode, MobileResetCode
 
@@ -167,3 +167,14 @@ class ChildesView(generics.ListCreateAPIView):
         serializer.save(parent=self.request.user)
         # parent =
         # child = parent.create_child(**serializer.validated_data)
+
+
+class ChildesDetail(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Retrieve, update or delete a child instance.
+    """
+    permission_classes = (ParentChildPermission,)
+    serializer_class = ChildSerializer
+    queryset = User.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'child_id'
