@@ -39,7 +39,7 @@ class UploadToConversationView(GenericAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'conversation_id'
 
-    def post(self, request, format=None):
+    def post(self, request, conversation_id, format=None):
         conversation = self.get_object()
 
         if not request.FILES:
