@@ -1,5 +1,6 @@
 from django.db import models
 from django.forms import TextInput, Textarea
+from django.utils.html import format_html
 
 from .models import Post, PostUserActivity
 from django.contrib import admin
@@ -10,7 +11,26 @@ from django.contrib import admin
 class PostAdmin(admin.ModelAdmin):
     list_display = ('type', 'title', 'writer', 'klass', 'create_date', 'seen_count')
 
-    readonly_fields = ('seen_count',)
+    fieldsets = (
+        (None, {
+            'fields': (
+                'type', 'title', 'description', 'create_date',
+                'like_count', 'seen_count', 'post_class', 'post_writer'
+            )
+        }),
+        ('Files', {
+            'classes': ('collapse',),
+            'fields': ('files_link',)
+        }),
+        ('Advanced options', {
+            'classes': ('collapse',),
+            'fields': (
+                'writer', 'klass', 'files', 'id'
+            ),
+        }),
+    )
+
+    readonly_fields = ('seen_count', 'like_count', 'id', 'files_link', 'post_class', 'post_writer')
 
     formfield_overrides = {
         models.CharField: {'widget': Textarea(attrs={'rows': 1, 'cols': 30})},
@@ -23,6 +43,40 @@ class PostAdmin(admin.ModelAdmin):
 
     def seen_count(self, obj):
         return obj.seen_count
+
+    def id(self, obj):
+        return obj.id
+
+    def files_link(self, obj):
+
+        s = ""
+        for file in obj.files.all():
+            s += '<a href="{}"> {} </a><br>'.format(
+                file.link,
+                file.orig_name
+            )
+        if s == "":
+            return "بدون پرونده"
+        return format_html(s)
+
+    def post_class(self, obj):
+        return format_html(
+            '<a href="/admin/klass/class/{id}/change/"> {caption} </a>'.format(
+                id=str(obj.klass.id),
+                caption=obj.klass.caption
+            )
+        )
+
+    def post_writer(self, obj):
+        return format_html(
+            '<a href="/admin/user/user/{}/change/"> {} {} {}</a>'.format(
+                str(obj.writer.id),
+                obj.writer.username,
+                obj.writer.first_name,
+                obj.writer.last_name,
+
+            )
+        )
 
 
 class PostUserActivityAdmin(admin.ModelAdmin):
