@@ -42,14 +42,17 @@ class UserAdmin(admin.ModelAdmin):
         ('Parent', {
             'classes': ('collapse',),
             'fields': ('childes_info', 'parent_conversation'),
+            'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان اولیا</h3>',
         }),
         ('Teacher', {
             'classes': ('collapse',),
             'fields': ('created_classes', 'teacher_conversation'),
+            'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان معلم</h3>',
         }),
         ('Student', {
             'classes': ('collapse',),
             'fields': ('joined_classes', 'parent'),
+            'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان دانش‌آموز</h3>',
         }),
         ('Advanced options', {
             'classes': ('collapse',),

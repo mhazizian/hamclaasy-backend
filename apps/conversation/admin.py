@@ -26,11 +26,8 @@ class ConversationAdmin(admin.ModelAdmin):
         ('Messages', {
             'classes': ('collapse',),
             'fields': ('messages',),
+            'description': '<h3>پیام های این مکالمه  (پیام های آبی رنگ مربوط به معلم هستند)</h3>',
         }),
-        # ('Posts', {
-        #     'classes': ('collapse',),
-        #     'fields': ('class_posts',),
-        # }),
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
@@ -40,6 +37,7 @@ class ConversationAdmin(admin.ModelAdmin):
             ),
         }),
     )
+    # parent.short_description = 'پیام های این مکالمه(پایم های آبی رنگ مربوط به معلم هستند)'
 
     def messages(self, obj):
         s = ""

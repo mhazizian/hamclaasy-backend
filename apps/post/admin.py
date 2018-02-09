@@ -21,7 +21,8 @@ class PostAdmin(admin.ModelAdmin):
         }),
         ('Files', {
             'classes': ('collapse',),
-            'fields': ('files_link',)
+            'fields': ('files_link',),
+            'description': '<h3>پرونده های بارگذاری شده برای این مطلب:</h3>',
         }),
         ('Advanced options', {
             'classes': ('collapse',),

@@ -23,10 +23,12 @@ class ClassAdmin(admin.ModelAdmin):
         ('Students', {
             'classes': ('collapse',),
             'fields': ('class_students',),
+            'description': '<h3>دانش آموزان کلاس:</h3>',
         }),
         ('Posts', {
             'classes': ('collapse',),
             'fields': ('story', 'Announcement'),
+            'description': '<h3>مطالب موجود در کلاس</h3>',
         }),
         ('Advanced options', {
             'classes': ('collapse',),
