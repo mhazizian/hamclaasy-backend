@@ -35,16 +35,16 @@ class UserAdmin(admin.ModelAdmin):
             'fields': (
                 'username', 'first_name', 'last_name',
                 'gender', 'mobile', 'email', 'create_date', 'last_login',
-                'is_teacher', 'is_parent', 'is_student', 'image_view'
+                'is_teacher', 'is_parent', 'is_student', 'image_view',
             )
         }),
         ('Parent', {
             'classes': ('collapse',),
-            'fields': ('childes_info',),
+            'fields': ('childes_info', 'parent_conversation'),
         }),
         ('Teacher', {
             'classes': ('collapse',),
-            'fields': ('created_classes',),
+            'fields': ('created_classes', 'teacher_conversation'),
         }),
         ('Student', {
             'classes': ('collapse',),
@@ -54,13 +54,13 @@ class UserAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
             'fields': (
                 'password', 'id', 'is_active', 'is_staff', 'is_superuser',
-                'has_new_password', 'groups', 'image', '_parent'
+                'has_new_password', 'groups', 'image', '_parent', 'user_permissions'
             ),
         }),
     )
     readonly_fields = (
         'image_view', 'childes_info', 'id', 'created_classes',
-        'joined_classes', 'parent'
+        'joined_classes', 'parent', 'teacher_conversation', 'parent_conversation'
     )
 
     formfield_overrides = {
@@ -90,6 +90,36 @@ class UserAdmin(admin.ModelAdmin):
             )
         if s == "":
             return "بدون فرزند"
+        return format_html(
+            '<ul>' + s + '</ul>'
+        )
+
+    def teacher_conversation(self, obj):
+        s = ""
+        for conversation in obj.conversations_as_teacher.all().order_by('-last_message_time'):
+            s += '<li style="list-style-type: square;">' \
+                 '<a href="/admin/conversation/conversation/{}/change/">مشاهده مکالمه(تعداد پیام ها :{})</a>' \
+                 '</li>'.format(
+                str(conversation.id),
+                conversation.messages.count()
+            )
+        if s == "":
+            return "بدون مکالمه"
+        return format_html(
+            '<ul>' + s + '</ul>'
+        )
+
+    def parent_conversation(self, obj):
+        s = ""
+        for conversation in obj.conversations_as_parent.all().order_by('-last_message_time'):
+            s += '<li style="list-style-type: square;">' \
+                 '<a href="/admin/conversation/conversation/{}/change/">مشاهده مکالمه(تعداد پیام ها :{})</a>' \
+                 '</li>'.format(
+                str(conversation.id),
+                conversation.messages.count()
+            )
+        if s == "":
+            return "بدون مکالمه"
         return format_html(
             '<ul>' + s + '</ul>'
         )

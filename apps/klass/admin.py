@@ -7,7 +7,7 @@ from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
 # Register your models here.
 
 class ClassAdmin(admin.ModelAdmin):
-    list_display = ('title', 'gender', 'grade', 'owner', 'std_count', 'create_date')
+    list_display = ('title', 'school_name', 'gender', 'grade', 'owner', 'std_count', 'create_date')
 
     fieldsets = (
         (None, {
@@ -61,7 +61,7 @@ class ClassAdmin(admin.ModelAdmin):
 
     def class_posts(self, obj):
         s = ""
-        for post in obj.posts.all():
+        for post in obj.posts.all().order_by('-create_date'):
             s += '<li style="list-style-type: square;">' \
                  '<a href="/admin/post/post/{}/change/"> {} </a>' \
                  ': محتوا {}' \
