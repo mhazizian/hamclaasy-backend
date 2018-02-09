@@ -57,7 +57,7 @@ class UserAdmin(admin.ModelAdmin):
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'password', 'id', 'is_active', 'is_staff', 'is_superuser',
+                'id', 'is_active', 'is_staff', 'is_superuser',
                 'has_new_password', 'groups', 'image', '_parent', 'user_permissions'
             ),
         }),
