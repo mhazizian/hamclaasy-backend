@@ -1,5 +1,5 @@
 from os.path import basename
-
+from django.contrib.auth.models import Permission, Group
 from django.core.management.base import BaseCommand
 
 from apps.file import public_files
@@ -33,5 +33,27 @@ class Command(BaseCommand):
 
         print('- Update Public Files Successful')
 
+    def create_report_permission(self):
+        user_perm = Permission.objects.get(codename="change_user")
+        class_perm = Permission.objects.get(codename="change_class")
+        post_perm = Permission.objects.get(codename="change_post")
+        message_perm = Permission.objects.get(codename="change_message")
+        conversation_perm = Permission.objects.get(codename="change_conversation")
+
+        group_permission = Group(name="report_permission",)
+        group_permission.save()
+
+        group_permission.permissions.add(user_perm)
+        group_permission.permissions.add(class_perm)
+        group_permission.permissions.add(post_perm)
+        group_permission.permissions.add(conversation_perm)
+        group_permission.permissions.add(message_perm)
+
+        print('- Load Group Permission Successful')
+
+
+
+
     def handle(self, *args, **options):
         self.update_public_files()
+        self.create_report_permission()
