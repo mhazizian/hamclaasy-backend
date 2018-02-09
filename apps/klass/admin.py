@@ -7,7 +7,10 @@ from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
 # Register your models here.
 
 class ClassAdmin(admin.ModelAdmin):
-    list_display = ('title', 'school_name', 'gender', 'grade', 'owner', 'std_count', 'create_date')
+    list_display = (
+        'title', 'school_name', 'gender', 'grade', 'owner',
+        'std_count', 'story_count', 'Announcement_count', 'create_date'
+    )
 
     fieldsets = (
         (None, {
@@ -22,7 +25,7 @@ class ClassAdmin(admin.ModelAdmin):
         }),
         ('Posts', {
             'classes': ('collapse',),
-            'fields': ('class_posts',),
+            'fields': ('story', 'Announcement'),
         }),
         ('Advanced options', {
             'classes': ('collapse',),
@@ -32,13 +35,22 @@ class ClassAdmin(admin.ModelAdmin):
         }),
     )
 
-    readonly_fields = ('std_count', 'post_count', 'class_students', 'class_posts', 'id')
+    readonly_fields = (
+        'std_count', 'post_count', 'class_students',
+        'id', 'Announcement', 'story'
+    )
 
     def id(self, obj):
         return str(obj.id)
 
     def std_count(self, obj):
         return obj.students.count()
+
+    def story_count(self, obj):
+        return obj.posts.filter(type='S').count()
+
+    def Announcement_count(self, obj):
+        return obj.posts.filter(type='A').count()
 
     def post_count(self, obj):
         return obj.posts.count()
@@ -59,9 +71,9 @@ class ClassAdmin(admin.ModelAdmin):
             '<ul>' + s + '</ul>'
         )
 
-    def class_posts(self, obj):
+    def story(self, obj):
         s = ""
-        for post in obj.posts.all().order_by('-create_date'):
+        for post in obj.posts.filter(type='S').order_by('-create_date'):
             s += '<li style="list-style-type: square;">' \
                  '<a href="/admin/post/post/{}/change/"> {} </a>' \
                  ': محتوا {}' \
@@ -76,6 +88,24 @@ class ClassAdmin(admin.ModelAdmin):
         return format_html(
             '<ul>' + s + '</ul>'
         )
+    def Announcement(self, obj):
+        s = ""
+        for post in obj.posts.filter(type='A').order_by('-create_date'):
+            s += '<li style="list-style-type: square;">' \
+                 '<a href="/admin/post/post/{}/change/"> {} </a>' \
+                 ': محتوا {}' \
+                 '</li>'.format(
+                str(post.id),
+                post.title if (post.title and post.title != '') else 'مطلب',
+                post.description
+
+            )
+        if s == "":
+            return "بدون مطلب"
+        return format_html(
+            '<ul>' + s + '</ul>'
+        )
+
 
     def has_change_permission(self, request, obj=None):
         return (
