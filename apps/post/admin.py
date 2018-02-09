@@ -9,6 +9,7 @@ from django.contrib import admin
 # Register your models here.
 
 class PostAdmin(admin.ModelAdmin):
+    date_hierarchy = 'create_date'
     list_display = ('type', 'title', 'writer', 'klass', 'create_date', 'seen_count')
 
     fieldsets = (

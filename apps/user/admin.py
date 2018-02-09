@@ -27,6 +27,7 @@ def klass_list_to_html(class_queryset):
 
 
 class UserAdmin(admin.ModelAdmin):
+    date_hierarchy = 'create_date'
     list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
                     'is_student', 'create_date')
 

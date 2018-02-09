@@ -9,6 +9,7 @@ from django.contrib import admin
 # Register your models here.
 
 class ConversationAdmin(admin.ModelAdmin):
+    date_hierarchy = 'last_message_time'
     list_display = ('detail_link', 'teacher', 'parent', 'message_count', 'last_message_time')
 
     readonly_fields = (
@@ -93,6 +94,7 @@ class ConversationAdmin(admin.ModelAdmin):
 
 
 class MessageAdmin(admin.ModelAdmin):
+    date_hierarchy = 'create_date'
     list_display = ('conversation', 'text', 'create_date', 'sender')
 
     readonly_fields = (

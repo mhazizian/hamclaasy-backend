@@ -7,6 +7,7 @@ from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
 # Register your models here.
 
 class ClassAdmin(admin.ModelAdmin):
+    date_hierarchy = 'create_date'
     list_display = (
         'title', 'school_name', 'gender', 'grade', 'owner',
         'std_count', 'story_count', 'Announcement_count', 'create_date'
