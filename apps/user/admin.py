@@ -170,6 +170,10 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
     pass
 
 
+from django.contrib.auth.models import Permission, Group
+
 admin_site.register(User, UserAdmin)
+admin_site.register(Group)
+admin_site.register(Permission)
 admin_site.register(ActivationCode, ActivationCodeAdmin)
 admin_site.register(MobileResetCode, MobileResetCodeAdmin)
