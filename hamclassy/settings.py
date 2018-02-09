@@ -60,6 +60,9 @@ INSTALLED_APPS = [
     'apps.badge',
     'apps.conversation',
     'apps.notification',
+
+    # admin app
+    'apps.my_admin',
 ]
 
 AUTH_USER_MODEL = 'user.User'

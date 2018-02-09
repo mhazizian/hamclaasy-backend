@@ -2,6 +2,7 @@ from django.db import models
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
+from apps.my_admin.admin import admin_site
 from .models import Post, PostUserActivity
 from django.contrib import admin
 
@@ -85,5 +86,5 @@ class PostUserActivityAdmin(admin.ModelAdmin):
     list_display = ('post', 'user', 'seen_date', 'emojis')
 
 
-admin.site.register(Post, PostAdmin)
-admin.site.register(PostUserActivity, PostUserActivityAdmin)
+admin_site.register(Post, PostAdmin)
+admin_site.register(PostUserActivity, PostUserActivityAdmin)

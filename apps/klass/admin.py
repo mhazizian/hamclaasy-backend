@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from apps.my_admin.admin import admin_site
 from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
 
 
@@ -128,6 +129,6 @@ class ClassStudentMembershipRequestAdmin(admin.ModelAdmin):
     list_display = ('klass', 'student', 'request_date', 'join_method')
 
 
-admin.site.register(Class, ClassAdmin)
-admin.site.register(ClassStudentMembership, ClassStudentMembershipAdmin)
-admin.site.register(ClassStudentMembershipRequest, ClassStudentMembershipRequestAdmin)
+admin_site.register(Class, ClassAdmin)
+admin_site.register(ClassStudentMembership, ClassStudentMembershipAdmin)
+admin_site.register(ClassStudentMembershipRequest, ClassStudentMembershipRequestAdmin)

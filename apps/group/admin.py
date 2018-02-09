@@ -1,4 +1,6 @@
 from django.contrib import admin
+
+from apps.my_admin.admin import admin_site
 from .models import Group, GroupMembership
 
 
@@ -12,5 +14,5 @@ class GroupMembershipAdmin(admin.ModelAdmin):
     list_display = ('user', 'group', 'joined_date')
 
 
-admin.site.register(Group, GroupAdmin)
-admin.site.register(GroupMembership, GroupMembershipAdmin)
+admin_site.register(Group, GroupAdmin)
+admin_site.register(GroupMembership, GroupMembershipAdmin)

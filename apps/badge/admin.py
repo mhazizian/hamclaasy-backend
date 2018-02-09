@@ -1,4 +1,6 @@
 from django.contrib import admin
+
+from apps.my_admin.admin import admin_site
 from .models import Badge, UserBadge, GroupBadge
 
 
@@ -21,6 +23,6 @@ class GroupBadgeAdmin(admin.ModelAdmin):
     list_display = ('badge', 'group', 'assign_date')
 
 
-admin.site.register(Badge, BadgeAdmin)
-admin.site.register(UserBadge, UserBadgeAdmin)
-admin.site.register(GroupBadge, GroupBadgeAdmin)
+admin_site.register(Badge, BadgeAdmin)
+admin_site.register(UserBadge, UserBadgeAdmin)
+admin_site.register(GroupBadge, GroupBadgeAdmin)

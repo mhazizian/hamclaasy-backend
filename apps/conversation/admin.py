@@ -2,6 +2,7 @@ from django.db import models
 from django.forms import Textarea
 from django.utils.html import format_html
 
+from apps.my_admin.admin import admin_site
 from .models import Conversation, Message
 from django.contrib import admin
 
@@ -151,5 +152,5 @@ class MessageAdmin(admin.ModelAdmin):
         )
 
 
-admin.site.register(Conversation, ConversationAdmin)
-admin.site.register(Message, MessageAdmin)
+admin_site.register(Conversation, ConversationAdmin)
+admin_site.register(Message, MessageAdmin)

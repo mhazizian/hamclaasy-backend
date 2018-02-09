@@ -3,6 +3,7 @@ from django.db import models
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
+from apps.my_admin.admin import admin_site
 from .models import User, ActivationCode, MobileResetCode
 
 
@@ -169,6 +170,6 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
     pass
 
 
-admin.site.register(User, UserAdmin)
-admin.site.register(ActivationCode, ActivationCodeAdmin)
-admin.site.register(MobileResetCode, MobileResetCodeAdmin)
+admin_site.register(User, UserAdmin)
+admin_site.register(ActivationCode, ActivationCodeAdmin)
+admin_site.register(MobileResetCode, MobileResetCodeAdmin)
