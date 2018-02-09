@@ -227,7 +227,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.save()
 
     def __str__(self):
-        return self.username or (self.first_name or '') + ' ' + (self.last_name or '')
+        return self.username + '_' + (self.first_name or '') + ' ' + (self.last_name or '')
 
     def __init__(self, *args, **kwargs):
         super(User, self).__init__(*args, **kwargs)
