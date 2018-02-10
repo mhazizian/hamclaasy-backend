@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static "admin/css/dashboard.css" %}"/>
+{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    <h3>آمار مربوط به کلاس های وبگاه هم‌کلا‌سی</h3>
+    <ul>
+        {% for key, value in total.items %}
+            <li>{{ key }} - {{ value }}</li>
+        {% endfor %}
+    </ul>
+    <br>
+
+    <h3>تعداد کلاس هایی که اخیرا ساخته شده اند</h3>
+    <ul>
+        {% for key, value in new_class.items %}
+            <li>{{ key }} - {{ value }}</li>
+        {% endfor %}
+    </ul>
+
+    <br>
+
+    {% for key, value in active_class.items %}
+        <h3>{{ key }} - {{ value }}</h3>
+    {% endfor %}
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static "admin/css/dashboard.css" %}"/>
+{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    <h3>آمار مربوط به مطالب هم‌کلا‌سی</h3>
+    <ul>
+        {% for key, value in total.items %}
+            <li>{{ key }} - {{ value }}</li>
+        {% endfor %}
+    </ul>
+    <br>
+
+    <h3>مطالبی که اخیرا در وبگاه هم‌کلاسی منتشر شده اند</h3>
+    <ul>
+        {% for key, value in new_post.items %}
+            <li>
+                <h4>{{ key }}</h4>
+            <ul>
+                {% for key, val in value.items %}
+                    <li>{{ key }} - {{ val }}</li>
+                {% endfor %}
+            </ul>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <br>
+
+    {% for key, value in active_class.items %}
+        <h3>{{ key }} - {{ value }}</h3>
+    {% endfor %}
+
+{% endblock %}
