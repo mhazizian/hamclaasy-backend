@@ -70,34 +70,34 @@ class MyAdminSite(AdminSite):
             self.each_context(request),
             title=self.index_title,
 
-            total=OrderedDict({
-                "تعداد کل کاربران": User.objects.all().count(),
-                "تعداد معلم ها": User.objects.filter(is_teacher=True).count(),
-                "تعداد اولیا": User.objects.filter(is_parent=True).count(),
-                "تعداد دانش آموزان": User.objects.filter(is_student=True).count(),
-                "تعداد مشترک بین نقش های معلم و اولیا": User.objects.filter(is_parent=True, is_teacher=True).count(),
-            }),
+            total=OrderedDict([
+                ("تعداد کل کاربران", User.objects.all().count()),
+                ("تعداد معلم ها", User.objects.filter(is_teacher=True).count()),
+                ("تعداد اولیا", User.objects.filter(is_parent=True).count()),
+                ("تعداد دانش آموزان", User.objects.filter(is_student=True).count()),
+                ("تعداد مشترک بین نقش های معلم و اولیا", User.objects.filter(is_parent=True, is_teacher=True).count()),
+            ]),
 
-            new_user=OrderedDict({
-                "کاربران افزوده شده در هفته اخیر": OrderedDict({
-                    "تعداد کل کاربران": User.objects.filter(create_date__gt=last_week).count(),
-                    "تعداد معلم ها": User.objects.filter(is_teacher=True, create_date__gt=last_week).count(),
-                    "تعداد اولیا": User.objects.filter(is_parent=True, create_date__gt=last_week).count(),
-                    "تعداد دانش آموزان": User.objects.filter(is_student=True, create_date__gt=last_week).count(),
-                }),
-                "کاربران افزوده شده در دو هفته اخیر": OrderedDict({
-                    "تعداد کل کاربران": User.objects.filter(create_date__gt=last_two_week).count(),
-                    "تعداد معلم ها": User.objects.filter(is_teacher=True, create_date__gt=last_two_week).count(),
-                    "تعداد اولیا": User.objects.filter(is_parent=True, create_date__gt=last_two_week).count(),
-                    "تعداد دانش آموزان": User.objects.filter(is_student=True, create_date__gt=last_two_week).count(),
-                }),
-                "کاربران افزوده شده در ماه اخیر": OrderedDict({
-                    "تعداد کل کاربران": User.objects.filter(create_date__gt=last_month).count(),
-                    "تعداد معلم ها": User.objects.filter(is_teacher=True, create_date__gt=last_month).count(),
-                    "تعداد اولیا": User.objects.filter(is_parent=True, create_date__gt=last_month).count(),
-                    "تعداد دانش آموزان": User.objects.filter(is_student=True, create_date__gt=last_month).count(),
-                }),
-            }),
+            new_user=OrderedDict([
+                ("کاربران افزوده شده در هفته اخیر", OrderedDict([
+                    ("تعداد کل کاربران", User.objects.filter(create_date__gt=last_week).count()),
+                    ("تعداد معلم ها", User.objects.filter(is_teacher=True, create_date__gt=last_week).count()),
+                    ("تعداد اولیا", User.objects.filter(is_parent=True, create_date__gt=last_week).count()),
+                    ("تعداد دانش آموزان", User.objects.filter(is_student=True, create_date__gt=last_week).count()),
+                ])),
+                ("کاربران افزوده شده در دو هفته اخیر", OrderedDict({
+                    ("تعداد کل کاربران", User.objects.filter(create_date__gt=last_two_week).count()),
+                    ("تعداد معلم ها", User.objects.filter(is_teacher=True, create_date__gt=last_two_week).count()),
+                    ("تعداد اولیا", User.objects.filter(is_parent=True, create_date__gt=last_two_week).count()),
+                    ("تعداد دانش آموزان", User.objects.filter(is_student=True, create_date__gt=last_two_week).count()),
+                })),
+                ("کاربران افزوده شده در ماه اخیر", OrderedDict({
+                    ("تعداد کل کاربران", User.objects.filter(create_date__gt=last_month).count()),
+                    ("تعداد معلم ها", User.objects.filter(is_teacher=True, create_date__gt=last_month).count()),
+                    ("تعداد اولیا", User.objects.filter(is_parent=True, create_date__gt=last_month).count()),
+                    ("تعداد دانش آموزان", User.objects.filter(is_student=True, create_date__gt=last_month).count()),
+                })),
+            ]),
         )
         return render(request, 'my_admin/user_report.html', context=context)
 
@@ -106,23 +106,23 @@ class MyAdminSite(AdminSite):
             self.each_context(request),
             title=self.index_title,
 
-            total=OrderedDict({
-                "تعداد کل کلاس ها": Class.objects.all().count(),
-                "مجموع جمعیت دانش‌آموزان در کلاس": ClassStudentMembership.objects.all().count(),
-            }),
+            total=OrderedDict([
+                ("تعداد کل کلاس ها", Class.objects.all().count()),
+                ("مجموع جمعیت دانش‌آموزان در کلاس", ClassStudentMembership.objects.all().count()),
+            ]),
 
-            new_class=OrderedDict({
-                "در هفته اخیر": Class.objects.filter(create_date__gt=last_week).count(),
-                "در دو هفته اخیر": Class.objects.filter(create_date__gt=last_two_week).count(),
-                "در ماه اخیر": Class.objects.filter(create_date__gt=last_month).count(),
-            }),
+            new_class=OrderedDict([
+                ("در هفته اخیر", Class.objects.filter(create_date__gt=last_week).count()),
+                ("در دو هفته اخیر", Class.objects.filter(create_date__gt=last_two_week).count()),
+                ("در ماه اخیر", Class.objects.filter(create_date__gt=last_month).count()),
+            ]),
 
-            active_class=OrderedDict({
-                "تعداد کلاس ها با بیش از ۵ مطلب": Class.objects.annotate(count=Count('posts')).filter(
-                    count__gt=5).count(),
-                "تعداد کلاس ها با بیش از ۶ دانش‌آموز": Class.objects.annotate(count=Count('posts')).filter(
-                    count__gt=6).count(),
-            })
+            active_class=OrderedDict([
+                ("تعداد کلاس ها با بیش از ۵ مطلب", Class.objects.annotate(count=Count('posts')).filter(
+                    count__gt=5).count()),
+                ("تعداد کلاس ها با بیش از ۶ دانش‌آموز", Class.objects.annotate(count=Count('posts')).filter(
+                    count__gt=6).count()),
+            ])
         )
 
         return render(request, 'my_admin/class_report.html', context=context)
@@ -132,27 +132,27 @@ class MyAdminSite(AdminSite):
             self.each_context(request),
             title=self.index_title,
 
-            total=OrderedDict({
-                "تعداد کل مطالب نشر یافته": Post.objects.all().count(),
-                "تعداد داستان های  نشر یافته": Post.objects.filter(type='S').count(),
-                "تعداد پوشه های  نشر یافته": Post.objects.filter(type='A').count(),
-            }),
+            total=OrderedDict([
+                ("تعداد کل مطالب نشر یافته", Post.objects.all().count()),
+                ("تعداد داستان های  نشر یافته", Post.objects.filter(type='S').count()),
+                ("تعداد پوشه های  نشر یافته", Post.objects.filter(type='A').count()),
+            ]),
 
             new_post=OrderedDict({
-                "کل مطالب": OrderedDict({
-                    "هفته اخیر": Post.objects.filter(create_date__gt=last_week).count(),
-                    "دو هفته اخیر": Post.objects.filter(create_date__gt=last_two_week).count(),
-                    "ماه اخیر": Post.objects.filter(create_date__gt=last_month).count(),
-                }),
+                "کل مطالب": OrderedDict([
+                    ("هفته اخیر", Post.objects.filter(create_date__gt=last_week).count()),
+                    ("دو هفته اخیر", Post.objects.filter(create_date__gt=last_two_week).count()),
+                    ("ماه اخیر", Post.objects.filter(create_date__gt=last_month).count()),
+                ]),
                 "داستان ها": OrderedDict({
-                    "هفته اخیر": Post.objects.filter(type='S', create_date__gt=last_week).count(),
-                    "دو هفته اخیر": Post.objects.filter(type='S', create_date__gt=last_two_week).count(),
-                    "ماه اخیر": Post.objects.filter(type='S', create_date__gt=last_month).count(),
+                    ("هفته اخیر", Post.objects.filter(type='S', create_date__gt=last_week).count()),
+                    ("دو هفته اخیر", Post.objects.filter(type='S', create_date__gt=last_two_week).count()),
+                    ("ماه اخیر", Post.objects.filter(type='S', create_date__gt=last_month).count()),
                 }),
                 "پوشه ها": OrderedDict({
-                    "هفته اخیر": Post.objects.filter(type='A', create_date__gt=last_week).count(),
-                    "دو هفته اخیر": Post.objects.filter(type='A', create_date__gt=last_two_week).count(),
-                    "ماه اخیر": Post.objects.filter(type='A', create_date__gt=last_month).count(),
+                    ("هفته اخیر", Post.objects.filter(type='A', create_date__gt=last_week).count()),
+                    ("دو هفته اخیر", Post.objects.filter(type='A', create_date__gt=last_two_week).count()),
+                    ("ماه اخیر", Post.objects.filter(type='A', create_date__gt=last_month).count()),
                 }),
             }),
 
