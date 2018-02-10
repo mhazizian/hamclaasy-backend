@@ -33,7 +33,6 @@ class MyAdminSite(AdminSite):
 
     def get_app_list(self, request):
         app_list = super(MyAdminSite, self).get_app_list(request)
-        # a = 1
         app_list.append(
             {
                 "name": "آمارهای سایت همکلاسی",
@@ -162,3 +161,20 @@ class MyAdminSite(AdminSite):
 
 
 admin_site = MyAdminSite()
+
+from django.contrib.auth.models import Permission, Group
+from oauth2_provider.models import AccessToken, RefreshToken, Application, Grant
+from fcm_django.models import FCMDevice
+
+# django_admin app
+admin_site.register(Group)
+admin_site.register(Permission)
+
+# oauth2_provider app
+admin_site.register(AccessToken)
+admin_site.register(RefreshToken)
+admin_site.register(Application)
+admin_site.register(Grant)
+
+# fcm_django app
+admin_site.register(FCMDevice)
