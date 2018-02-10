@@ -172,6 +172,7 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
 
 from django.contrib.auth.models import Permission, Group
 from oauth2_provider.models import AccessToken, RefreshToken, Application, Grant
+from fcm_django.models import FCMDevice
 
 admin_site.register(Group)
 admin_site.register(Permission)
@@ -179,6 +180,7 @@ admin_site.register(AccessToken)
 admin_site.register(RefreshToken)
 admin_site.register(Application)
 admin_site.register(Grant)
+admin_site.register(FCMDevice)
 
 admin_site.register(User, UserAdmin)
 admin_site.register(ActivationCode, ActivationCodeAdmin)
