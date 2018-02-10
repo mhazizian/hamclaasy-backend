@@ -12,8 +12,8 @@ from django.contrib import admin
 class ConversationAdmin(admin.ModelAdmin):
     date_hierarchy = 'last_message_time'
     search_fields = [
-        'teacher_username', 'teacher_first_name', 'teacher_last_name',
-        'parent_username', 'parent_first_name', 'parent_last_name'
+        'teacher__username', 'teacher__first_name', 'teacher__last_name',
+        'parent__username', 'parent__first_name', 'parent__last_name'
     ]
     list_display = ('detail_link', 'teacher', 'parent', 'message_count', 'last_message_time')
 
