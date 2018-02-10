@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static "admin/css/dashboard.css" %}"/>
+{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    <h2>آمار کل کابران وبگاه</h2>
+    <ul>
+        {% for key, value in total.items %}
+            <li>{{ key }} - {{ value }}</li>
+        {% endfor %}
+    </ul>
+    <br>
+
+    <h2>کاربران جدید</h2>
+    <ul>
+        {% for key, value in new_user.items %}
+            <li><h3>{{ key }}</h3><br>
+                <ul>
+                    {% for key, val in value.items %}
+                        <li>{{ key }} - {{ val }}</li>
+                    {% endfor %}
+                </ul>
+            </li>
+        {% endfor %}
+    </ul>
+
+{% endblock %}
