@@ -11,6 +11,10 @@ from django.contrib import admin
 
 class PostAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
+    search_fields = [
+        'writer__username', 'writer__first_name', 'writer_last_name',
+        'klass__title', 'klass__school_name', 'description'
+    ]
     list_display = ('type', 'title', 'writer', 'klass', 'create_date', 'seen_count')
 
     fieldsets = (
