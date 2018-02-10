@@ -15,6 +15,6 @@ psql --pset=format=unaligned -c "GRANT ALL PRIVILEGES ON DATABASE hamclassy TO h
 ./manage.py set_profile_image
 
 
-echo "from apps.user.models import User; User.objects.create_superuser('admin', 'BorhanHamclassy');" | python manage.py shell
+echo "from apps.user.models import User; User.objects.create_superuser('admin', 'password');" | python manage.py shell
 echo "- Create SuperUser Successful"
 
