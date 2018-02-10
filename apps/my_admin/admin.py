@@ -85,18 +85,18 @@ class MyAdminSite(AdminSite):
                     ("تعداد اولیا", User.objects.filter(is_parent=True, create_date__gt=last_week).count()),
                     ("تعداد دانش آموزان", User.objects.filter(is_student=True, create_date__gt=last_week).count()),
                 ])),
-                ("کاربران افزوده شده در دو هفته اخیر", OrderedDict({
+                ("کاربران افزوده شده در دو هفته اخیر", OrderedDict([
                     ("تعداد کل کاربران", User.objects.filter(create_date__gt=last_two_week).count()),
                     ("تعداد معلم ها", User.objects.filter(is_teacher=True, create_date__gt=last_two_week).count()),
                     ("تعداد اولیا", User.objects.filter(is_parent=True, create_date__gt=last_two_week).count()),
                     ("تعداد دانش آموزان", User.objects.filter(is_student=True, create_date__gt=last_two_week).count()),
-                })),
-                ("کاربران افزوده شده در ماه اخیر", OrderedDict({
+                ])),
+                ("کاربران افزوده شده در ماه اخیر", OrderedDict([
                     ("تعداد کل کاربران", User.objects.filter(create_date__gt=last_month).count()),
                     ("تعداد معلم ها", User.objects.filter(is_teacher=True, create_date__gt=last_month).count()),
                     ("تعداد اولیا", User.objects.filter(is_parent=True, create_date__gt=last_month).count()),
                     ("تعداد دانش آموزان", User.objects.filter(is_student=True, create_date__gt=last_month).count()),
-                })),
+                ])),
             ]),
         )
         return render(request, 'my_admin/user_report.html', context=context)
@@ -138,23 +138,23 @@ class MyAdminSite(AdminSite):
                 ("تعداد پوشه های  نشر یافته", Post.objects.filter(type='A').count()),
             ]),
 
-            new_post=OrderedDict({
-                "کل مطالب": OrderedDict([
+            new_post=OrderedDict([
+                ("کل مطالب", OrderedDict([
                     ("هفته اخیر", Post.objects.filter(create_date__gt=last_week).count()),
                     ("دو هفته اخیر", Post.objects.filter(create_date__gt=last_two_week).count()),
                     ("ماه اخیر", Post.objects.filter(create_date__gt=last_month).count()),
-                ]),
-                "داستان ها": OrderedDict({
+                ])),
+                ("داستان ها", OrderedDict([
                     ("هفته اخیر", Post.objects.filter(type='S', create_date__gt=last_week).count()),
                     ("دو هفته اخیر", Post.objects.filter(type='S', create_date__gt=last_two_week).count()),
                     ("ماه اخیر", Post.objects.filter(type='S', create_date__gt=last_month).count()),
-                }),
-                "پوشه ها": OrderedDict({
+                ])),
+                ("پوشه ها", OrderedDict([
                     ("هفته اخیر", Post.objects.filter(type='A', create_date__gt=last_week).count()),
                     ("دو هفته اخیر", Post.objects.filter(type='A', create_date__gt=last_two_week).count()),
                     ("ماه اخیر", Post.objects.filter(type='A', create_date__gt=last_month).count()),
-                }),
-            }),
+                ])),
+            ]),
 
         )
 
