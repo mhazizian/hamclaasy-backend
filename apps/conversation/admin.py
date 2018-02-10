@@ -11,6 +11,10 @@ from django.contrib import admin
 
 class ConversationAdmin(admin.ModelAdmin):
     date_hierarchy = 'last_message_time'
+    search_fields = [
+        'teacher__username', 'teacher__first_name', 'teacher__last_name',
+        'parent__username', 'parent__first_name', 'parent__last_name'
+    ]
     list_display = ('detail_link', 'teacher', 'parent', 'message_count', 'last_message_time')
 
     readonly_fields = (
@@ -38,6 +42,7 @@ class ConversationAdmin(admin.ModelAdmin):
             ),
         }),
     )
+
     # parent.short_description = 'پیام های این مکالمه(پایم های آبی رنگ مربوط به معلم هستند)'
 
     def messages(self, obj):
@@ -94,6 +99,7 @@ class ConversationAdmin(admin.ModelAdmin):
 
 class MessageAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
+    search_fields = ['sender__username', 'sender__last_name', 'sender__first_name', 'text']
     list_display = ('conversation', 'text', 'create_date', 'sender')
 
     readonly_fields = (
