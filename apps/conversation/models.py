@@ -148,10 +148,11 @@ class Message(models.Model):
 
         notification.send_message_to_user(
             user=audience,
-            title=self.text,
+            title="پیام جدید",
             data={
-                "key": "NewMessage",
                 # TODO : write all notification keys in one place
+                "key": "NewMessage",
+                "text": self.text,
                 "sender": {
                     "id": self.sender_id,
                     "first_name": self.sender.first_name,
@@ -159,7 +160,8 @@ class Message(models.Model):
                     "link": self.sender.image_link
                 },
                 "file": file_data,
-                "conversation_id": self.conversation_id
+                "conversation_id": self.conversation_id,
+                # "icon": self.sender.image_link
             }
         )
 
