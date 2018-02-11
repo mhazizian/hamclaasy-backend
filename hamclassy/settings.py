@@ -192,8 +192,8 @@ BACKTORY_STORAGE_SERVE_PREFIX = 'http://storage.backtory.com/hamclassy'
 
 AUTHORIZATION_TOKEN_CRYPTO_KEY = os.environ.get('AUTHORIZATION_TOKEN_CRYPTO_KEY')
 
-ANDROID_FORCE_UPDATE = bool(os.environ.get('ANDROID_FORCE_UPDATE', False))
-ANDROID_LATEST_VERSION = float(os.environ.get('ANDROID_LATEST_VERSION', '1.5'))
+ANDROID_FORCE_UPDATE = False
+ANDROID_LATEST_VERSION = float(os.environ.get('ANDROID_LATEST_VERSION', '2.3'))
 ANDROID_DOWNLOAD_LINK = os.environ.get(
     'ANDROID_DOWNLOAD_LINK',
     'http://hamclassy.ir/app/hamclassy.apk'
