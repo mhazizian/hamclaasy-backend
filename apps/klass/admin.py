@@ -10,7 +10,7 @@ from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
 class ClassAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = [
-        'owner__username', 'owner__last_name', 'owner__first_name'
+        'owner__username', 'owner__last_name', 'owner__first_name',
         'title', 'school_name', 'invite_code'
     ]
     list_display = (
