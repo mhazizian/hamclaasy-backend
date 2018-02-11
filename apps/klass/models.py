@@ -12,6 +12,7 @@ from utils import exc
 from utils.common import dict_fetchall
 from .managers import ClassManager
 from .raw_queries import get_student_info_raw_query
+from utils import notification
 
 
 class ClassJoinMethod(Enum):
@@ -250,6 +251,29 @@ class ClassStudentMembershipRequest(models.Model):
     request_date = models.DateTimeField(default=timezone.now)
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
 
+    def send_notification(self):
+        notification.send_message_to_user(
+            user=self.klass.owner,
+            title="درخواست عضویت در کلاس",
+            data={
+                # TODO : write all notification keys in one place
+                "key": "JoinClassRequest",
+                "student": {
+                    "id": self.student_id,
+                    "first_name": self.student.first_name,
+                    "last_name": self.student.last_name,
+                    "link": self.student.image_link
+                },
+                "class": {
+                    "id": self.klass_id,
+                    "school_name": self.klass.school_name,
+                    "title": self.klass.title,
+                    "grade": self.klass.grade_caption,
+                    "image": self.klass.image_link
+                }
+            }
+        )
+
     @classmethod
     def create(cls, student, klass, join_method):
         class_student_request = ClassStudentMembershipRequest(
@@ -258,6 +282,9 @@ class ClassStudentMembershipRequest(models.Model):
             join_method=join_method,
         )
         class_student_request.save()
+        class_student_request.send_notification()
+
+        return class_student_request
 
     class Meta:
         db_table = 'klass_class_student_membership_request'
