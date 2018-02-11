@@ -5,6 +5,7 @@ from django.db import models
 from apps.file.models import File
 from apps.user.models import User
 from utils import exc
+from utils import notification
 
 
 def get_empty_dic():
@@ -14,7 +15,7 @@ def get_empty_dic():
 class MessageManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, sender, conversation, text=None, file_uuid=None, **extra_fields):
+    def create(self, sender, conversation, text=None, file_uuid=None, send_notification=True, **extra_fields):
         if (not text) and (not file_uuid):
             raise exc.CreateMessageNoDataException
 
@@ -33,6 +34,10 @@ class MessageManager(models.Manager):
 
         message.save(using=self._db)
         conversation.add_message(message=message)
+
+        if send_notification:
+            message.send_notification()
+
         return message
 
 
@@ -128,10 +133,40 @@ class Message(models.Model):
             return True
         return False
 
+    def send_notification(self):
+        audience = self.conversation.teacher
+        if self.conversation.teacher_id == self.sender_id:
+            audience = self.conversation.parent
+
+        if self.file:
+            file_data = {
+                "orig_name": self.file.orig_name,
+                "link": self.file.link
+            }
+        else:
+            file_data = None
+
+        notification.send_message_to_user(
+            user=audience,
+            title=self.text,
+            data={
+                "key": "NewMessage",
+                # TODO : write all notification keys in one place
+                "sender": {
+                    "id": self.sender_id,
+                    "first_name": self.sender.first_name,
+                    "last_name": self.sender.last_name,
+                    "link": self.sender.image_link
+                },
+                "file": file_data,
+                "conversation_id": self.conversation_id
+            }
+        )
+
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,
                              file_uuid=None, create_date=None,
-                             force_first_message=False):
+                             force_first_message=False, send_notification=True):
         message = cls(
             text=text,
             sender=sender,
@@ -159,5 +194,8 @@ class Message(models.Model):
         conversation.add_message(message)
         message.conversation = conversation
         message.save()
+
+        if send_notification:
+            message.send_notification()
 
         return message
