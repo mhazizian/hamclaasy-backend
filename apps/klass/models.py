@@ -131,7 +131,7 @@ class Class(models.Model):
     @property
     def caption(self):
         if self.title:
-            return self.title
+            return (self.school_name or '') + " ، " + self.title
         return self.school_name + " ، " + self.grade_caption
 
     def update_parents_list(self):
