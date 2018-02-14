@@ -1,17 +1,17 @@
-from fabric.api import *
+from fabric.api import env, run, cd, local
 
 host = 'backend@195.201.13.227'
 env.hosts = [host]
-project_root = '/home/backend/www/hamclaasy-backend'
+env.project_root = '/home/backend/www/hamclaasy-backend'
 
 
 def pull(*args):
-    with cd(project_root):
+    with cd(env.project_root):
         run('git pull origin master')
 
 
 def reset():
-    run('touch {}/reload'.format(project_root))
+    run('touch {}/reload'.format(env.project_root))
 
 
 def pull_in_server():
@@ -22,3 +22,9 @@ def pull_in_server():
 def deploy():
     local("git push origin master")
     pull_in_server()
+
+
+def test():
+    env.user = 'hamclassy'
+    env.hosts = ['hamclassy@82.102.12.207']
+    env.project_root = '/home/hamclassy/www/hamclaasy-backend'
