@@ -44,6 +44,17 @@ class MulticastNotification(models.Model):
         db_table = 'notification_multicast_notification'
         ordering = ['-create_date']
 
+    @classmethod
+    def create(cls, creator, title, query_filter, icon=None, image=None):
+        mcn = cls(
+            creator=creator,
+            title=title,
+            query_filter=query_filter,
+            icon=icon,
+            image=image
+        )
+        mcn.save()
+        return mcn
+
     def __str__(self):
         return self.title
-

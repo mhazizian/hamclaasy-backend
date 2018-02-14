@@ -1,8 +1,10 @@
+import json
 from collections import OrderedDict
 from datetime import timedelta
 
 from django.db.models import Count
-from django.shortcuts import render
+from django.http import HttpResponse
+from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.contrib.admin import AdminSite
 from django.contrib import admin
@@ -14,6 +16,12 @@ from apps.post.models import Post
 from apps.user.models import User
 from apps.notification.models import MulticastNotification
 from apps.notification.apps import NotificationConfig
+
+from django.contrib.auth.models import Permission, Group
+from oauth2_provider.models import AccessToken, RefreshToken, Application, Grant
+from fcm_django.models import FCMDevice
+
+from utils import exc
 
 yesterday = timezone.now() - timedelta(hours=24)
 last_week = timezone.now() - timedelta(days=7)
@@ -41,18 +49,19 @@ class MyAdminSite(AdminSite):
 
     def get_app_list(self, request):
         app_list = super(MyAdminSite, self).get_app_list(request)
-        for app in app_list:
-            if app['app_label'] == NotificationConfig.name:
-                for model in app['models']:
-                    if model['object_name'] == MulticastNotification.__name__:
-                        app['models'].append(
-                            {
-                                "name": "ارسال اعلانات گروهی",
-                                "object_name": "ارسال اعلانات گروهی",
-                                "admin_url": reverse('admin:send-multicast-notification'),
-                                "perms": {'add': True, 'change': False, "delete": False}
-                            }
-                        )
+
+        perm = Permission.objects.get(codename="add_multicastnotification")
+        if request.user.has_perm(perm):
+            for app in app_list:
+                if app['app_label'] == NotificationConfig.name:
+                    app['models'].append(
+                        {
+                            "name": "ارسال اعلانات گروهی",
+                            "object_name": "ارسال اعلانات گروهی",
+                            "admin_url": reverse('admin:send-multicast-notification'),
+                            "perms": {'add': True, 'change': False, "delete": False}
+                        }
+                    )
 
         app_list.append(
             {
@@ -182,18 +191,47 @@ class MyAdminSite(AdminSite):
 
     def send_multicast_notification_view(self, request):
         if request.method == "GET":
+            context = OrderedDict(
+                self.each_context(request),
+                title=self.index_title,
+                grade_choices=GRADE_CHOICES
+            )
             return render(
                 request,
                 'my_admin/send_multicast_notifications.html',
-                context={"grade_choices": GRADE_CHOICES}
+                context=context
             )
+
+        if request.method == "POST":
+            query_filter = {}
+
+            if not ('users' in request.POST):
+                raise exc.ParametersIsNotValidException
+
+            query_filter['all'] = request.POST['users'] == 'all'
+            query_filter['contacts'] = dict(
+                teacher='contacts_teacher' in request.POST,
+                parent='contacts_parent' in request.POST,
+                gender__male='contacts_male' in request.POST,
+                gender__female='contacts_female' in request.POST,
+            )
+            query_filter['classes'] = dict(
+                grade=request.POST['classes_grade'],
+                gender__male='classes_male' in request.POST,
+                gender__female='classes_female' in request.POST,
+            )
+            query_filter['school'] = request.POST['school_name']
+
+            mcn = MulticastNotification.create(
+                creator=request.user,
+                title=request.POST['title'],
+                query_filter=query_filter
+            )
+
+            return redirect('/admin/notification/multicastnotification/{}/change/'.format(mcn.id))
 
 
 admin_site = MyAdminSite()
-
-from django.contrib.auth.models import Permission, Group
-from oauth2_provider.models import AccessToken, RefreshToken, Application, Grant
-from fcm_django.models import FCMDevice
 
 # django_admin app
 admin_site.register(Group)

@@ -12,9 +12,12 @@
 {% block breadcrumbs %}{% endblock %}
 
 {% block content %}
+
+
     <h2>ساخت و ارسال اعلانات گروهی</h2><br>
-    <form>
-        <input type="text" name="title" placeholder="متن اعلان"><br><br>
+    <form action="{% url 'admin:send-multicast-notification' %}" method="post">{% csrf_token %}
+        <textarea name="title" placeholder="متن اعلان" rows="4" cols="50" ></textarea>
+        <br><br>
 
         <h3>انتخاب کاربران:</h3>
 
@@ -97,11 +100,14 @@
             ___________________________________________________________________________
             <br>
             <li>
-                <label for="school_name">&nbsp;نام مدرسه </label>
+
+                <label for="school_name"><h3>انتخاب مردسه:</h3></label>
                 <input type="text" name="school_name" placeholder="نام مدرسه" id="school_name">
             </li>
 
         </ul>
+
+        <input type="submit" value="ارسال درخواست">
 
     </form>
 
