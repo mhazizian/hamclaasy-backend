@@ -230,6 +230,9 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.save()
 
     def __str__(self):
+        if self.first_name == '' and self.last_name == '' and self.username == '':
+            return '<no name>'
+
         if self.first_name == '' and self.last_name == '':
             return self.username or ''
         return (self.first_name or '') + ' ' + (self.last_name or '')
