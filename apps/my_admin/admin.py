@@ -5,12 +5,15 @@ from django.db.models import Count
 from django.shortcuts import render
 from django.utils import timezone
 from django.contrib.admin import AdminSite
+from django.contrib import admin
 from django.conf.urls import url
 from django.urls import reverse
 
-from apps.klass.models import Class, ClassStudentMembership
+from apps.klass.models import Class, ClassStudentMembership, GRADE_CHOICES
 from apps.post.models import Post
 from apps.user.models import User
+from apps.notification.models import MulticastNotification
+from apps.notification.apps import NotificationConfig
 
 yesterday = timezone.now() - timedelta(hours=24)
 last_week = timezone.now() - timedelta(days=7)
@@ -28,11 +31,29 @@ class MyAdminSite(AdminSite):
             url(r'^report/user/$', self.admin_view(self.user_report), name="user_report"),
             url(r'^report/class/$', self.admin_view(self.class_report), name="class_report"),
             url(r'^report/post/$', self.admin_view(self.post_report), name="post_report"),
+            url(
+                r'^notification/send-multicast-notification/$',
+                self.admin_view(self.send_multicast_notification_view),
+                name="send-multicast-notification"
+            ),
         ]
         return my_urls + urls
 
     def get_app_list(self, request):
         app_list = super(MyAdminSite, self).get_app_list(request)
+        for app in app_list:
+            if app['app_label'] == NotificationConfig.name:
+                for model in app['models']:
+                    if model['object_name'] == MulticastNotification.__name__:
+                        app['models'].append(
+                            {
+                                "name": "ارسال اعلانات گروهی",
+                                "object_name": "ارسال اعلانات گروهی",
+                                "admin_url": reverse('admin:send-multicast-notification'),
+                                "perms": {'add': True, 'change': False, "delete": False}
+                            }
+                        )
+
         app_list.append(
             {
                 "name": "آمارهای سایت همکلاسی",
@@ -159,6 +180,14 @@ class MyAdminSite(AdminSite):
 
         return render(request, 'my_admin/post_report.html', context=context)
 
+    def send_multicast_notification_view(self, request):
+        if request.method == "GET":
+            return render(
+                request,
+                'my_admin/send_multicast_notifications.html',
+                context={"grade_choices": GRADE_CHOICES}
+            )
+
 
 admin_site = MyAdminSite()
 
@@ -170,8 +199,13 @@ from fcm_django.models import FCMDevice
 admin_site.register(Group)
 admin_site.register(Permission)
 
+
 # oauth2_provider app
-admin_site.register(AccessToken)
+class AccessTokenAdmin(admin.ModelAdmin):
+    search_fields = ['user__username', 'user__first_name', 'user__last_name', 'token']
+
+
+admin_site.register(AccessToken, AccessTokenAdmin)
 admin_site.register(RefreshToken)
 admin_site.register(Application)
 admin_site.register(Grant)

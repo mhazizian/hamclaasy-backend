@@ -1,0 +1,108 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static "admin/css/dashboard.css" %}"/>
+{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    <h2>ساخت و ارسال اعلانات گروهی</h2><br>
+    <form>
+        <input type="text" name="title" placeholder="متن اعلان"><br><br>
+
+        <h3>انتخاب کاربران:</h3>
+
+
+        <input type="radio" name="users" value="all" id="all_users">
+        <label for="all_users">&nbsp; انتخاب تمامی کاربران </label>
+
+        <br>
+
+
+        <input type="radio" name="users" value="else" id="select_else">
+        <label for="select_else">&nbsp; سایر </label>
+
+        <br>
+
+        <ul>
+            <li>
+                <h3>انتخاب مخاطبان:</h3>
+                <ul>
+                    <li>
+                        <input type="checkbox" name="contacts_teacher" value="1" id="contacts_teacher">
+                        <label for="contacts_teacher">&nbsp; معلم ها</label>
+                    </li>
+
+
+                    <li>
+                        <input type="checkbox" name="contacts_parent" value="1" id="contacts_parent">
+                        <label for="contacts_parent">&nbsp; اولیا ها</label>
+                    </li>
+                    <li>
+                        <h3>انتخاب جنسیت:</h3>
+                        <ul>
+
+                            <li>
+                                <input type="checkbox" name="contacts_male" value="1" id="contacts_male">
+                                <label for="contacts_male">&nbsp; آقایان</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" name="contacts_female" value="1" id="contacts_female">
+                                <label for="contacts_female">&nbsp;با نوان </label>
+
+                            </li>
+                        </ul>
+                    </li>
+
+                </ul>
+
+            </li>
+
+            ___________________________________________________________________________
+            <br>
+            <li>
+                <h3>انتخاب کلاس:</h3>
+                <ul>
+                    <li>
+                        <h3>انتخاب جنسیت:</h3>
+                        <ul>
+                            <li>
+
+                                <input type="checkbox" name="classes_male" value="1" id="classes_male">
+                                <label for="classes_male">&nbsp;پسرونه </label>
+                            </li>
+                            <li>
+                                <input type="checkbox" name="classes_female" value="1" id="classes_female">
+                                <label for="classes_female">&nbsp;دخترونه </label>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+
+                        <label for="classes_grade">&nbsp;پایه </label>
+                        <select name="classes_grade" id="classes_grade">
+                            {% for key, val in grade_choices %}
+                                <option value="{{ key }}"> {{ val }} </option>
+                            {% endfor %}
+                        </select>
+                    </li>
+                </ul>
+            </li>
+            ___________________________________________________________________________
+            <br>
+            <li>
+                <label for="school_name">&nbsp;نام مدرسه </label>
+                <input type="text" name="school_name" placeholder="نام مدرسه" id="school_name">
+            </li>
+
+        </ul>
+
+    </form>
+
+{% endblock %}
