@@ -4,10 +4,11 @@ from django.core.management.base import BaseCommand
 
 from apps.file import public_files
 from apps.file.models import File
+from apps.user.models import User
 
 
 class Command(BaseCommand):
-    help = "Update public files"
+    help = "Update public data"
 
     def update_public_files(self):
         image_lists = [
@@ -54,6 +55,18 @@ class Command(BaseCommand):
 
         print('- Load Group Permission Successful')
 
+    def create_report_user(self):
+        if not User.objects.filter(username="admin_report").exists():
+            user = User.objects.create_user(
+                username="admin_report",
+                password="password",
+                is_staff=True,
+            )
+            user.groups.add(Group.objects.get(name="report_permission"))
+
+        print('- Load admin_report user')
+
     def handle(self, *args, **options):
         self.update_public_files()
         self.create_report_permission()
+        self.create_report_user()
