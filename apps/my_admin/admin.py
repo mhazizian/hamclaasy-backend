@@ -220,7 +220,9 @@ class MyAdminSite(AdminSite):
                 gender__male='classes_male' in request.POST,
                 gender__female='classes_female' in request.POST,
             )
-            query_filter['school'] = request.POST['school_name']
+            query_filter['school'] = dict(
+                name=request.POST['school_name']
+            )
 
             mcn = MulticastNotification.create(
                 creator=request.user,
