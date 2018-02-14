@@ -60,6 +60,7 @@ class Command(BaseCommand):
             user = User.objects.create_user(
                 username="admin_report",
                 password="password",
+                is_active=True,
                 is_staff=True,
             )
             user.groups.add(Group.objects.get(name="report_permission"))
