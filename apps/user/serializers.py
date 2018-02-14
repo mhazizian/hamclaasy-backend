@@ -54,8 +54,6 @@ class ChildSerializer(BaseUserSerializer):
         return instance
 
 
-
-
 class UserSerializer(BaseUserSerializer):
     image_uuid = serializers.CharField(write_only=True)
 
@@ -85,7 +83,7 @@ class UserSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
-            'mobile', 'is_teacher', 'is_parent', 'image_uuid'
+            'mobile', 'is_teacher', 'is_parent', 'image_uuid', 'is_busy'
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
 
@@ -94,7 +92,7 @@ class ProfileSerializer(BaseUserSerializer):
     class Meta:
         model = User
         fields = BaseUserSerializer.Meta.fields + (
-            'mobile', 'is_teacher', 'is_parent'
+            'mobile', 'is_teacher', 'is_parent', 'is_busy'
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
 
@@ -105,7 +103,7 @@ class SignUpSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ('id', 'mobile', 'password', 'first_name', 'last_name',
-                  'gender', 'is_teacher', 'is_parent', 'code', 'image_link')
+                  'gender', 'is_teacher', 'is_parent', 'code', 'image_link', 'is_busy')
         read_only_fields = ('image_link',)
         extra_kwargs = {'password': {'write_only': True}}
 

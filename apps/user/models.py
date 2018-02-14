@@ -78,6 +78,8 @@ class User(PermissionsMixin, AbstractBaseUser):
     is_parent = models.BooleanField(default=False)
     is_student = models.BooleanField(default=False)
 
+    is_busy = models.BooleanField(default=False)
+
     objects = UserManager()
 
     EMAIL_FIELD = 'email'
@@ -166,7 +168,7 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     @classmethod
     def signup(cls, mobile, password, code, first_name=None, last_name=None,
-               gender=None, is_teacher=False, is_parent=False):
+               gender=None, is_teacher=False, is_parent=False, is_busy=False):
 
         normalized_mobile = normalize_mobile(mobile)
         activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code)
@@ -180,7 +182,8 @@ class User(PermissionsMixin, AbstractBaseUser):
             last_name=last_name,
             gender=gender,
             is_teacher=is_teacher,
-            is_parent=is_parent
+            is_parent=is_parent,
+            is_busy=is_busy,
         )
 
         # Mark ActivationCode as used
