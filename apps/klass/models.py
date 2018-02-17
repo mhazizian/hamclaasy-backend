@@ -212,7 +212,7 @@ class Class(models.Model):
     def inc_post_count_for_parents(self, post_type):
         # TODO : move to background.
         parents = []
-        for student in self.students:
+        for student in self.students.all():
             if student.parent and not (student.parent in parents):
                 parents.append(student.parent)
 
