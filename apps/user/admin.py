@@ -31,7 +31,7 @@ class UserAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = ['username', 'first_name', 'last_name']
     list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
-                    'is_student', 'create_date')
+                    'is_student', 'new_items_count', 'create_date')
 
     fieldsets = (
         (None, {
