@@ -37,7 +37,7 @@ class UserAdmin(admin.ModelAdmin):
         (None, {
             'fields': (
                 'username', 'first_name', 'last_name',
-                'gender', 'mobile', 'email', 'create_date', 'last_login',
+                'gender', 'mobile', 'create_date', 'last_login',
                 'is_teacher', 'is_parent', 'is_student', 'image_view',
             )
         }),
@@ -60,7 +60,9 @@ class UserAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
             'fields': (
                 'id', 'is_active', 'is_staff', 'is_superuser',
-                'has_new_password', 'groups', 'image', '_parent', 'user_permissions'
+                'has_new_password', 'groups', 'image', '_parent', 'user_permissions', 'email',
+                'is_busy', 'new_story_count', 'new_announcement_count', 'new_message_count',
+                'new_join_class_request_count'
             ),
         }),
     )
