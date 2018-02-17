@@ -1,11 +1,11 @@
 from rest_framework import serializers
 
 from apps.conversation.models import Conversation, Message
-from apps.user.serializers import BaseUserSerializer
+from apps.user.serializers import BaseUserSerializer, BaseUserSerializerWithBusyStatus
 
 
 class ConversationSerializer(serializers.ModelSerializer):
-    teacher = BaseUserSerializer(many=False, read_only=True)
+    teacher = BaseUserSerializerWithBusyStatus(many=False, read_only=True)
     parent = BaseUserSerializer(many=False, read_only=True)
     unread_count = serializers.SerializerMethodField(read_only=True)
 

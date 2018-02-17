@@ -15,6 +15,13 @@ class BaseUserSerializer(serializers.ModelSerializer):
         read_only_fields = ('image_link',)
 
 
+class BaseUserSerializerWithBusyStatus(BaseUserSerializer):
+    class Meta:
+        model = get_user_model()
+        fields = BaseUserSerializer.Meta.fields + ('is_busy',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('is_busy',)
+
+
 class ChildSerializer(BaseUserSerializer):
     image_uuid = serializers.CharField(write_only=True, default=None)
 
