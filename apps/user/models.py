@@ -80,6 +80,11 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     is_busy = models.BooleanField(default=False)
 
+    new_story_count = models.PositiveSmallIntegerField(default=0)
+    new_announcement_count = models.PositiveSmallIntegerField(default=0)
+    new_message_count = models.PositiveSmallIntegerField(default=0)
+    new_join_class_request_count = models.PositiveSmallIntegerField(default=0)
+
     objects = UserManager()
 
     EMAIL_FIELD = 'email'
@@ -98,6 +103,11 @@ class User(PermissionsMixin, AbstractBaseUser):
         if self.is_student:
             return self._parent
         raise exc.UserShouldBeStudentException(False)
+
+    @property
+    def new_items_count(self):
+        return self.new_announcement_count + self.new_story_count +\
+               self.new_message_count + self.new_join_class_request_count
 
     @property
     def roles(self):

@@ -152,7 +152,15 @@ class Post(models.Model):
         if PostUserActivity.objects.filter(post=self, user=user).exists():
             return PostUserActivity.objects.get(post=self, user=user)
         else:
-            return PostUserActivity.create(user, self)
+            res = PostUserActivity.create(user, self)
+
+            if self.type == 'S':
+                user.new_story_count -= 1
+            elif self.type == 'A':
+                user.new_announcement_count -= 1
+            user.save()
+
+            return res
 
     def delete(self, **kwargs):
         for file in self.files.all():

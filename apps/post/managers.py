@@ -29,4 +29,6 @@ class PostManager(models.Manager):
         except File.DoesNotExist:
             raise exc.FileNotFoundException
 
-        return self._create_post(title, description, type, files, **extra_fields)
+        post = self._create_post(title, description, type, files, **extra_fields)
+        post.klass.inc_post_count_for_parents(post.type)
+        return post

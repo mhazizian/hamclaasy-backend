@@ -160,6 +160,10 @@ class Class(models.Model):
             request_date=request_obj.request_date,
         )
         request_obj.delete()
+
+        self.owner.new_join_class_request_count -= 1
+        self.owner.save()
+
         student.update_joined_classes_list()
         self.update_parents_list()
 
@@ -179,6 +183,9 @@ class Class(models.Model):
 
         request_obj.delete()
 
+        self.owner.new_join_class_request_count -= 1
+        self.owner.save()
+
     def join_klass_request(self, student, join_method):
         if not student.is_student:
             raise exc.UserIsNotStudentException
@@ -193,11 +200,31 @@ class Class(models.Model):
             join_method=join_method,
         )
 
+        self.owner.new_join_class_request_count += 1
+        self.owner.save()
+
     def get_students_info(self):
         raw_query = get_student_info_raw_query(self.id)
         cursor = connection.cursor()
         cursor.execute(raw_query)
         return dict_fetchall(cursor)
+
+    def inc_post_count_for_parents(self, post_type):
+        # TODO : move to background.
+        parents = []
+        for student in self.students:
+            if student.parent and not (student.parent in parents):
+                parents.append(student.parent)
+
+        for parent in parents:
+            if post_type == 'S':
+                parent.new_story_count += 1
+            elif post_type == 'A':
+                parent.new_announcement_count += 1
+            parent.save()
+
+
+
 
     @staticmethod
     def add_student_request(invite_code, student, class_join_method):
