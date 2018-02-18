@@ -9,7 +9,8 @@ from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSeria
 from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
-from apps.user.permissions import ClassPermission, ClassOwnerPermission, ParentPermission
+from apps.user.permissions import ClassPermission, ClassOwnerPermission, ParentPermission, EditBadgePermission, \
+    TeacherPermission
 from utils import exc
 
 
@@ -48,6 +49,14 @@ class ClassBadgeList(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         klass = self.get_klass_as_admin()
         serializer.save(klass=klass, creator=self.request.user)
+
+
+class BadgeDetail(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = (TeacherPermission, EditBadgePermission)
+    serializer_class = BadgeSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'badge_id'
+    queryset = Badge.objects.all()
 
 
 class ClassBadgeForParentList(generics.ListCreateAPIView):

@@ -248,3 +248,16 @@ class ParentChildPermission(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)
+
+
+class EditBadgePermission(permissions.BasePermission):
+    """
+    Object-level permission for class badges
+    """
+
+    @classmethod
+    def has_perm(cls, user, badge):
+        return ClassOwnerPermission.has_perm(user, badge.klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
