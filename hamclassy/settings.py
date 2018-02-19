@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # external apps
+    'django_extensions',
     'rest_framework',
     'oauth2_provider',
     'fcm_django',
@@ -97,6 +98,10 @@ REST_FRAMEWORK = {
 FCM_DJANGO_SETTINGS = {
     "FCM_SERVER_KEY": os.environ.get('HAMCLASSY_FCM_SERVER_KEY')
 }
+
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://hamclassy:hamclassy@localhost:5672/hamclassy_vhost')
+CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localhost')
+# CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'db+sqlite:///results.sqlite')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -178,7 +183,7 @@ MEDIA_ROOT = os.environ.get('HAMCLASSY_MEDIA_ROOT',
                             os.path.join(BASE_DIR, 'media'))
 MEDIA_URL = os.environ.get('HAMCLASSY_MEDIA_URL', '/media/')
 
-DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 100 * 1024 * 1024  # MB
 
 BACKTORY_AUTHENTICATION_ID = '5a3ba2f0e4b01a2811282807'
 BACKTORY_AUTHENTICATION_MASTER_KEY = os.environ.get('BACKTORY_AUTHENTICATION_MASTER_KEY')
@@ -193,7 +198,7 @@ BACKTORY_STORAGE_SERVE_PREFIX = 'http://storage.backtory.com/hamclassy'
 AUTHORIZATION_TOKEN_CRYPTO_KEY = os.environ.get('AUTHORIZATION_TOKEN_CRYPTO_KEY')
 
 ANDROID_FORCE_UPDATE = False
-ANDROID_LATEST_VERSION = float(os.environ.get('ANDROID_LATEST_VERSION', '2.3'))
+ANDROID_LATEST_VERSION = float(os.environ.get('ANDROID_LATEST_VERSION', '2.4'))
 ANDROID_DOWNLOAD_LINK = os.environ.get(
     'ANDROID_DOWNLOAD_LINK',
     'http://hamclassy.ir/app/hamclassy.apk'

@@ -12,6 +12,7 @@ def pull(*args):
 
 def reset():
     run('touch {}/reload'.format(env.project_root))
+    run('sudo /etc/init.d/hamclassy-worker restart')
 
 
 def pull_in_server():

@@ -8,4 +8,8 @@ pycrypto==2.6.1
 git+https://github.com/olucurious/PyFCM.git
 fcm-django==0.2.13
 Fabric3==1.13.1.post1
+celery==4.1.0
+redis==2.10.6
+django-extensions==1.9.9
+bpython==0.17.1
 
