@@ -83,7 +83,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     new_story_count = models.PositiveSmallIntegerField(default=0)
     new_announcement_count = models.PositiveSmallIntegerField(default=0)
     new_message_count = models.PositiveSmallIntegerField(default=0)
-    new_join_class_request_count = models.PositiveSmallIntegerField(default=0)
+    # new_join_class_request_count = models.PositiveSmallIntegerField(default=0)
 
     objects = UserManager()
 
@@ -107,7 +107,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     @property
     def new_items_count(self):
         return self.new_announcement_count + self.new_story_count +\
-               self.new_message_count + self.new_join_class_request_count
+               self.new_message_count
 
     @property
     def roles(self):

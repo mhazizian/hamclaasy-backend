@@ -91,11 +91,11 @@ class UserSerializer(BaseUserSerializer):
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
             'mobile', 'is_teacher', 'is_parent', 'image_uuid', 'is_busy',
-            'new_join_class_request_count', 'new_message_count',
+            'new_message_count',
             'new_announcement_count', 'new_story_count', 'new_items_count'
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + (
-            'mobile', 'new_join_class_request_count', 'new_message_count',
+            'mobile', 'new_message_count',
             'new_announcement_count', 'new_story_count', 'new_items_count'
         )
 
@@ -105,11 +105,10 @@ class ProfileSerializer(BaseUserSerializer):
         model = User
         fields = BaseUserSerializer.Meta.fields + (
             'mobile', 'is_teacher', 'is_parent', 'is_busy',
-            'new_join_class_request_count', 'new_message_count',
-            'new_announcement_count', 'new_story_count', 'new_items_count'
+            'new_message_count', 'new_announcement_count', 'new_story_count', 'new_items_count'
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + (
-            'mobile', 'new_join_class_request_count', 'new_message_count',
+            'mobile', 'new_message_count',
             'new_announcement_count', 'new_story_count', 'new_items_count'
         )
 

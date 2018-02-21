@@ -153,9 +153,6 @@ class Class(models.Model):
         )
         request_obj.delete()
 
-        self.owner.new_join_class_request_count -= 1
-        self.owner.save()
-
         student.update_joined_classes_list()
         self.update_parents_list()
 
@@ -175,9 +172,6 @@ class Class(models.Model):
 
         request_obj.delete()
 
-        self.owner.new_join_class_request_count -= 1
-        self.owner.save()
-
     def join_klass_request(self, student, join_method):
         if not student.is_student:
             raise exc.UserIsNotStudentException
@@ -191,9 +185,6 @@ class Class(models.Model):
             klass=self,
             join_method=join_method,
         )
-
-        self.owner.new_join_class_request_count += 1
-        self.owner.save()
 
     def get_students_info(self):
         raw_query = get_student_info_raw_query(self.id)
