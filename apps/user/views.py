@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model, logout
 
 from rest_framework import permissions, status, generics
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -9,7 +10,7 @@ from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
-    ChildSerializer
+    ChildSerializer, UnreadCountSerializer
 from .models import User, ActivationCode, MobileResetCode
 
 
@@ -178,3 +179,14 @@ class ChildesDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = User.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'child_id'
+
+
+class UnreadCountView(generics.RetrieveAPIView):
+    """
+    Get user's unread counts
+    """
+    permission_classes = (IsAuthenticated,)
+    serializer_class = UnreadCountSerializer
+
+    def get_object(self):
+        return self.request.user
