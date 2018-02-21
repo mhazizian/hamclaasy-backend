@@ -156,6 +156,11 @@ class Class(models.Model):
         student.update_joined_classes_list()
         self.update_parents_list()
 
+        if student._parent:
+            student._parent.new_story_count += self.posts.filter(type='S').count()
+            student._parent.new_announcement_count += self.posts.filter(type='A').count()
+            student._parent.save()
+
         Message.create_first_message(
             text=self.welcome_message,
             parent_id=student._parent_id,

@@ -83,7 +83,6 @@ class User(PermissionsMixin, AbstractBaseUser):
     new_story_count = models.PositiveSmallIntegerField(default=0)
     new_announcement_count = models.PositiveSmallIntegerField(default=0)
     new_message_count = models.PositiveSmallIntegerField(default=0)
-    # new_join_class_request_count = models.PositiveSmallIntegerField(default=0)
 
     objects = UserManager()
 
