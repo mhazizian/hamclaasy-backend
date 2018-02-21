@@ -50,9 +50,9 @@ GRADE_CHOICES = (
     ('SE', "سایر"),
 )
 
-SCHOOL_NAME_CHOICES = (
-    ('S1', 'سراج'),
-)
+GRADE_CHOICES_CAPTION = {}
+for grade in GRADE_CHOICES:
+    GRADE_CHOICES_CAPTION[grade[0]] = grade[1]
 
 
 class Class(models.Model):
@@ -114,15 +114,7 @@ class Class(models.Model):
 
     @property
     def grade_caption(self):
-        for grade in GRADE_CHOICES:
-            if grade[0] == self.grade:
-                return grade[1]
-
-    @property
-    def school_name_caption(self):
-        for school in SCHOOL_NAME_CHOICES:
-            if school[0] == self.school_name:
-                return school[1]
+        return GRADE_CHOICES_CAPTION[self.grade]
 
     @property
     def welcome_message(self):
@@ -222,9 +214,6 @@ class Class(models.Model):
             elif post_type == 'A':
                 parent.new_announcement_count += 1
             parent.save()
-
-
-
 
     @staticmethod
     def add_student_request(invite_code, student, class_join_method):
