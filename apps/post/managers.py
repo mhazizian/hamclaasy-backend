@@ -2,6 +2,7 @@ from django.db import models
 
 from apps.file.models import File
 from utils import exc
+from .tasks import announce_new_post_to_audience
 
 
 class PostManager(models.Manager):
@@ -30,5 +31,5 @@ class PostManager(models.Manager):
             raise exc.FileNotFoundException
 
         post = self._create_post(title, description, type, files, **extra_fields)
-        post.klass.inc_post_count_for_parents(post.type)
+        announce_new_post_to_audience(post)
         return post

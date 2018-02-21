@@ -197,20 +197,6 @@ class Class(models.Model):
         cursor.execute(raw_query)
         return dict_fetchall(cursor)
 
-    def inc_post_count_for_parents(self, post_type):
-        # TODO : move to background.
-        parents = []
-        for student in self.students.all():
-            if student.parent and not (student.parent in parents):
-                parents.append(student.parent)
-
-        for parent in parents:
-            if post_type == 'S':
-                parent.new_story_count += 1
-            elif post_type == 'A':
-                parent.new_announcement_count += 1
-            parent.save()
-
     @staticmethod
     def add_student_request(invite_code, student, class_join_method):
         try:
