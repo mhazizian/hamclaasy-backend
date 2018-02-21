@@ -5,7 +5,7 @@ from django.db import models
 from apps.file.models import File
 from apps.user.models import User
 from utils import exc
-from utils import notification
+from apps.notification import tasks as notification
 
 
 def get_empty_dic():
