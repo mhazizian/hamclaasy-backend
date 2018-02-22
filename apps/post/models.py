@@ -4,8 +4,9 @@ from django.utils.translation import ugettext_lazy as _
 
 from apps.file.models import File
 from apps.post.managers import PostManager
+from apps.post.tasks import reduce_post_unread_count
 from apps.user.models import User
-from apps.klass.models import Class
+# from apps.klass.models import Class
 
 from django.contrib.postgres.fields import ArrayField, JSONField
 
@@ -60,7 +61,7 @@ class Post(models.Model):
         related_query_name='written_post',
     )
     klass = models.ForeignKey(
-        Class,
+        'klass.Class',
         related_name='posts',
         on_delete=models.CASCADE
     )
@@ -153,13 +154,7 @@ class Post(models.Model):
             return PostUserActivity.objects.get(post=self, user=user)
         else:
             res = PostUserActivity.create(user, self)
-
-            if self.type == 'S':
-                user.new_story_count -= 1
-            elif self.type == 'A':
-                user.new_announcement_count -= 1
-            user.save()
-
+            reduce_post_unread_count(post=self, user=user)
             return res
 
     def delete(self, **kwargs):

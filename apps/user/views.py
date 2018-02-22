@@ -10,7 +10,7 @@ from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
-    ChildSerializer, UnreadCountSerializer
+    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer
 from .models import User, ActivationCode, MobileResetCode
 
 
@@ -186,7 +186,18 @@ class UnreadCountView(generics.RetrieveAPIView):
     Get user's unread counts
     """
     permission_classes = (IsAuthenticated,)
-    serializer_class = UnreadCountSerializer
+    serializer_class = UserUnreadCountSerializer
 
     def get_object(self):
         return self.request.user
+
+
+class ChildUnreadCountView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Get child's unread counts
+    """
+    permission_classes = (ParentChildPermission,)
+    serializer_class = ChildUnreadCountSerializer
+    queryset = User.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'child_id'

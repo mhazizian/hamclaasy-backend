@@ -5,6 +5,11 @@ from fcm_django.models import FCMDevice
 
 @shared_task
 def announce_new_post_to_audience(post):
+    announce_new_post_to_parents(post)
+    announce_new_post_to_students(post)
+
+
+def announce_new_post_to_parents(post):
     klass = post.klass
 
     parents = []
@@ -19,3 +24,34 @@ def announce_new_post_to_audience(post):
             parent.new_announcement_count += 1
 
         parent.save()
+
+
+def announce_new_post_to_students(post):
+    klass = post.klass
+
+    for student in klass.students.all():
+        if post.type == 'S':
+            student.new_story_count += 1
+        if post.type == 'A':
+            student.new_announcement_count += 1
+
+        student.save()
+
+
+@shared_task
+def reduce_post_unread_count(post, user):
+    klass_id = post.klass_id
+
+    if post.type == 'S':
+        user.new_story_count -= 1
+    if post.type == 'A':
+        user.new_announcement_count -= 1
+    user.save()
+
+    for child in user.childes.all():
+        if child.joined_classes.filter(id=klass_id).exists():
+            if post.type == 'S':
+                child.new_story_count -= 1
+            if post.type == 'A':
+                child.new_announcement_count -= 1
+            child.save()

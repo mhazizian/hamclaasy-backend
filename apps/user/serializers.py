@@ -27,8 +27,8 @@ class ChildSerializer(BaseUserSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = BaseUserSerializer.Meta.fields + ('image_uuid',)
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields
+        fields = BaseUserSerializer.Meta.fields + ('image_uuid', 'new_story_count', 'new_announcement_count',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('new_story_count', 'new_announcement_count',)
 
     def create(self, validated_data):
         parent = validated_data['parent']
@@ -140,7 +140,13 @@ class StudentSerializer(BaseUserSerializer):
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('parent',)
 
 
-class UnreadCountSerializer(serializers.ModelSerializer):
+class UserUnreadCountSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('new_story_count', 'new_announcement_count', 'new_message_count')
+
+
+class ChildUnreadCountSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('new_story_count', 'new_announcement_count',)

@@ -7,6 +7,7 @@ from django.db import connection
 
 from apps.conversation.models import Message
 from apps.file.models import File
+from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.user.models import User
 from utils import exc
 from utils.common import dict_fetchall
@@ -156,10 +157,7 @@ class Class(models.Model):
         student.update_joined_classes_list()
         self.update_parents_list()
 
-        if student._parent:
-            student._parent.new_story_count += self.posts.filter(type='S').count()
-            student._parent.new_announcement_count += self.posts.filter(type='A').count()
-            student._parent.save()
+        announce_class_posts_to_new_student(klass=self, student=student)
 
         Message.create_first_message(
             text=self.welcome_message,
