@@ -199,6 +199,7 @@ AUTHORIZATION_TOKEN_CRYPTO_KEY = os.environ.get('AUTHORIZATION_TOKEN_CRYPTO_KEY'
 
 ANDROID_FORCE_UPDATE = False
 ANDROID_LATEST_VERSION = float(os.environ.get('ANDROID_LATEST_VERSION', '2.4'))
+ANDROID_MIN_VALID_VERSION = float(os.environ.get('ANDROID_MIN_VALID_VERSION', '1.5'))
 ANDROID_DOWNLOAD_LINK = os.environ.get(
     'ANDROID_DOWNLOAD_LINK',
     'http://hamclassy.ir/app/hamclassy.apk'

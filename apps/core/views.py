@@ -140,6 +140,7 @@ class InitialView(APIView):
             'is_parent': user.is_parent,
 
             'android_force_update': settings.ANDROID_FORCE_UPDATE,
+            'android_min_valid_version': settings.ANDROID_MIN_VALID_VERSION,
             'android_latest_version': settings.ANDROID_LATEST_VERSION,
             'android_download_link': settings.ANDROID_DOWNLOAD_LINK
         }
