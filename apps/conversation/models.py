@@ -77,7 +77,7 @@ class Conversation(models.Model):
             self.teacher_unread_message_count = 0
             self.parent_unread_message_count += 1
 
-            self.parent.new_message_count += 1
+            self.parent.new_parent_message_count += 1
             self.parent.save()
 
             self.teacher_last_seen_date = message.create_date
@@ -85,7 +85,7 @@ class Conversation(models.Model):
             self.parent_unread_message_count = 0
             self.teacher_unread_message_count += 1
 
-            self.teacher.new_message_count += 1
+            self.teacher.new_teacher_message_count += 1
             self.teacher.save()
 
             self.parent_last_seen_date = message.create_date
@@ -99,7 +99,7 @@ class Conversation(models.Model):
         if user.id == self.teacher_id:
             self.teacher_last_seen_date = timezone.now()
 
-            self.teacher.new_message_count -= self.teacher_unread_message_count
+            self.teacher.new_teacher_message_count -= self.teacher_unread_message_count
             self.teacher.save()
 
             self.teacher_unread_message_count = 0
@@ -107,7 +107,7 @@ class Conversation(models.Model):
         if user.id == self.parent_id:
             self.parent_last_seen_date = timezone.now()
 
-            self.parent.new_message_count -= self.parent_unread_message_count
+            self.parent.new_parent_message_count -= self.parent_unread_message_count
             self.parent.save()
 
             self.parent_unread_message_count = 0

@@ -13,7 +13,9 @@ class Command(BaseCommand):
 
         # set all unread-counts to 0
         for user in User.objects.all():
-            user.new_message_count = 0
+            user.new_parent_message_count = 0
+            user.new_teacher_message_count = 0
+
             user.new_story_count = 0
             user.new_announcement_count = 0
 
@@ -22,9 +24,9 @@ class Command(BaseCommand):
         # reset unread-counts for conversations
         for user in User.objects.all():
             for conv in user.conversations_as_teacher.all():
-                user.new_message_count += conv.teacher_unread_message_count
+                user.new_teacher_message_count += conv.teacher_unread_message_count
             for conv in user.conversations_as_parent.all():
-                user.new_message_count += conv.parent_unread_message_count
+                user.new_parent_message_count += conv.parent_unread_message_count
 
             user.save()
 
