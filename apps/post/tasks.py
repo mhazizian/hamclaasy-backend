@@ -58,6 +58,7 @@ def reduce_post_unread_count(post, user):
 
 @shared_task
 def see_posts(post_ids, user):
+    # TODO : log result of task
     from apps.post.models import Post
     from apps.user.permissions import SeePostPermission
 
