@@ -106,7 +106,7 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     @property
     def new_items_count(self):
-        return self.new_announcement_count + self.new_story_count +\
+        return self.new_announcement_count + self.new_story_count + \
                self.new_parent_message_count + self.new_teacher_message_count
 
     @property
@@ -132,6 +132,16 @@ class User(PermissionsMixin, AbstractBaseUser):
         # TODO: Implement redis cashing for klass_list
         klass_list = [klass.id for klass in self.joined_classes.all()]
         return klass_list
+
+    @property
+    def joined_classes_teacher_list(self):
+        # TODO: Implement redis cashing for teacher_list
+        teacher_list = [klass.owner_id for klass in self.joined_classes.all()]
+        return teacher_list
+
+    def update_joined_classes_teacher_list(self):
+        # TODO: Implement redis cashing for teacher_list
+        pass
 
     def update_joined_classes_list(self):
         # TODO: Implement redis cashing for klass_list
