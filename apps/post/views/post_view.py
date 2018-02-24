@@ -14,6 +14,7 @@ class SeePost(GenericAPIView):
     if is_teacher return seen_count
     if is_parent return HTTP_204_NO_CONTENT
     """
+    # TODO: delete this endpoint
     permission_classes = (TeacherOrParentPermission, SeePostPermission,)
     # permission_classes = (TeacherPermission, SeePostPermission,)
 
