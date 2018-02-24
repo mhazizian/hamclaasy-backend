@@ -33,14 +33,14 @@ def normalize_mobile(mobile):
     Normalize the mobile number.
     """
     if not represents_int(mobile):
-        raise exc.MobileInvalidException(False)
+        raise exc.MobileInvalidException
 
     if len(mobile) == 11 and mobile[0] == '0':
         mobile = '98' + mobile[1:]
     if len(mobile) == 10 and mobile[0] == '9':
         mobile = '98' + mobile[:]
     if len(mobile) != 12 or (not mobile[:2] == '98'):
-        raise exc.MobileInvalidException(False)
+        raise exc.MobileInvalidException
     return mobile
 
 
