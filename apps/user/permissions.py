@@ -180,7 +180,8 @@ class SeePostPermission(permissions.BasePermission):
     it's parents
     """
 
-    def has_perm(self, post, user):
+    @classmethod
+    def has_perm(cls, post, user):
         return TeacherPostPermission.has_perm(user, post) \
                or ParentPostPermission.has_perm(user, post)
 
