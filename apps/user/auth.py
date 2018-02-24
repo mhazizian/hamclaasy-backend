@@ -13,27 +13,27 @@ class AuthBackend(object):
     """
 
     def authenticate(self, request, username=None, password=None, **kwargs):
-        try:
-            if represents_int(username):
-                try:
-                    username = normalize_mobile(username)
-                except exc.MobileInvalidException:
-                    return AnonymousUser
+        if represents_int(username):
+            try:
+                username = normalize_mobile(username)
+            except exc.MobileInvalidException:
+                return AnonymousUser
 
+        try:
             user = User.objects.get(username=username)
         except User.DoesNotExist:
             return AnonymousUser
+
+        if user.has_new_password:
+            hashed_pass = hash_password(user.create_date, password)
+            if user.password.encode() == hashed_pass and self.user_can_authenticate(user):
+                return user
+            return AnonymousUser
         else:
-            if user.has_new_password:
-                hashed_pass = hash_password(user.create_date, password)
-                if user.password.encode() == hashed_pass and self.user_can_authenticate(user):
-                    return user
-                return AnonymousUser
-            else:
-                if user.password == hashlib.md5(password).hexdigest():
-                    user._update_password(password)
-                    return user
-                return AnonymousUser
+            if user.password == hashlib.md5(password).hexdigest():
+                user._update_password(password)
+                return user
+            return AnonymousUser
 
     def user_can_authenticate(self, user):
         """
