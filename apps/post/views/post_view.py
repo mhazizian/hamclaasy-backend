@@ -1,10 +1,11 @@
 from rest_framework import generics, status
-from rest_framework.generics import GenericAPIView
+from rest_framework.generics import GenericAPIView, get_object_or_404
 from rest_framework.response import Response
 
 from apps.post.models import Post, MAX_LIKE_COUNT_FOR_USER
+from apps.post.tasks import see_posts
 from apps.user.permissions import SeePostPermission, TeacherOrParentPermission
-from ..serializers import AddEmojiSerializer, LikePostSerializer
+from ..serializers import AddEmojiSerializer, LikePostSerializer, SeePostSerializer
 
 
 class SeePost(GenericAPIView):
@@ -17,7 +18,6 @@ class SeePost(GenericAPIView):
     # permission_classes = (TeacherPermission, SeePostPermission,)
 
     queryset = Post.objects.all()
-
     lookup_field = 'id'
     lookup_url_kwarg = 'post_id'
 
@@ -27,6 +27,21 @@ class SeePost(GenericAPIView):
 
         return Response({'seen_count': post.seen_count}, status=status.HTTP_200_OK)
         # return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SeePostView(GenericAPIView):
+    permission_classes = (TeacherOrParentPermission,)
+    serializer_class = SeePostSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        post_ids = serializer.validated_data['post_ids']
+        # TODO: use delay()
+        see_posts(post_ids, request.user)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class AddEmojiPost(generics.CreateAPIView):

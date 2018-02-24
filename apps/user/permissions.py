@@ -180,9 +180,12 @@ class SeePostPermission(permissions.BasePermission):
     it's parents
     """
 
+    def has_perm(self, post, user):
+        return TeacherPostPermission.has_perm(user, post) \
+               or ParentPostPermission.has_perm(user, post)
+
     def has_object_permission(self, request, view, obj):
-        return TeacherPostPermission.has_perm(request.user, obj) \
-               or ParentPostPermission.has_perm(request.user, obj)
+        return self.has_perm(obj, request.user)
 
 
 class GroupAdminPermission(permissions.BasePermission):

@@ -1,6 +1,5 @@
 from __future__ import absolute_import, unicode_literals
 from celery import shared_task
-from fcm_django.models import FCMDevice
 
 
 @shared_task
@@ -55,3 +54,17 @@ def reduce_post_unread_count(post, user):
             if post.type == 'A':
                 child.new_announcement_count -= 1
             child.save()
+
+
+@shared_task
+def see_posts(post_ids, user):
+    from apps.post.models import Post
+    from apps.user.permissions import SeePostPermission
+
+    for post_id in post_ids:
+        try:
+            post = Post.objects.get(id=int(post_id))
+            if SeePostPermission.has_perm(post=post, user=user):
+                post.see(user)
+        except Post.DoesNotExist:
+            pass

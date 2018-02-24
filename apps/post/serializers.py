@@ -58,3 +58,7 @@ class AddEmojiSerializer(serializers.Serializer):
 
 class LikePostSerializer(serializers.Serializer):
     count = serializers.IntegerField(max_value=MAX_LIKE_COUNT_FOR_USER, required=True)
+
+
+class SeePostSerializer(serializers.Serializer):
+    post_ids = serializers.ListField(write_only=True, default=[])
