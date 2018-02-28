@@ -20,6 +20,7 @@ class Command(BaseCommand):
             user.new_announcement_count = 0
 
             user.save()
+        print('- Set all unread count to 0')
 
         # reset unread-counts for conversations
         for user in User.objects.all():
@@ -29,6 +30,7 @@ class Command(BaseCommand):
                 user.new_parent_message_count += conv.parent_unread_message_count
 
             user.save()
+        print('- Reset unread-counts for conversations')
 
         # reset unread-counts for students
         for klass in Class.objects.all():
@@ -42,6 +44,7 @@ class Command(BaseCommand):
                         if post.type == 'A':
                             student.new_announcement_count += 1
                 student.save()
+        print('- Reset unread-counts for students')
 
         # reset unread-counts for parents
         for parent in User.objects.filter(is_parent=True):
@@ -60,6 +63,7 @@ class Command(BaseCommand):
                             parent.new_announcement_count += 1
 
                 parent.save()
+        print('- Reset unread-counts for parents')
 
         print('- Reset all notification count Successful')
 
