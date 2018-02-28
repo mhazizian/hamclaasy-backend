@@ -14,101 +14,166 @@
 {% block content %}
 
 
+    <script>
+        function copyText(form) {
+            form.title.value = document.getElementById("notification_text").value;
+        }
+    </script>
+
     <h2>ساخت و ارسال اعلانات گروهی</h2><br>
-    <form action="{% url 'admin:send-multicast-notification' %}" method="post">{% csrf_token %}
-        <textarea name="title" placeholder="متن اعلان" rows="4" cols="50" ></textarea>
-        <br><br>
 
-        <h3>انتخاب کاربران:</h3>
+    <textarea id="notification_text" name="title" placeholder="متن اعلان" rows="4" cols="50"></textarea>
+    <br>
+
+    <div style="display: flex; flex-direction: row">
+        {#        All        #}
+        <div>
+            <h1 style="padding: 8px; margin: 8px;"> همه کاربران </h1>
+            <div style="border-radius: 5px; border: 1px gray solid; margin: 8px; padding: 8px;">
+                <form onsubmit="return copyText(this)" action="{% url 'admin:send-multicast-notification' %}"
+                      method="post">{% csrf_token %}
+                    <input type="hidden" name="users" value="all">
+                    <input type="hidden" name="title">
+                    <input type="submit" value="ارسال درخواست">
+                </form>
+            </div>
+        </div>
+
+        {#        Teacher        #}
+        <div>
+            <h1 style="padding: 8px; margin: 8px;"> انتخاب معلم </h1>
+
+            <div style="border-radius: 5px; border: 1px gray solid; margin: 8px; padding: 8px;">
+                <form onsubmit="return copyText(this)" action="{% url 'admin:send-multicast-notification' %}"
+                      method="post">{% csrf_token %}
+                    <input type="hidden" name="contacts_type" value="teacher">
+                    <input type="hidden" name="title">
+                    <h3>انتخاب جنسیت:</h3>
+                    <ul>
+
+                        <li>
+                            <input type="checkbox" name="contacts_male" value="1" id="contacts_male">
+                            <label for="contacts_male">&nbsp; آقایان</label>
+                        </li>
+                        <li>
+                            <input type="checkbox" name="contacts_female" value="1" id="contacts_female">
+                            <label for="contacts_female">&nbsp;با نوان </label>
+
+                        </li>
+                    </ul>
 
 
-        <input type="radio" name="users" value="all" id="all_users">
-        <label for="all_users">&nbsp; انتخاب تمامی کاربران </label>
+                    <h3>انتخاب کلاس:</h3>
+                    <ul>
+                        <li>
+                            <label for="classes_grade">&nbsp;جنسیت </label>
+                            <select name="classes_gender" id="classes_grade">
+                                <option value="all"> همه</option>
+                                {% for key, val in gender_choices %}
+                                    {% if key == "M" %}
+                                        <option value="{{ key }}"> پسرونه</option>
+                                    {% endif %}
+                                    {% if key == "F" %}
+                                        <option value="{{ key }}">دخترونه</option>
+                                    {% endif %}
+                                    {% if key == "B" %}
+                                        <option value="{{ key }}"> مختلط</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
 
-        <br>
+                        </li>
+                        <li>
+
+                            <label for="classes_grade">&nbsp;پایه </label>
+                            <select name="classes_grade" id="classes_grade">
+                                <option value="all"> همه کلاس ها</option>
+                                {% for key, val in grade_choices %}
+                                    <option value="{{ key }}"> {{ val }} </option>
+                                {% endfor %}
+                            </select>
+                        </li>
+                    </ul>
 
 
-        <input type="radio" name="users" value="else" id="select_else">
-        <label for="select_else">&nbsp; سایر </label>
+                    <label for="school_name"><h3>انتخاب مدرسه:</h3></label>
+                    <input type="text" name="school_name" placeholder="نام مدرسه" id="school_name">
+                    <br>
+                    <br>
+                    <br>
+                    <input style="width: 100%;" type="submit" value="ارسال درخواست">
+                </form>
+            </div>
+        </div>
 
-        <br>
+        {#        Parent        #}
+        <div>
+            <h1 style="padding: 8px; margin: 8px;"> انتخاب اولیا </h1>
+            <div style="border-radius: 5px; border: 1px gray solid; margin: 8px; padding: 8px;">
+                <form onsubmit="return copyText(this)" action="{% url 'admin:send-multicast-notification' %}"
+                      method="post">{% csrf_token %}
+                    <input type="hidden" name="contacts_type" value="parent">
+                    <input type="hidden" name="title">
 
-        <ul>
-            <li>
-                <h3>انتخاب مخاطبان:</h3>
-                <ul>
-                    <li>
-                        <input type="checkbox" name="contacts_teacher" value="1" id="contacts_teacher">
-                        <label for="contacts_teacher">&nbsp; معلم ها</label>
-                    </li>
+                    <h3>انتخاب جنسیت:</h3>
+                    <ul>
+
+                        <li>
+                            <input type="checkbox" name="contacts_male" value="1" id="contacts_male">
+                            <label for="contacts_male">&nbsp; آقایان</label>
+                        </li>
+                        <li>
+                            <input type="checkbox" name="contacts_female" value="1" id="contacts_female">
+                            <label for="contacts_female">&nbsp;با نوان </label>
+
+                        </li>
+                    </ul>
 
 
-                    <li>
-                        <input type="checkbox" name="contacts_parent" value="1" id="contacts_parent">
-                        <label for="contacts_parent">&nbsp; اولیا ها</label>
-                    </li>
-                    <li>
-                        <h3>انتخاب جنسیت:</h3>
-                        <ul>
+                    <h3>انتخاب کلاس:</h3>
+                    <ul>
+                        <li>
+                            <label for="classes_grade">&nbsp;جنسیت </label>
+                            <select name="classes_gender" id="classes_grade">
+                                <option value="all"> همه</option>
+                                {% for key, val in gender_choices %}
+                                    {% if key == "M" %}
+                                        <option value="{{ key }}"> پسرونه</option>
+                                    {% endif %}
+                                    {% if key == "F" %}
+                                        <option value="{{ key }}">دخترونه</option>
+                                    {% endif %}
+                                    {% if key == "B" %}
+                                        <option value="{{ key }}"> مختلط</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
 
-                            <li>
-                                <input type="checkbox" name="contacts_male" value="1" id="contacts_male">
-                                <label for="contacts_male">&nbsp; آقایان</label>
-                            </li>
-                            <li>
-                                <input type="checkbox" name="contacts_female" value="1" id="contacts_female">
-                                <label for="contacts_female">&nbsp;با نوان </label>
+                        </li>
+                        <li>
 
-                            </li>
-                        </ul>
-                    </li>
+                            <label for="classes_grade">&nbsp;پایه </label>
+                            <select name="classes_grade" id="classes_grade">
+                                <option value="all"> همه کلاس ها</option>
+                                {% for key, val in grade_choices %}
+                                    <option value="{{ key }}"> {{ val }} </option>
+                                {% endfor %}
+                            </select>
+                        </li>
+                    </ul>
 
-                </ul>
 
-            </li>
+                    <label for="school_name"><h3>انتخاب مدرسه:</h3></label>
+                    <input type="text" name="school_name" placeholder="نام مدرسه" id="school_name">
+                    <br>
+                    <br>
+                    <br>
+                    <input style="width: 100%;" type="submit" value="ارسال درخواست">
+                </form>
+            </div>
+        </div>
+    </div>
 
-            ___________________________________________________________________________
-            <br>
-            <li>
-                <h3>انتخاب کلاس:</h3>
-                <ul>
-                    <li>
-                        <h3>انتخاب جنسیت:</h3>
-                        <ul>
-                            <li>
 
-                                <input type="checkbox" name="classes_male" value="1" id="classes_male">
-                                <label for="classes_male">&nbsp;پسرونه </label>
-                            </li>
-                            <li>
-                                <input type="checkbox" name="classes_female" value="1" id="classes_female">
-                                <label for="classes_female">&nbsp;دخترونه </label>
-                            </li>
-                        </ul>
-                    </li>
-                    <li>
-
-                        <label for="classes_grade">&nbsp;پایه </label>
-                        <select name="classes_grade" id="classes_grade">
-                            {% for key, val in grade_choices %}
-                                <option value="{{ key }}"> {{ val }} </option>
-                            {% endfor %}
-                        </select>
-                    </li>
-                </ul>
-            </li>
-            ___________________________________________________________________________
-            <br>
-            <li>
-
-                <label for="school_name"><h3>انتخاب مردسه:</h3></label>
-                <input type="text" name="school_name" placeholder="نام مدرسه" id="school_name">
-            </li>
-
-        </ul>
-
-        <input type="submit" value="ارسال درخواست">
-
-    </form>
 
 {% endblock %}

@@ -11,7 +11,7 @@ from django.contrib import admin
 from django.conf.urls import url
 from django.urls import reverse
 
-from apps.klass.models import Class, ClassStudentMembership, GRADE_CHOICES
+from apps.klass.models import Class, ClassStudentMembership, GRADE_CHOICES, GENDER_CHOICES
 from apps.post.models import Post
 from apps.user.models import User
 from apps.notification.models import MulticastNotification
@@ -194,7 +194,8 @@ class MyAdminSite(AdminSite):
             context = OrderedDict(
                 self.each_context(request),
                 title=self.index_title,
-                grade_choices=GRADE_CHOICES
+                grade_choices=GRADE_CHOICES,
+                gender_choices=GENDER_CHOICES
             )
             return render(
                 request,
@@ -203,25 +204,19 @@ class MyAdminSite(AdminSite):
             )
 
         if request.method == "POST":
-            query_filter = {}
-
-            if not ('users' in request.POST):
-                raise exc.ParametersIsNotValidException
-
-            query_filter['all'] = request.POST['users'] == 'all'
-            query_filter['contacts'] = dict(
-                teacher='contacts_teacher' in request.POST,
-                parent='contacts_parent' in request.POST,
-                gender__male='contacts_male' in request.POST,
-                gender__female='contacts_female' in request.POST,
-            )
-            query_filter['classes'] = dict(
-                grade=request.POST['classes_grade'],
-                gender__male='classes_male' in request.POST,
-                gender__female='classes_female' in request.POST,
-            )
-            query_filter['school'] = dict(
-                name=request.POST['school_name']
+            query_filter = dict(
+                all=(request.POST.get('users', 'else') == 'all'),
+                contacts=dict(
+                    type=request.POST.get('contacts_type', 'all'),
+                    gender__male='contacts_male' in request.POST,
+                    gender__female='contacts_female' in request.POST,
+                ),
+                classes=dict(
+                    grade=request.POST.get('classes_grade', None),
+                    gender=request.POST.get('classes_gender', None),
+                ), school=dict(
+                    name=request.POST.get('school_name', '')
+                )
             )
 
             mcn = MulticastNotification.create(
@@ -229,6 +224,7 @@ class MyAdminSite(AdminSite):
                 title=request.POST['title'],
                 query_filter=query_filter
             )
+            mcn.send_notification()
 
             return redirect('/admin/notification/multicastnotification/{}/change/'.format(mcn.id))
 

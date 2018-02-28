@@ -3,6 +3,7 @@ from django.contrib.postgres.fields import JSONField
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
+from apps.notification.tasks import send_multicast_notification
 from apps.user.models import User
 
 
@@ -22,18 +23,16 @@ class MulticastNotification(models.Model):
     sample_filter = {
         "all": False,
         "contacts": {
-            "teacher": False,
-            "parent": True,
+            "type" : "parent"
             "gender__male": True,
             "gender__female": True,
         },
         "classes": {
             "grade": "E2",
-            "gender__male": True,
-            "gender__female": True,
+            "gender" : "all"
         },
         "school": {
-            "name": "سراج"
+            "name": "سراج" # '' for all schools
         }
     }
     '''
@@ -55,6 +54,9 @@ class MulticastNotification(models.Model):
         )
         mcn.save()
         return mcn
+
+    def send_notification(self):
+        send_multicast_notification(self)
 
     def __str__(self):
         return self.title
