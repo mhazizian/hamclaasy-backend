@@ -222,6 +222,7 @@ class MyAdminSite(AdminSite):
             mcn = MulticastNotification.create(
                 creator=request.user,
                 title=request.POST['title'],
+                body=request.POST['body'],
                 query_filter=query_filter
             )
             mcn.send_notification()

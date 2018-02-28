@@ -15,14 +15,16 @@
 
 
     <script>
-        function copyText(form) {
-            form.title.value = document.getElementById("notification_text").value;
+        function copyTitleText(form) {
+            form.title.value = document.getElementById("notification_title").value;
+            form.body.value = document.getElementById("notification_body").value;
         }
     </script>
 
     <h2>ساخت و ارسال اعلانات گروهی</h2><br>
 
-    <textarea id="notification_text" name="title" placeholder="متن اعلان" rows="4" cols="50"></textarea>
+    <textarea id="notification_title" name="title" placeholder="عنوان اعلان" rows="3" cols="30"></textarea>
+    <textarea id="notification_body" name="body" placeholder="متن اعلان" rows="4" cols="50"></textarea>
     <br>
 
     <div style="display: flex; flex-direction: row">
@@ -30,10 +32,11 @@
         <div>
             <h1 style="padding: 8px; margin: 8px;"> همه کاربران </h1>
             <div style="border-radius: 5px; border: 1px gray solid; margin: 8px; padding: 8px;">
-                <form onsubmit="return copyText(this)" action="{% url 'admin:send-multicast-notification' %}"
+                <form onsubmit="return copyTitleText(this)" action="{% url 'admin:send-multicast-notification' %}"
                       method="post">{% csrf_token %}
                     <input type="hidden" name="users" value="all">
                     <input type="hidden" name="title">
+                    <input type="hidden" name="body">
                     <input type="submit" value="ارسال درخواست">
                 </form>
             </div>
@@ -44,10 +47,11 @@
             <h1 style="padding: 8px; margin: 8px;"> انتخاب معلم </h1>
 
             <div style="border-radius: 5px; border: 1px gray solid; margin: 8px; padding: 8px;">
-                <form onsubmit="return copyText(this)" action="{% url 'admin:send-multicast-notification' %}"
+                <form onsubmit="return copyTitleText(this)" action="{% url 'admin:send-multicast-notification' %}"
                       method="post">{% csrf_token %}
                     <input type="hidden" name="contacts_type" value="teacher">
                     <input type="hidden" name="title">
+                    <input type="hidden" name="body">
                     <h3>انتخاب جنسیت:</h3>
                     <ul>
 
@@ -110,10 +114,11 @@
         <div>
             <h1 style="padding: 8px; margin: 8px;"> انتخاب اولیا </h1>
             <div style="border-radius: 5px; border: 1px gray solid; margin: 8px; padding: 8px;">
-                <form onsubmit="return copyText(this)" action="{% url 'admin:send-multicast-notification' %}"
+                <form onsubmit="return copyTitleText(this)" action="{% url 'admin:send-multicast-notification' %}"
                       method="post">{% csrf_token %}
                     <input type="hidden" name="contacts_type" value="parent">
                     <input type="hidden" name="title">
+                    <input type="hidden" name="body">
 
                     <h3>انتخاب جنسیت:</h3>
                     <ul>

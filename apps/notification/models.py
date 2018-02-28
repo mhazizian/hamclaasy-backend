@@ -18,6 +18,7 @@ class MulticastNotification(models.Model):
         blank=True
     )
     title = models.CharField(_('Notification title'), max_length=200)
+    body = models.CharField(_('Notification title'), max_length=600, null=True)
     query_filter = JSONField()
     '''
     sample_filter = {
@@ -44,10 +45,11 @@ class MulticastNotification(models.Model):
         ordering = ['-create_date']
 
     @classmethod
-    def create(cls, creator, title, query_filter, icon=None, image=None):
+    def create(cls, creator, title, body, query_filter, icon=None, image=None):
         mcn = cls(
             creator=creator,
             title=title,
+            body=body,
             query_filter=query_filter,
             icon=icon,
             image=image
