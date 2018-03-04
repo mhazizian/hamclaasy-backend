@@ -1,4 +1,4 @@
-from fabric.api import env, run, cd, local
+from fabric.api import env, run, cd, local, sudo
 
 host = 'backend@195.201.13.227'
 env.hosts = [host]
@@ -12,7 +12,7 @@ def pull(*args):
 
 def reset():
     run('touch {}/reload'.format(env.project_root))
-    run('sudo /etc/init.d/hamclassy-worker restart')
+    sudo('systemctl restart celery.service')
 
 
 def pull_in_server():
