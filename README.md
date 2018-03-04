@@ -11,34 +11,30 @@ backend.hamclassy.ir
 - PostgreSQL: file info and file storage database
 ```
 
-Install os requirements
-=======================
+## Install os requirements
 ```bash
 $ sudo apt-get install imagemagick
 $ sudo apt-get install exiftool
 ```
 
-Install python requirements
-===========================
+## Install python requirements
 ```bash
 $ pip install -r requirements.txt
 ```
 
-Update Database Data
-====================
+## Update Database Data
 ```bash
 $ python manage.py update_data 
 ```
 
-Starting celery worker process in development mode
-==================================================
+## Starting celery worker process in development mode
 ```bash
 $ celery -A hamclassy worker -l info
 ```
 
-Instructions of celery setup and running celery in production mode
-==================================================================
-# http://docs.celeryproject.org/en/latest/userguide/daemonizing.html
+## Instructions of celery setup and running celery in production mode
+Document: http://docs.celeryproject.org/en/latest/userguide/daemonizing.html
+
 ```
 1- install RabbitMQ
 2- install redis
@@ -50,6 +46,5 @@ Instructions of celery setup and running celery in production mode
 8- run `systemctl {start|stop|restart|status} celery.service`
 ```
 
-Run sudo command with no password
-=================================
-# https://askubuntu.com/a/443071/398553
+## Run sudo command with no password
+Document: https://askubuntu.com/a/443071/398553
