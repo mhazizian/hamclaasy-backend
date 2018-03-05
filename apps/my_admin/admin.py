@@ -1,9 +1,7 @@
-import json
 from collections import OrderedDict
 from datetime import timedelta
 
 from django.db.models import Count
-from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.contrib.admin import AdminSite
@@ -21,7 +19,6 @@ from django.contrib.auth.models import Permission, Group
 from oauth2_provider.models import AccessToken, RefreshToken, Application, Grant
 from fcm_django.models import FCMDevice
 
-from utils import exc
 
 yesterday = timezone.now() - timedelta(hours=24)
 last_week = timezone.now() - timedelta(days=7)
@@ -30,7 +27,7 @@ last_month = timezone.now() - timedelta(days=30)
 
 
 class MyAdminSite(AdminSite):
-    site_title = "مدیریت همکلاسی"
+    site_title = "مدیریت هم‌کلاسی"
     site_header = "مدیریت وبگاه هم‌کلاسی"
 
     def get_urls(self):
@@ -65,7 +62,7 @@ class MyAdminSite(AdminSite):
 
         app_list.append(
             {
-                "name": "آمارهای سایت همکلاسی",
+                "name": "آمارهای سایت هم کلاسی",
                 "app_label": "report",
                 "app_url": "#",
                 "has_module_perms": True,

@@ -18,6 +18,7 @@ urlpatterns = [
     url(r'^api/init/$', views.InitialView.as_view()),
     url(r'^api/oauth/token/$', views.TokenView.as_view()),
     url(r'^api/devices/', include(router.urls)),
+    url(r'^api/faq$', views.FAQList.as_view()),
 
     url(r'^backtory/download/$', views.backtory_download_webhook),
 ]

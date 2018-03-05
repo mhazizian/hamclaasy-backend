@@ -21,10 +21,12 @@ from oauth2_provider.views.mixins import OAuthLibMixin
 from oauthlib.oauth2.rfc6749.tokens import random_token_generator
 from urllib import parse
 
-from rest_framework import status, permissions
+from rest_framework import status, permissions, generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.models import FAQ
+from apps.core.serializers import FAQSerializer
 from apps.file.models import File
 from apps.user.permissions import has_class_permission
 from utils.aes_cipher import decrypt, encrypt
@@ -118,6 +120,16 @@ class TokenView(OAuthLibMixin, View):
         for k, v in headers.items():
             response[k] = v
         return response
+
+
+class FAQList(generics.ListAPIView):
+    """
+    List all of FAQs.
+    """
+    serializer_class = FAQSerializer
+
+    def get_queryset(self):
+        return FAQ.objects.order_by('order')
 
 
 class ProfileView(TemplateView):
