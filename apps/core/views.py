@@ -126,6 +126,7 @@ class FAQList(generics.ListAPIView):
     """
     List all of FAQs.
     """
+    permission_classes = (permissions.AllowAny,)
     serializer_class = FAQSerializer
 
     def get_queryset(self):
