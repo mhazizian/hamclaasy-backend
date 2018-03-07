@@ -39,8 +39,7 @@ class SeePostView(GenericAPIView):
         serializer.is_valid(raise_exception=True)
 
         post_ids = serializer.validated_data['post_ids']
-        # TODO: use delay()
-        see_posts(post_ids, request.user)
+        see_posts(post_ids, request.user.id)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
