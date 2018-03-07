@@ -85,6 +85,9 @@ class User(PermissionsMixin, AbstractBaseUser):
     new_parent_message_count = models.PositiveSmallIntegerField(default=0)
     new_teacher_message_count = models.PositiveSmallIntegerField(default=0)
 
+    site_first_time = models.BooleanField(default=True)
+    android_first_time = models.BooleanField(default=True)
+
     objects = UserManager()
 
     EMAIL_FIELD = 'email'
