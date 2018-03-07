@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
@@ -130,10 +130,12 @@ class Post(models.Model):
         user_activity = self._get_or_create_user_activity(user)
         _count = min(user_activity.like_count + count, MAX_LIKE_COUNT_FOR_USER) - user_activity.like_count
 
-        self.like_count += _count
-        user_activity.like_count += _count
+        with transaction.atomic():
+            post = Post.objects.select_for_update().get(id=self.id)
+            post.like_count += _count
+            post.save()
 
-        self.save()
+        user_activity.like_count += _count
         user_activity.save()
 
         return user_activity.like_count
