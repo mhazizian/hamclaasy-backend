@@ -48,3 +48,12 @@ Document: http://docs.celeryproject.org/en/latest/userguide/daemonizing.html
 
 ## Run sudo command with no password
 Document: https://askubuntu.com/a/443071/398553
+
+
+## ELK Document
+http://elk-docker.readthedocs.io
+
+```bash
+$ sudo docker start elk
+$ sudo /etc/init.d/filebeat start
+```
