@@ -54,7 +54,7 @@ def get_teacher_query_list(query_filter):
             if klass.gender == query_filter['classes']['gender']:
                 filter_dic['klass_gender'] = True
 
-            if klass.school_name.find(query_filter['school']['name']) != -1:
+            if klass.school_name and klass.school_name.find(query_filter['school']['name']) != -1:
                 filter_dic['school'] = True
 
     teacher_query_list = []
@@ -103,7 +103,7 @@ def get_parent_query_list(query_filter):
                 if klass.gender == query_filter['classes']['gender']:
                     filter_dic['klass_gender'] = True
 
-                if klass.school_name.find(query_filter['school']['name']) != -1:
+                if klass.school_name and klass.school_name.find(query_filter['school']['name']) != -1:
                     filter_dic['school'] = True
 
     parent_query_list = []
