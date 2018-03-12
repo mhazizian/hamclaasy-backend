@@ -12,6 +12,11 @@ def send_message_to_user(user, **kwargs):
         device.send_message(**kwargs)
 
 
+@shared_task
+def send_message_to_users(users, **kwargs):
+    FCMDevice.objects.filter(user__in=users).all().send_message(**kwargs)
+
+
 def get_teacher_query_list(query_filter):
     filter_context = dict(
         is_student=False,
