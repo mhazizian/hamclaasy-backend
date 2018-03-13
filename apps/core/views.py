@@ -155,6 +155,9 @@ class InitialView(APIView):
             'android_force_update': settings.ANDROID_FORCE_UPDATE,
             'android_min_valid_version': settings.ANDROID_MIN_VALID_VERSION,
             'android_latest_version': settings.ANDROID_LATEST_VERSION,
+
+            'android_min_valid_ver': settings.ANDROID_MIN_VALID_VER,
+            'android_latest_ver': settings.ANDROID_LATEST_VER,
             'android_download_link': settings.ANDROID_DOWNLOAD_LINK
         }
         return Response(data=response, status=status.HTTP_200_OK)
