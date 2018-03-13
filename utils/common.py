@@ -94,6 +94,36 @@ def save_file_to_media(input_file, user, is_public=False, klass=None):
     return file_obj
 
 
+def save_public_file_to_media(request):
+    from apps.file.models import File
+    fs = FileSystemStorage()
+
+    input_file = request.FILES['inputFile']
+
+    file_uuid = str(uuid4())
+
+    orig_filename, file_ext = splitext(basename(input_file.name))
+    directory_name = join(settings.MEDIA_ROOT, file_uuid)
+    filename = file_uuid + file_ext
+
+    filepath = join(directory_name, filename)
+    fs.save(filepath, input_file)
+
+    file_obj = File(
+        orig_name=filename,
+        uuid=file_uuid,
+        md5sum=get_md5sum(filepath),
+        filesize=get_filesize(filepath),
+        meta=get_meta_info(filepath),
+        is_public=True,
+        is_optimized=False,
+        creator=request.user
+    )
+
+    file_obj.save()
+    return file_obj
+
+
 def save_files_to_media(request, is_public=False, klass=None, conversation=None):
     from apps.file.models import File
     fs = FileSystemStorage()

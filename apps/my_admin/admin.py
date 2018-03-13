@@ -5,7 +5,7 @@ from django.db.models import Count
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.contrib.admin import AdminSite
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.conf.urls import url
 from django.urls import reverse
 
@@ -14,11 +14,14 @@ from apps.post.models import Post
 from apps.user.models import User
 from apps.notification.models import MulticastNotification
 from apps.notification.apps import NotificationConfig
+from apps.file.apps import FileConfig
 
 from django.contrib.auth.models import Permission, Group
 from oauth2_provider.models import AccessToken, RefreshToken, Application, Grant
 from fcm_django.models import FCMDevice
 
+from utils.backtory import upload_files
+from utils.common import save_public_file_to_media
 
 yesterday = timezone.now() - timedelta(hours=24)
 last_week = timezone.now() - timedelta(days=7)
@@ -36,11 +39,12 @@ class MyAdminSite(AdminSite):
             url(r'^report/user/$', self.admin_view(self.user_report), name="user_report"),
             url(r'^report/class/$', self.admin_view(self.class_report), name="class_report"),
             url(r'^report/post/$', self.admin_view(self.post_report), name="post_report"),
-            url(
-                r'^notification/send-multicast-notification/$',
+            url(r'^notification/send-multicast-notification/$',
                 self.admin_view(self.send_multicast_notification_view),
-                name="send-multicast-notification"
-            ),
+                name="send-multicast-notification"),
+            url(r'^file/upload-public-file/$',
+                self.admin_view(self.upload_public_file_view),
+                name="upload-public-file"),
         ]
         return my_urls + urls
 
@@ -56,6 +60,15 @@ class MyAdminSite(AdminSite):
                             "name": "ارسال اعلانات گروهی",
                             "object_name": "ارسال اعلانات گروهی",
                             "admin_url": reverse('admin:send-multicast-notification'),
+                            "perms": {'add': True, 'change': False, "delete": False}
+                        }
+                    )
+                elif app['app_label'] == FileConfig.name:
+                    app['models'].append(
+                        {
+                            "name": "ارسال فایل عمومی",
+                            "object_name": "ارسال فایل عمومی",
+                            "admin_url": reverse('admin:upload-public-file'),
                             "perms": {'add': True, 'change': False, "delete": False}
                         }
                     )
@@ -225,6 +238,27 @@ class MyAdminSite(AdminSite):
             mcn.send_notification()
 
             return redirect('/admin/notification/multicastnotification/{}/change/'.format(mcn.id))
+
+    def upload_public_file_view(self, request):
+        context = OrderedDict(
+            self.each_context(request),
+            title=self.index_title,
+        )
+
+        if request.method == "POST":
+            if not request.FILES:
+                messages.add_message(request, messages.WARNING, 'هیچ فایلی ارسال نشد')
+            else:
+                file_obj = save_public_file_to_media(request)
+                response = upload_files([file_obj], is_public=True)
+                messages.add_message(request, messages.INFO,
+                                     'فایل با موفقیت ارسال شد. کد فایل {}'.format(
+                                         response['saved_files_uuid'][0]
+                                     ))
+
+        return render(request,
+                      'my_admin/upload_public_file.html',
+                      context=context)
 
 
 admin_site = MyAdminSite()
