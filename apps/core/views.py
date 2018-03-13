@@ -165,6 +165,9 @@ class InitialView(APIView):
 
 @csrf_exempt
 def backtory_download_webhook(request):
+    # TODO: Remove this line
+    return JsonResponse(dict(accept=True))
+
     data = json.loads(request.body.decode("utf-8"))
     domain = data['domain']
     resource = data['resource']
