@@ -9,13 +9,13 @@
         {% csrf_token %}
         <div class="field required">
             <!--<label class="hamclassy-label">نام کاربری</label>-->
-            <input class="hamclassy-input ltr" name="{{ form.username.name }}" id="{{ form.username.auto_id }}"
-                   type="text" placeholder="Mobile. 0932*******">
+            <input class="hamclassy-input center ltr" name="{{ form.username.name }}" id="{{ form.username.auto_id }}"
+                   type="text" placeholder="موبایل">
         </div>
         <div class="field required">
             <!--<label class="hamclassy-label">کلمه عبور</label>-->
-            <input class="hamclassy-input ltr" name="{{ form.password.name }}" id="{{ form.password.auto_id }}"
-                   type="password" placeholder="Password">
+            <input class="hamclassy-input center ltr" name="{{ form.password.name }}" id="{{ form.password.auto_id }}"
+                   type="password" placeholder="رمز عبور">
         </div>
         <input type="hidden" name="next" value="{{ next }}"/>
         <input type="submit" value="ورود" class="hamclassy-button">
