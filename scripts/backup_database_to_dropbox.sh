@@ -8,7 +8,7 @@ backup_file_enc="/home/backend/Dropbox/hamclassy_database/"$time".sql.enc"
 
 pg_dump hamclassy > $backup_file
 
-openssl aes-256-cbc -a -salt -in $backup_file -out $backup_file_enc -pass pass:password
+openssl aes-256-cbc -a -salt -in $backup_file -out $backup_file_enc -pass pass:$DATABASE_BACKUP_ENCRIPTION_PASS
 
 rm -f $backup_file
 
