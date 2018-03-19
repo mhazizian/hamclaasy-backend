@@ -157,7 +157,7 @@ class Class(models.Model):
         student.update_joined_classes_list()
         self.update_parents_list()
 
-        announce_class_posts_to_new_student(klass=self, student=student)
+        announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
 
         Message.create_first_message(
             text=self.welcome_message,

@@ -7,7 +7,12 @@ from apps.user.models import User
 
 
 @shared_task
-def announce_class_posts_to_new_student(klass, student):
+def announce_class_posts_to_new_student(klass_id, student_id):
+    from apps.klass.models import Class
+
+    klass = Class.objects.get(id=klass_id)
+    student = User.objects.get(id=student_id)
+
     inc_student_parent_unread_count(klass, student)
     parent = student.parent
 
