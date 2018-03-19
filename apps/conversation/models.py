@@ -164,7 +164,7 @@ class Message(models.Model):
             file_data = None
 
         notification.send_message_to_user(
-            user=audience,
+            user_id=audience.id,
             title="پیام جدید",
             data={
                 # TODO : write all notification keys in one place

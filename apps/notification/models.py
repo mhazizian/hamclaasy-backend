@@ -58,7 +58,7 @@ class MulticastNotification(models.Model):
         return mcn
 
     def send_notification(self):
-        send_multicast_notification(self)
+        send_multicast_notification(self.id)
 
     def __str__(self):
         return self.title

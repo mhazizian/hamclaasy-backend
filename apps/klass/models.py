@@ -249,7 +249,7 @@ class ClassStudentMembershipRequest(models.Model):
 
     def send_notification(self):
         notification.send_message_to_user(
-            user=self.klass.owner,
+            user_id=self.klass.owner.id,
             title="درخواست عضویت در کلاس",
             data={
                 # TODO : write all notification keys in one place

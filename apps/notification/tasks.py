@@ -6,15 +6,12 @@ from apps.user.models import User
 
 
 @shared_task
-def send_message_to_user(user, **kwargs):
-    devices = FCMDevice.objects.filter(user=user).all()
-    for device in devices:
-        device.send_message(**kwargs)
-
+def send_message_to_user(user_id, **kwargs):
+    FCMDevice.objects.filter(user_id=user_id).all().send_message(**kwargs)
 
 @shared_task
-def send_message_to_users(users, **kwargs):
-    FCMDevice.objects.filter(user__in=users).all().send_message(**kwargs)
+def send_message_to_users(users_id, **kwargs):
+    FCMDevice.objects.filter(user_id__in=users_id).all().send_message(**kwargs)
 
 
 def get_teacher_query_list(query_filter):
@@ -123,7 +120,11 @@ def get_all_users_query_list(query_filter):
 
 
 @shared_task
-def send_multicast_notification(multicast_notification):
+def send_multicast_notification(multicast_notification_id):
+    from apps.notification.models import MulticastNotification
+
+    multicast_notification = MulticastNotification.objects.get(id=multicast_notification_id)
+
     user_list = []
     if multicast_notification.query_filter['contacts']['type'] == 'parent':
         user_list = get_parent_query_list(multicast_notification.query_filter)
@@ -134,12 +135,12 @@ def send_multicast_notification(multicast_notification):
     if multicast_notification.query_filter['contacts']['type'] == 'all':
         user_list = get_all_users_query_list(multicast_notification.query_filter)
 
-    for user in user_list:
-        send_message_to_user(
-            user=user,
-            title=multicast_notification.title,
-            body=multicast_notification.body,
-            data=dict(
-                key="SystemNotification"
-            )
+    users_id = [user.id for user in user_list]
+    send_message_to_users(
+        users_id=users_id,
+        title=multicast_notification.title,
+        body=multicast_notification.body,
+        data=dict(
+            key="SystemNotification"
         )
+    )

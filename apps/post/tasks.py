@@ -51,7 +51,7 @@ def announce_new_post_to_students(post):
 @shared_task
 def reduce_post_unread_count(post_id, user_id):
     from apps.post.models import Post
-    
+
     post = Post.objects.get(id=post_id)
     user = User.objects.get(id=user_id)
 
