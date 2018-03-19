@@ -31,5 +31,5 @@ class PostManager(models.Manager):
             raise exc.FileNotFoundException
 
         post = self._create_post(title, description, type, files, **extra_fields)
-        announce_new_post_to_audience(post)
+        announce_new_post_to_audience(post.id)
         return post

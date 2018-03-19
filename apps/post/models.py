@@ -156,7 +156,7 @@ class Post(models.Model):
             return PostUserActivity.objects.get(post=self, user=user)
         else:
             res = PostUserActivity.create(user, self)
-            reduce_post_unread_count(post=self, user=user)
+            reduce_post_unread_count(post_id=self.id, user_id=user.id)
             return res
 
     def delete(self, **kwargs):

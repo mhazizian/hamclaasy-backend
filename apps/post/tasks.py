@@ -4,8 +4,12 @@ from django.db import transaction
 from apps.user.models import User
 
 
+
 @shared_task
-def announce_new_post_to_audience(post):
+def announce_new_post_to_audience(post_id):
+    from apps.post.models import Post
+    post = Post.objects.get(id=post_id)
+
     announce_new_post_to_parents(post)
     announce_new_post_to_students(post)
 
@@ -45,7 +49,12 @@ def announce_new_post_to_students(post):
 
 
 @shared_task
-def reduce_post_unread_count(post, user):
+def reduce_post_unread_count(post_id, user_id):
+    from apps.post.models import Post
+    
+    post = Post.objects.get(id=post_id)
+    user = User.objects.get(id=user_id)
+
     klass_id = post.klass_id
 
     with transaction.atomic():
