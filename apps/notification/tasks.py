@@ -7,7 +7,12 @@ from apps.user.models import User
 
 @shared_task
 def send_message_to_user(user_id, **kwargs):
-    FCMDevice.objects.filter(user_id=user_id).all().send_message(**kwargs)
+    devices = FCMDevice.objects.filter(user_id=user_id).all()
+    for device in devices:
+        device.send_message(**kwargs)
+
+    # TODO : check why this type doesn't work properly
+    # FCMDevice.objects.filter(user_id=user_id).all().send_message(**kwargs)
 
 @shared_task
 def send_message_to_users(users_id, **kwargs):
@@ -135,12 +140,12 @@ def send_multicast_notification(multicast_notification_id):
     if multicast_notification.query_filter['contacts']['type'] == 'all':
         user_list = get_all_users_query_list(multicast_notification.query_filter)
 
-    users_id = [user.id for user in user_list]
-    send_message_to_users(
-        users_id=users_id,
-        title=multicast_notification.title,
-        body=multicast_notification.body,
-        data=dict(
-            key="SystemNotification"
+    for user in user_list:
+        send_message_to_user(
+            user_id=user.id,
+            title=multicast_notification.title,
+            body=multicast_notification.body,
+            data=dict(
+                key="SystemNotification"
+            )
         )
-    )
