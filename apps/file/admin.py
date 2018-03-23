@@ -5,7 +5,8 @@ from .models import File
 
 
 class FileAdmin(admin.ModelAdmin):
-    pass
+    date_hierarchy = 'create_date'
+    search_fields = ['uuid', 'creator__username']
 
 
 admin_site.register(File, FileAdmin)
