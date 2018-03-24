@@ -204,3 +204,9 @@ class UpdateStudentInfoDeniedPermission(AppException):
     code = 1042
     message = "با توجه به اینکه فرزند شما در کلاس هایی عضو هست، تغییر جنسیت امکان پذیر نیست."
     status = 403
+
+
+class CreatePostNoDataException(AppException):
+    code = 1043
+    message = "داستان و پوشه، باید حداقل یکی از عکس یا متن را دارا باشند"
+    status = 400

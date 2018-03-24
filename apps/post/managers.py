@@ -30,6 +30,9 @@ class PostManager(models.Manager):
         except File.DoesNotExist:
             raise exc.FileNotFoundException
 
+        if files == [] and (description == '' or description is None):
+            raise exc.CreatePostNoDataException
+
         post = self._create_post(title, description, type, files, **extra_fields)
         announce_new_post_to_audience(post.id)
         return post
