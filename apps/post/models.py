@@ -77,6 +77,10 @@ class Post(models.Model):
     objects = PostManager()
 
     @property
+    def klass_info(self):
+        return self.klass
+
+    @property
     def files_link(self):
         return [{
             'uuid': file.uuid,
