@@ -8,6 +8,19 @@ from .models import Class
 from apps.user.serializers import StudentSerializer, BaseUserSerializer
 
 
+class ClassBasicInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Class
+        fields = (
+            'id', 'title', 'school_name', 'grade',
+            'grade_caption', 'gender', 'image_link',
+        )
+        read_only_fields = (
+            'id', 'title', 'school_name', 'grade',
+            'grade_caption', 'gender', 'image_link',
+        )
+
+
 class TeacherClassSerializer(serializers.ModelSerializer):
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
