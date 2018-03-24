@@ -209,3 +209,6 @@ ANDROID_DOWNLOAD_LINK = os.environ.get(
     'ANDROID_DOWNLOAD_LINK',
     'http://hamclassy.ir/app/hamclassy.apk'
 )
+
+STORY_MAX_TEXT_LENGTH = os.environ.get('STORY_MAX_TEXT_LENGTH', 600)
+ANNOUNCEMENT_MAX_TEXT_LENGTH = os.environ.get('ANNOUNCEMENT_MAX_TEXT_LENGTH', 600)

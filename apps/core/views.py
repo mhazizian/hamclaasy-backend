@@ -158,7 +158,10 @@ class InitialView(APIView):
 
             'android_min_valid_ver': settings.ANDROID_MIN_VALID_VER,
             'android_latest_ver': settings.ANDROID_LATEST_VER,
-            'android_download_link': settings.ANDROID_DOWNLOAD_LINK
+            'android_download_link': settings.ANDROID_DOWNLOAD_LINK,
+
+            'story_max_text_length': settings.STORY_MAX_TEXT_LENGTH,
+            'announcement_max_text_length': settings.ANNOUNCEMENT_MAX_TEXT_LENGTH,
         }
         return Response(data=response, status=status.HTTP_200_OK)
 
