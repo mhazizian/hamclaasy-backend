@@ -8,15 +8,13 @@ class BasePostSerializer(serializers.ModelSerializer):
     writer = BaseUserSerializer(many=False, read_only=True)
     has_seen = serializers.SerializerMethodField(read_only=True)
     my_like_count = serializers.SerializerMethodField(read_only=True)
-    klass_info = ClassBasicInfoSerializer(read_only=True, many=False)
 
-    # TODO : remove 'klass' field after activating force_update
     class Meta:
         model = Post
         fields = (
-            'id', 'title', 'description', 'create_date', 'writer', 'klass', 'klass_info'
+            'id', 'title', 'description', 'create_date', 'writer', 'klass',
             'emoji_count', 'has_seen', 'files_link', 'my_like_count')
-        read_only_fields = ('id', 'create_date', 'writer', 'klass', 'klass_info'
+        read_only_fields = ('id', 'create_date', 'writer', 'klass',
                             'emoji_count', 'has_seen', 'my_like_count')
 
     def get_has_seen(self, post):
@@ -42,10 +40,13 @@ class TeacherPostSerializer(BasePostSerializer):
 
 
 class ParentPostSerializer(BasePostSerializer):
+    klass_info = ClassBasicInfoSerializer(read_only=True, many=False)
+
+    # TODO : remove 'klass' field after activating force_update
     class Meta:
         model = Post
-        fields = BasePostSerializer.Meta.fields
-        read_only_fields = BasePostSerializer.Meta.read_only_fields
+        fields = BasePostSerializer.Meta.fields + ('klass_info',)
+        read_only_fields = BasePostSerializer.Meta.read_only_fields + ('klass_info',)
 
 
 class StudentPostSerializer(BasePostSerializer):
