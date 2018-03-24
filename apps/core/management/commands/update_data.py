@@ -19,6 +19,7 @@ class Command(BaseCommand):
             public_files.class_images_male,
             public_files.class_images_female,
             public_files.badge_images,
+            public_files.removed_images,
         ]
         for image_list in image_lists:
             for item in image_list:
