@@ -13,4 +13,6 @@ urlpatterns = [
     url(r'^(?P<conversation_id>[0-9]+)/see/$', views.SeeConversaion.as_view()),
     url(r'^new-message/$', views.FirstMessage.as_view()),
 
+    url(r'^send-group-message/$', views.GroupMessage.as_view()),
+
 ]

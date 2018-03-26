@@ -16,7 +16,7 @@ class MessageManager(models.Manager):
     use_in_migrations = False
 
     def create(self, sender, conversation, text=None, file_uuid=None, send_notification=True, **extra_fields):
-        if (not text) and (not file_uuid):
+        if ((not text) or text == '') and (not file_uuid):
             raise exc.CreateMessageNoDataException
 
         message = self.model(

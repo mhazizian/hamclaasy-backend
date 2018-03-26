@@ -5,9 +5,9 @@ from rest_framework.response import Response
 from apps.conversation.models import Conversation, Message
 from apps.conversation.serializers import MessageSerializer, \
     FirstMessageCreateSerializer, FirstMessageGetSerializer, \
-    ConversationSerializer
+    ConversationSerializer, GroupMessageSerializer
 from apps.user.permissions import TeacherOrParentPermission, \
-    ConversationPermission, create_conversation_permission
+    ConversationPermission, create_conversation_permission, TeacherPermission
 
 
 class MessageList(generics.ListCreateAPIView):
@@ -83,4 +83,32 @@ class SeeConversaion(GenericAPIView):
     def post(self, request, *args, **kwargs):
         conversation = self.get_object()
         conversation.update_last_seen(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class GroupMessage(generics.CreateAPIView):
+    """
+    Send message to a list of parents
+    """
+    permission_classes = (TeacherPermission,)
+    serializer_class = GroupMessageSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        teacher = request.user
+
+        for parent_id in serializer.validated_data['parents_id']:
+            try:
+                conversation = Conversation.objects.get(parent_id=parent_id, teacher_id=teacher.id)
+
+                Message.objects.create(
+                    sender=teacher,
+                    conversation=conversation,
+                    text=serializer.validated_data['text'],
+                    file_uuid=serializer.validated_data['file_uuid'],
+                )
+            except Conversation.DoesNotExist:
+                pass
+
         return Response(status=status.HTTP_204_NO_CONTENT)

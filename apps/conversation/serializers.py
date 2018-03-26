@@ -52,3 +52,9 @@ class FirstMessageCreateSerializer(serializers.Serializer):
     file_uuid = serializers.CharField(write_only=True, allow_blank=True)
     teacher_id = serializers.IntegerField(required=True)
     parent_id = serializers.IntegerField(required=True)
+
+
+class GroupMessageSerializer(serializers.Serializer):
+    text = serializers.CharField(max_length=settings.MESSAGE_MAX_TEXT_LENGTH, default=None)
+    file_uuid = serializers.CharField(write_only=True, allow_blank=True, default=None)
+    parents_id = serializers.ListField(write_only=True)
