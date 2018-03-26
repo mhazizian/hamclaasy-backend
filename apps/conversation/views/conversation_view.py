@@ -8,6 +8,7 @@ from apps.conversation.serializers import MessageSerializer, \
     ConversationSerializer, GroupMessageSerializer
 from apps.user.permissions import TeacherOrParentPermission, \
     ConversationPermission, create_conversation_permission, TeacherPermission
+from utils import exc
 
 
 class MessageList(generics.ListCreateAPIView):
@@ -100,7 +101,7 @@ class GroupMessage(generics.CreateAPIView):
 
         for parent_id in serializer.validated_data['parents_id']:
             try:
-                conversation = Conversation.objects.get(parent_id=parent_id, teacher_id=teacher.id)
+                conversation = Conversation.objects.get(parent_id=int(parent_id), teacher_id=teacher.id)
 
                 Message.objects.create(
                     sender=teacher,
@@ -110,5 +111,7 @@ class GroupMessage(generics.CreateAPIView):
                 )
             except Conversation.DoesNotExist:
                 pass
+            except ValueError:
+                raise exc.ParametersIsNotValidException
 
         return Response(status=status.HTTP_204_NO_CONTENT)
