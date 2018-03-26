@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.conversation.models import Conversation, Message
 from apps.user.serializers import BaseUserSerializer, BaseUserSerializerWithBusyStatus
+from hamclassy import settings
 
 
 class ConversationSerializer(serializers.ModelSerializer):
@@ -47,7 +48,7 @@ class FirstMessageGetSerializer(MessageSerializer):
 
 
 class FirstMessageCreateSerializer(serializers.Serializer):
-    text = serializers.CharField(max_length=600, required=True)
+    text = serializers.CharField(max_length=settings.MESSAGE_MAX_TEXT_LENGTH, required=True)
     file_uuid = serializers.CharField(write_only=True, allow_blank=True)
     teacher_id = serializers.IntegerField(required=True)
     parent_id = serializers.IntegerField(required=True)

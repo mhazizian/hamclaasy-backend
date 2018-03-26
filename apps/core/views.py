@@ -162,6 +162,7 @@ class InitialView(APIView):
 
             'story_max_text_length': settings.STORY_MAX_TEXT_LENGTH,
             'announcement_max_text_length': settings.ANNOUNCEMENT_MAX_TEXT_LENGTH,
+            'message_max_text_length': settings.MESSAGE_MAX_TEXT_LENGTH,
         }
         return Response(data=response, status=status.HTTP_200_OK)
 
