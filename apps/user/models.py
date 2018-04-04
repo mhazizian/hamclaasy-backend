@@ -1,5 +1,4 @@
 import random
-from datetime import timedelta
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.password_validation import get_default_password_validators
 from django.contrib.auth.validators import UnicodeUsernameValidator
@@ -7,11 +6,12 @@ from django.core import validators
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
+from django.contrib.postgres.fields import JSONField
 
 from apps.file import public_files
 from apps.file.models import File
 from utils.common import get_random_5_digit
-from .managers import UserManager, AuthSmsManager, hash_password, normalize_mobile
+from .managers import UserManager, hash_password, normalize_mobile
 from utils.sms import sms_send
 from utils import exc
 
@@ -22,6 +22,26 @@ GENDER_CHOICES = (
 TEACHER_KEYWORD = "teacher"
 PARENT_KEYWORD = "parent"
 STUDENT_KEYWORD = "student"
+
+
+def get_default_user_guide_state():
+    DEFAULT_USER_GUIDE_STATE = {
+        'site-drawer': False,
+        'site-profile': False,
+        'site-teacher-class': False,
+        'site-teacher-dashboard': False,
+        'site-parent-class': False,
+        'site-parent-dashboard': False,
+
+        'android-drawer': False,
+        'android-profile': False,
+        'android-teacher-class': False,
+        'android-teacher-dashboard': False,
+        'android-parent-class': False,
+        'android-parent-dashboard': False,
+    }
+
+    return DEFAULT_USER_GUIDE_STATE
 
 
 class User(PermissionsMixin, AbstractBaseUser):
@@ -85,8 +105,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     new_parent_message_count = models.PositiveSmallIntegerField(default=0)
     new_teacher_message_count = models.PositiveSmallIntegerField(default=0)
 
-    site_first_time = models.BooleanField(default=False)
-    android_first_time = models.BooleanField(default=False)
+    user_guide_state = JSONField(default=get_default_user_guide_state)
 
     objects = UserManager()
 
@@ -183,6 +202,12 @@ class User(PermissionsMixin, AbstractBaseUser):
         )
         child.save()
         return child
+
+    def update_user_guide_state(self, intro_type, action):
+        if intro_type in self.user_guide_state:
+            self.user_guide_state[intro_type] = action
+        else:
+            raise exc.ParametersIsNotValidException
 
     @classmethod
     def already_registered(cls, mobile):
