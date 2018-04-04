@@ -105,7 +105,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     new_parent_message_count = models.PositiveSmallIntegerField(default=0)
     new_teacher_message_count = models.PositiveSmallIntegerField(default=0)
 
-    user_guide_state = JSONField(default=get_default_user_guide_state)
+    user_guide_seen_state = JSONField(default=get_default_user_guide_state)
 
     objects = UserManager()
 
@@ -204,8 +204,8 @@ class User(PermissionsMixin, AbstractBaseUser):
         return child
 
     def update_user_guide_state(self, intro_type, action):
-        if intro_type in self.user_guide_state:
-            self.user_guide_state[intro_type] = action
+        if intro_type in self.user_guide_seen_state:
+            self.user_guide_seen_state[intro_type] = action
         else:
             raise exc.ParametersIsNotValidException
 

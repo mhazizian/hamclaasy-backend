@@ -62,7 +62,7 @@ class UserAdmin(admin.ModelAdmin):
                 'id', 'is_active', 'is_staff', 'is_superuser',
                 'has_new_password', 'groups', 'image', '_parent', 'user_permissions', 'email',
                 'is_busy', 'new_story_count', 'new_announcement_count', 'new_parent_message_count',
-                'new_teacher_message_count', 'site_first_time', 'android_first_time',
+                'new_teacher_message_count', 'user_guide_seen_state',
             ),
         }),
     )
