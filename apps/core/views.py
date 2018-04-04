@@ -28,7 +28,7 @@ from rest_framework.views import APIView
 from apps.core.models import FAQ
 from apps.core.serializers import FAQSerializer
 from apps.file.models import File
-from apps.user.permissions import has_class_permission
+from apps.user.permissions import has_class_permission, ConversationPermission
 from utils.aes_cipher import decrypt, encrypt
 
 
@@ -215,7 +215,12 @@ def backtory_download_webhook(request):
 
     user = access_token.user
     klass = file_obj.klass
-    if not has_class_permission(user, klass):
+    conversation = file_obj.conversation
+
+    if klass and (not has_class_permission(user, klass)):
+        return JsonResponse(dict(accept=False))
+
+    if conversation and (not ConversationPermission.has_perm(user, conversation)):
         return JsonResponse(dict(accept=False))
 
     return JsonResponse(dict(accept=True))
