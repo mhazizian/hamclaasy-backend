@@ -152,3 +152,8 @@ class ChildUnreadCountSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('new_story_count', 'new_announcement_count',)
+
+
+class UserGuideStateSerializer(serializers.Serializer):
+    seen_status = serializers.BooleanField(default=False)
+    type = serializers.CharField(max_length=50)

@@ -10,8 +10,10 @@ from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
-    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer
+    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer
 from .models import User, ActivationCode, MobileResetCode
+
+from utils import exc
 
 
 class AlreadyRegisteredView(APIView):
@@ -201,3 +203,25 @@ class ChildUnreadCountView(generics.RetrieveUpdateDestroyAPIView):
     queryset = User.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'child_id'
+
+
+class UserGuideModifieView(APIView):
+    """
+    API endpoint for changing user-guide seen status
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = UserGuideStateSerializer
+
+    def put(self, request, format=None):
+        serializer = UserGuideStateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        type = serializer.validated_data['type']
+        action = serializer.validated_data['seen_status']
+
+        if type in self.request.user.user_guide_seen_state:
+            self.request.user.user_guide_seen_state[type] = action
+        else:
+            raise exc.ParametersIsNotValidException
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
