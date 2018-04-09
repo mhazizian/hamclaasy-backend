@@ -98,6 +98,9 @@ class Post(models.Model):
         return [
             {
                 'user': obj.user_id,
+                'user_first_name': obj.user.first_name,
+                'user_last_name': obj.user.last_name,
+                'user_image_link': obj.user.image_link,
                 'like_count': obj.like_count
             } for obj in
             PostUserActivity.objects.filter(post=self)
