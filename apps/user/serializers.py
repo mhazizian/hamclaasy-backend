@@ -157,3 +157,7 @@ class ChildUnreadCountSerializer(serializers.ModelSerializer):
 class UserGuideStateSerializer(serializers.Serializer):
     seen_status = serializers.BooleanField(default=False)
     type = serializers.CharField(max_length=50)
+
+
+class UserIdSerializer(serializers.Serializer):
+    ids = serializers.ListField(write_only=True)

@@ -10,7 +10,7 @@ from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
-    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer
+    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer
 from .models import User, ActivationCode, MobileResetCode
 
 from utils import exc
@@ -225,3 +225,25 @@ class UserGuideModifieView(APIView):
             raise exc.ParametersIsNotValidException
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class UserInfoView(APIView):
+    """
+    get list of users with their information
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def post(self, request, format=None):
+        serializer = UserIdSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            users_id_list = [int(x) for x in serializer.validated_data['ids']]
+        except ValueError:
+            raise exc.ParametersIsNotValidException
+
+        queryset = User.objects.filter(id__in=users_id_list)
+
+        return Response(
+            data=BaseUserSerializer(queryset, many=True).data,
+            status=status.HTTP_200_OK
+        )
