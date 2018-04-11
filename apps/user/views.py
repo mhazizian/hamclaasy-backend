@@ -234,6 +234,7 @@ class UserInfoView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
     def post(self, request, format=None):
+        # TODO : restrict access for this api
         serializer = UserIdSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
