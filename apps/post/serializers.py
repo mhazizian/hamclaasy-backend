@@ -61,7 +61,11 @@ class AddEmojiSerializer(serializers.Serializer):
 
 
 class LikePostSerializer(serializers.Serializer):
-    count = serializers.IntegerField(max_value=MAX_LIKE_COUNT_FOR_USER, required=True)
+    # TODO : remove 'count' field and delete read_only option for 'like_count' filed
+    count = serializers.IntegerField(max_value=MAX_LIKE_COUNT_FOR_USER, required=True, write_only=True)
+
+    like_count = serializers.IntegerField(read_only=True)
+    user = BaseUserSerializer(many=False, read_only=True)
 
 
 class SeePostSerializer(serializers.Serializer):

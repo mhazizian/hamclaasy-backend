@@ -1,8 +1,8 @@
-from rest_framework import generics, status
+from rest_framework import generics, status, exceptions
 from rest_framework.generics import GenericAPIView, get_object_or_404
 from rest_framework.response import Response
 
-from apps.post.models import Post, MAX_LIKE_COUNT_FOR_USER
+from apps.post.models import Post, MAX_LIKE_COUNT_FOR_USER, PostUserActivity
 from apps.post.tasks import see_posts
 from apps.user.permissions import SeePostPermission, TeacherOrParentPermission
 from ..serializers import AddEmojiSerializer, LikePostSerializer, SeePostSerializer
@@ -69,23 +69,35 @@ class AddEmojiPost(generics.CreateAPIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class LikePost(generics.CreateAPIView):
+class LikePost(generics.ListCreateAPIView):
     """
     add emoji
     """
     permission_classes = (SeePostPermission,)
-    # permission_classes = (ParentPostPermission,)
-
-    queryset = Post.objects.all()
     serializer_class = LikePostSerializer
+
     lookup_field = 'id'
     lookup_url_kwarg = 'post_id'
+
+    def get_object(self):
+        post = get_object_or_404(
+            Post.objects.all(),
+            id=self.kwargs[self.lookup_url_kwarg],
+        )
+
+        if not SeePostPermission.has_perm(post, self.request.user):
+            raise exceptions.PermissionDenied()
+
+        return post
+
+    def get_queryset(self):
+        return PostUserActivity.objects.filter(post=self.get_object())
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         post = self.get_object()
-        count = post.inc_like(self.request.user, serializer['count'].value)
+        count = post.inc_like(self.request.user, serializer.validated_data['count'])
 
         return Response(
             {
