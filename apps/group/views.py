@@ -1,13 +1,15 @@
-from rest_framework import generics, exceptions
+from rest_framework import generics, exceptions, status
 from rest_framework.generics import get_object_or_404
+from rest_framework.response import Response
 
 from apps.group.models import Group
-from apps.group.serializers import GroupDetailSerializer, GroupListSerializer,\
+from apps.group.serializers import GroupDetailSerializer, GroupListSerializer, \
     GroupMembershipSerializer
 from apps.klass.models import Class
 from apps.user.models import User
 from apps.user.permissions import GroupAdminPermission, GroupPermission, \
     TeacherPermission, ClassOwnerPermission
+from utils import exc
 
 
 class GroupList(generics.ListAPIView):
@@ -68,6 +70,27 @@ class GroupAdminDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Group.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'group_id'
+
+    def update(self, request, *args, **kwargs):
+        serializer = GroupDetailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            updated_members = [int(member_id) for member_id in serializer.validated_data['updated_members']]
+        except ValueError:
+            raise exc.ParametersIsNotValidException
+
+        group = self.get_object()
+        group.title = serializer.validated_data['title']
+
+        for member in group.members.all():
+            if not member in updated_members:
+                group.remove_member(member.id)
+        for new_member_id in updated_members:
+            group.add_member(User.objects.get(id=new_member_id))
+
+        group.save()
+        return Response(GroupDetailSerializer(instance=group).data, status=status.HTTP_200_OK)
 
 
 class GroupMembership(generics.DestroyAPIView):

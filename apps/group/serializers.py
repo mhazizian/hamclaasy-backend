@@ -11,11 +11,12 @@ class GroupDetailSerializer(serializers.ModelSerializer):
     creator = BaseUserSerializer(many=False, read_only=True)
     members = BaseUserSerializer(many=True, read_only=True)
     badges_by_count = BadgeCountsForStudentSerializer(many=True, read_only=True)
+    updated_members = serializers.ListField(write_only=True)
 
     class Meta:
         model = Group
         fields = ('id', 'title', 'klass', 'create_date', 'creator', 'members',
-                  'badges_by_count', 'taken_badges_count')
+                  'badges_by_count', 'taken_badges_count', 'updated_members')
         read_only_fields = ('id', 'creator', 'create_date', 'members',
                             'badges_by_count', 'klass', 'taken_badges_count')
 
