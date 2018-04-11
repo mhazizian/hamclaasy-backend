@@ -210,3 +210,9 @@ class CreatePostNoDataException(AppException):
     code = 1043
     message = "داستان و پوشه، باید حداقل یکی از عکس یا متن را دارا باشند"
     status = 400
+
+
+class JoinClassTestException(AppException):
+    code = 1044
+    message = "امکان عضو شدن در کلاس های آزمایشی وجود ندارد."
+    status = 403

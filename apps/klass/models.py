@@ -94,6 +94,8 @@ class Class(models.Model):
         max_length=10,
         unique=True,
     )
+
+    is_test_class = models.BooleanField(default=False)
     objects = ClassManager()
 
     @property
@@ -178,6 +180,9 @@ class Class(models.Model):
     def join_klass_request(self, student, join_method):
         if not student.is_student:
             raise exc.UserIsNotStudentException
+
+        if self.is_test_class:
+            raise exc.JoinClassTestException
 
         if self.students.filter(id=student.id).exists() or self.pending_students.filter(id=student.id).exists():
             return
