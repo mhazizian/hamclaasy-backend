@@ -274,10 +274,16 @@ class AccessTokenAdmin(admin.ModelAdmin):
     list_display = ('user', 'token', 'expires')
 
 
+class FCMDeviceAdmin(admin.ModelAdmin):
+    search_fields = ['user__username', 'user__first_name', 'user__last_name', 'name']
+    list_display = ('name', 'type', 'active')
+    date_hierarchy = 'date_created'
+
+
 admin_site.register(AccessToken, AccessTokenAdmin)
 admin_site.register(RefreshToken)
 admin_site.register(Application)
 admin_site.register(Grant)
 
 # fcm_django app
-admin_site.register(FCMDevice)
+admin_site.register(FCMDevice, FCMDeviceAdmin)
