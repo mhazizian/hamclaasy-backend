@@ -165,7 +165,8 @@ class Message(models.Model):
 
         notification.send_message_to_user(
             user_id=audience.id,
-            title="پیام جدید",
+            title="پیام جدید از {}".format(str(self.sender)),
+            body=self.text,
             data={
                 # TODO : write all notification keys in one place
                 "key": "NewMessage",
