@@ -256,6 +256,10 @@ class ClassStudentMembershipRequest(models.Model):
         notification.send_message_to_user(
             user_id=self.klass.owner.id,
             title="درخواست عضویت در کلاس",
+            body="{student} می خواهد در کلاس {klass} عضو شود".format(
+                klass=self.klass.caption,
+                student=str(self.student)
+            ),
             data={
                 # TODO : write all notification keys in one place
                 "key": "JoinClassRequest",
