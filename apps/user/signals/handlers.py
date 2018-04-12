@@ -1,3 +1,5 @@
+import random
+
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
@@ -18,13 +20,14 @@ def create_test_class(sender, instance=None, created=False, **kwargs):
     if (not created) or (not instance.is_teacher):
         return
 
+    image_uuid = random.choice([obj['uuid'] for obj in class_test_image])
     klass = Class(
         is_test_class=True,
         title="کلاس آزمایشی",
         gender='B',
         owner=instance,
         invite_code=Class.objects.generate_invite_code(),
-        image=File.objects.get(uuid=class_test_image['uuid']),
+        image=File.objects.get(uuid=image_uuid),
     )
     klass.save()
 

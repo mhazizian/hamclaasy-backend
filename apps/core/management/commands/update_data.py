@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from apps.file import public_files
 from apps.file.models import File
 from apps.user.models import User
+from apps.klass.class_test_info import class_test_parents, class_test_students
 
 
 class Command(BaseCommand):
@@ -20,6 +21,7 @@ class Command(BaseCommand):
             public_files.class_images_female,
             public_files.badge_images,
             public_files.removed_images,
+            public_files.class_test_image,
         ]
         for image_list in image_lists:
             for item in image_list:
@@ -68,7 +70,21 @@ class Command(BaseCommand):
 
         print('- Load admin_report user')
 
+    def create_class_test_users(self):
+        for parent_info in class_test_parents:
+            if not User.objects.filter(username=parent_info['username']).exists():
+                User.objects._create_user(**parent_info)
+
+        for student_info in class_test_students:
+            if not User.objects.filter(username=student_info['username']).exists():
+                parent_username = student_info['_parent']
+                student_info['_parent'] = User.objects.get(username=parent_username)
+                User.objects._create_user(**student_info)
+
+        print('- Load class_test users')
+
     def handle(self, *args, **options):
         self.update_public_files()
         self.create_report_permission()
         self.create_report_user()
+        self.create_class_test_users()

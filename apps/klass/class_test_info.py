@@ -44,6 +44,7 @@ class_test_parents = [
 class_test_students = [
     {
         'username': 'testClass_student1',
+        'password': '12345678',
         'first_name': 'احسان',
         'last_name': 'رشیدی',
         'gender': 'M',
@@ -52,6 +53,7 @@ class_test_students = [
     },
     {
         'username': 'testClass_student2',
+        'password': '12345678',
         'first_name': 'طاها',
         'last_name': 'تاجیک',
         'gender': 'M',
@@ -60,6 +62,7 @@ class_test_students = [
     },
     {
         'username': 'testClass_student3',
+        'password': '12345678',
         'first_name': 'محمد',
         'last_name': 'رضایی',
         'gender': 'M',
@@ -68,6 +71,7 @@ class_test_students = [
     },
     {
         'username': 'testClass_student4',
+        'password': '12345678',
         'first_name': 'امین',
         'last_name': 'لطیفی',
         'gender': 'M',
@@ -76,6 +80,7 @@ class_test_students = [
     },
     {
         'username': 'testClass_student5',
+        'password': '12345678',
         'first_name': 'نیما',
         'last_name': 'صادقیان',
         'gender': 'M',
