@@ -245,7 +245,7 @@ removed_images = [
 
 class_test_image = [
     {
-        "uuid": "ee4cbd0b-67f3-4133-b69e-870d75b9e1bd",
-        "link": "http://storage.backtory.com/hamclassy/public/ee4cbd0b-67f3-4133-b69e-870d75b9e1bd.png"
+        "uuid": "fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4",
+        "link": "http://storage.backtory.com/hamclassy/public/fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4.png"
     },
 ]
