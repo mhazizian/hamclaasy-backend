@@ -242,3 +242,9 @@ removed_images = [
         "link": "http://storage.backtory.com/hamclassy/public/ca002928-230b-4a43-b5f5-844d9d00058b.png"
     },
 ]
+
+class_test_image = {
+    "uuid": "ee4cbd0b-67f3-4133-b69e-870d75b9e1bd",
+    "link": "http://storage.backtory.com/hamclassy/public/ee4cbd0b-67f3-4133-b69e-870d75b9e1bd.png"
+},
+

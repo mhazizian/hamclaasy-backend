@@ -1,0 +1,51 @@
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from apps.klass.models import ClassStudentMembership
+from apps.user.models import User
+from apps.file.public_files import class_test_image
+from apps.klass.models import ClassJoinMethod
+from apps.conversation.models import Message
+from apps.klass.models import Class
+from apps.klass.class_test_info import class_test_students
+from apps.file.models import File
+from django.utils import timezone
+from apps.badge.models import Badge
+
+
+@receiver(post_save, sender='user.User')
+def create_test_class(sender, instance=None, created=False, **kwargs):
+    if (not created) or (not instance.is_teacher):
+        return
+
+    klass = Class(
+        is_test_class=True,
+        title="کلاس آزمایشی",
+        gender='B',
+        owner=instance,
+        invite_code=Class.objects.generate_invite_code(),
+        image=File.objects.get(uuid=class_test_image['uuid']),
+    )
+    klass.save()
+
+    for student_info in class_test_students:
+        student = User.objects.get(username=student_info['username'])
+
+        ClassStudentMembership.create(
+            student=student,
+            klass=klass,
+            join_method=ClassJoinMethod.BY_PARENT.value,
+            request_date=timezone.now(),
+        )
+
+        Message.create_first_message(
+            text=klass.welcome_message,
+            parent_id=student._parent_id,
+            teacher_id=klass.owner_id,
+            sender=klass.owner,
+            force_first_message=True,
+            send_notification=False
+        )
+
+    klass.update_parents_list()
+    Badge.init_klass(klass)
