@@ -3,6 +3,7 @@ import random
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+from apps.group.models import Group
 from apps.klass.models import ClassStudentMembership
 from apps.user.models import User
 from apps.file.public_files import class_test_image
@@ -28,6 +29,7 @@ def create_test_class(sender, instance=None, created=False, **kwargs):
         owner=instance,
         invite_code=Class.objects.generate_invite_code(),
         image=File.objects.get(uuid=image_uuid),
+        grade='SE',
     )
     klass.save()
 
@@ -49,6 +51,16 @@ def create_test_class(sender, instance=None, created=False, **kwargs):
             force_first_message=True,
             send_notification=False
         )
+
+    students = klass.students.all()
+    group1 = Group.create("گروه اول", klass, instance)
+    group1.add_member(students[0])
+    group1.add_member(students[1])
+    group1.add_member(students[2])
+
+    group1 = Group.create("گروه دوم", klass, instance)
+    group1.add_member(students[3])
+    group1.add_member(students[4])
 
     klass.update_parents_list()
     Badge.init_klass(klass)
