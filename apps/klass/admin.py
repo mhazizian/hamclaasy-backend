@@ -38,7 +38,7 @@ class ClassAdmin(admin.ModelAdmin):
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'description', 'image', 'owner', 'invite_code', 'id'
+                'description', 'image', 'owner', 'invite_code', 'id', 'is_test_class',
             ),
         }),
     )
