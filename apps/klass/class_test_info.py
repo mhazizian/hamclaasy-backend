@@ -18,7 +18,7 @@ class_test_parents = [
     {
         'username': 'testClass_parent3',
         'password': '12345678',
-        'first_name': 'مادر ملک‌الشعرا',
+        'first_name': 'مادر محمدتقی',
         'last_name': 'بهار',
         'gender': 'F',
         'is_parent': True,
@@ -63,7 +63,7 @@ class_test_students = [
     {
         'username': 'testClass_student3',
         'password': '12345678',
-        'first_name': 'ملک‌الشعرا',
+        'first_name': 'محمدتقی',
         'last_name': 'بهار',
         'gender': 'M',
         'is_student': True,
