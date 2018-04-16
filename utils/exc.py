@@ -216,3 +216,15 @@ class JoinClassTestException(AppException):
     code = 1044
     message = "امکان عضو شدن در کلاس های آزمایشی وجود ندارد."
     status = 403
+
+
+class StudentAlreadyJoinedClassException(AppException):
+    code = 1045
+    message = "این دانش‌آموز قبلا در این کلاس عضو شده است."
+    status = 400
+
+
+class StudentAlreadyRequestedJoinClassException(AppException):
+    code = 1046
+    message = "درخواست عضویت شما قبلا در سیستم ثبت شده و در انتظار تایید معلم هست."
+    status = 400
