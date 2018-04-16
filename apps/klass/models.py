@@ -177,14 +177,21 @@ class Class(models.Model):
 
         request_obj.delete()
 
-    def join_klass_request(self, student, join_method):
+    def join_klass_request(self, student, join_method, raise_exception=False,):
         if not student.is_student:
             raise exc.UserIsNotStudentException
 
         if self.is_test_class:
             raise exc.JoinClassTestException
 
-        if self.students.filter(id=student.id).exists() or self.pending_students.filter(id=student.id).exists():
+        if self.students.filter(id=student.id).exists():
+            if raise_exception:
+                raise exc.StudentAlreadyJoinedClassException
+            return
+
+        if self.pending_students.filter(id=student.id).exists():
+            if raise_exception:
+                raise exc.StudentAlreadyRequestedJoinClassException
             return
 
         self.gender_match(self, student)
@@ -201,13 +208,13 @@ class Class(models.Model):
         return dict_fetchall(cursor)
 
     @staticmethod
-    def add_student_request(invite_code, student, class_join_method):
+    def add_student_request(invite_code, student, class_join_method, raise_exception=False):
         try:
             klass = Class.objects.get(invite_code=invite_code.upper())
         except Class.DoesNotExist:
             raise exc.ClassNotFoundException
 
-        klass.join_klass_request(student, class_join_method)
+        klass.join_klass_request(student, class_join_method, raise_exception=raise_exception)
         return klass
 
     @classmethod

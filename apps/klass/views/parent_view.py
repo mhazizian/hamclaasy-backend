@@ -52,7 +52,8 @@ class ParentJoinClass(GenericAPIView):
         klass = Class.add_student_request(
             invite_code=serializer['invite_code'].value,
             student=self.get_object(),
-            class_join_method=ClassJoinMethod.BY_PARENT.value
+            class_join_method=ClassJoinMethod.BY_PARENT.value,
+            raise_exception=True,
         )
 
         return Response(
