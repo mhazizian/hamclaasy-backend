@@ -76,7 +76,10 @@ class UserManager(BaseUserManager):
             mobile = normalize_mobile(mobile)
         if email:
             email = normalize_email(email)
-        image = self.get_rnd_image(extra_fields.get('gender', "F"))
+        image = self.get_rnd_image(
+            extra_fields.get('gender', "F"),
+            is_student=extra_fields.get('is_student', False)
+        )
         now = timezone.now()
         user = self.model(username=username,
                           password=hash_password(now, password),
