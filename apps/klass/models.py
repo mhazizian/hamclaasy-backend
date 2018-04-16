@@ -218,7 +218,7 @@ class Class(models.Model):
             raise exc.UserGenderDoesNotMatchWithClassException
 
     def __str__(self):
-        return (self.title or '') + " " + (self.grade or '')
+        return self.caption
 
 
 class ClassStudentMembership(models.Model):
