@@ -2,41 +2,41 @@ class_test_parents = [
     {
         'username': 'testClass_parent1',
         'password': '12345678',
-        'first_name': 'مجتبی',
-        'last_name': 'رشیدی',
+        'first_name': 'پدر پروین',
+        'last_name': 'اعتصامی',
         'gender': 'M',
         'is_parent': True,
     },
     {
         'username': 'testClass_parent2',
         'password': '12345678',
-        'first_name': 'حیدر',
-        'last_name': 'تاجیک',
-        'gender': 'M',
+        'first_name': 'مادر محمود',
+        'last_name': 'حسابی',
+        'gender': 'F',
         'is_parent': True,
     },
     {
         'username': 'testClass_parent3',
         'password': '12345678',
-        'first_name': 'فاطمه',
-        'last_name': 'ریاحی',
+        'first_name': 'مادر ملک‌الشعرا',
+        'last_name': 'بهار',
         'gender': 'F',
         'is_parent': True,
     },
     {
         'username': 'testClass_parent4',
         'password': '12345678',
-        'first_name': 'امیرعلی',
-        'last_name': 'لطیفی',
+        'first_name': 'پدر کمال‌الدین',
+        'last_name': 'بهزاد',
         'gender': 'M',
         'is_parent': True,
     },
     {
         'username': 'testClass_parent5',
         'password': '12345678',
-        'first_name': 'مریم',
-        'last_name': 'توکلی',
-        'gender': 'F',
+        'first_name': 'پدر مریم',
+        'last_name': 'میرزاخانی',
+        'gender': 'M',
         'is_parent': True,
     },
 ]
@@ -45,17 +45,17 @@ class_test_students = [
     {
         'username': 'testClass_student1',
         'password': '12345678',
-        'first_name': 'احسان',
-        'last_name': 'رشیدی',
-        'gender': 'M',
+        'first_name': 'پروین',
+        'last_name': 'اعتصامی',
+        'gender': 'F',
         'is_student': True,
         '_parent': 'testClass_parent1'
     },
     {
         'username': 'testClass_student2',
         'password': '12345678',
-        'first_name': 'طاها',
-        'last_name': 'تاجیک',
+        'first_name': 'محمود',
+        'last_name': 'حسابی',
         'gender': 'M',
         'is_student': True,
         '_parent': 'testClass_parent2'
@@ -63,8 +63,8 @@ class_test_students = [
     {
         'username': 'testClass_student3',
         'password': '12345678',
-        'first_name': 'محمد',
-        'last_name': 'رضایی',
+        'first_name': 'ملک‌الشعرا',
+        'last_name': 'بهار',
         'gender': 'M',
         'is_student': True,
         '_parent': 'testClass_parent3'
@@ -72,8 +72,8 @@ class_test_students = [
     {
         'username': 'testClass_student4',
         'password': '12345678',
-        'first_name': 'امین',
-        'last_name': 'لطیفی',
+        'first_name': 'کمال‌الدین',
+        'last_name': 'بهزاد',
         'gender': 'M',
         'is_student': True,
         '_parent': 'testClass_parent4'
@@ -81,10 +81,18 @@ class_test_students = [
     {
         'username': 'testClass_student5',
         'password': '12345678',
-        'first_name': 'نیما',
-        'last_name': 'صادقیان',
-        'gender': 'M',
+        'first_name': 'مریم',
+        'last_name': 'میرزاخانی',
+        'gender': 'F',
         'is_student': True,
         '_parent': 'testClass_parent5'
     },
 ]
+
+class_test_info = {
+    'school_name': None,
+    'title': "مشاهیر(آزمایشی)",
+    'grade': 'SE',
+    'gender': 'B',
+    'is_test_class': True,
+}
