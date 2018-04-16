@@ -1,6 +1,6 @@
 import random
 
-from django.db.models.signals import post_save
+from ..signals import new_teacher
 from django.dispatch import receiver
 
 from apps.group.models import Group
@@ -10,26 +10,23 @@ from apps.file.public_files import class_test_image
 from apps.klass.models import ClassJoinMethod
 from apps.conversation.models import Message
 from apps.klass.models import Class
-from apps.klass.class_test_info import class_test_students
+from apps.klass.class_test_info import class_test_students, class_test_info
 from apps.file.models import File
 from django.utils import timezone
 from apps.badge.models import Badge
 
 
-@receiver(post_save, sender='user.User')
-def create_test_class(sender, instance=None, created=False, **kwargs):
-    if (not created) or (not instance.is_teacher):
+@receiver(new_teacher)
+def create_test_class(sender, user=None, **kwargs):
+    if (not user) or (not user.is_teacher):
         return
 
     image_uuid = random.choice([obj['uuid'] for obj in class_test_image])
     klass = Class(
-        is_test_class=True,
-        title="کلاس آزمایشی",
-        gender='B',
-        owner=instance,
+        owner=user,
         invite_code=Class.objects.generate_invite_code(),
         image=File.objects.get(uuid=image_uuid),
-        grade='SE',
+        **class_test_info,
     )
     klass.save()
 
@@ -53,12 +50,12 @@ def create_test_class(sender, instance=None, created=False, **kwargs):
         )
 
     students = klass.students.all()
-    group1 = Group.create("گروه اول", klass, instance)
+    group1 = Group.create("گروه اول", klass, user)
     group1.add_member(students[0])
     group1.add_member(students[1])
     group1.add_member(students[2])
 
-    group1 = Group.create("گروه دوم", klass, instance)
+    group1 = Group.create("گروه دوم", klass, user)
     group1.add_member(students[3])
     group1.add_member(students[4])
 
