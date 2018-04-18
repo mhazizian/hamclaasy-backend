@@ -26,19 +26,19 @@ STUDENT_KEYWORD = "student"
 
 def get_default_user_guide_state():
     DEFAULT_USER_GUIDE_STATE = {
-        'site-drawer': False,
-        'site-profile': False,
-        'site-teacher-class': False,
-        'site-teacher-dashboard': False,
-        'site-parent-class': False,
-        'site-parent-dashboard': False,
+        'site_drawer': False,
+        'site_profile': False,
+        'site_teacher_class': False,
+        'site_teacher_dashboard': False,
+        'site_parent_class': False,
+        'site_parent_dashboard': False,
 
-        'android-drawer': False,
-        'android-profile': False,
-        'android-teacher-class': False,
-        'android-teacher-dashboard': False,
-        'android-parent-class': False,
-        'android-parent-dashboard': False,
+        'android_drawer': False,
+        'android_profile': False,
+        'android_teacher_class': False,
+        'android_teacher_dashboard': False,
+        'android_parent_class': False,
+        'android_parent_dashboard': False,
     }
 
     return DEFAULT_USER_GUIDE_STATE
