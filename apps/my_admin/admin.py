@@ -151,16 +151,16 @@ class MyAdminSite(AdminSite):
             ]),
 
             new_class=OrderedDict([
-                ("در هفته اخیر", Class.objects.filter(create_date__gt=last_week).count()),
-                ("در دو هفته اخیر", Class.objects.filter(create_date__gt=last_two_week).count()),
-                ("در ماه اخیر", Class.objects.filter(create_date__gt=last_month).count()),
+                ("در هفته اخیر", Class.objects.filter(create_date__gt=last_week, is_test_class=False).count()),
+                ("در دو هفته اخیر", Class.objects.filter(create_date__gt=last_two_week, is_test_class=False).count()),
+                ("در ماه اخیر", Class.objects.filter(create_date__gt=last_month, is_test_class=False).count()),
             ]),
 
             active_class=OrderedDict([
                 ("تعداد کلاس ها با بیش از ۵ مطلب", Class.objects.annotate(count=Count('posts')).filter(
-                    count__gt=5).count()),
+                    count__gt=5, is_test_class=False).count()),
                 ("تعداد کلاس ها با بیش از ۶ دانش‌آموز", Class.objects.annotate(count=Count('posts')).filter(
-                    count__gt=6).count()),
+                    count__gt=6, is_test_class=False).count()),
             ])
         )
 
