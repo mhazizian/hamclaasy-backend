@@ -1,0 +1,56 @@
+from apps.notification.tasks import send_message_to_user
+
+
+class NotificationSender:
+    class NewMessage:
+        KEY = "NewMessage"
+        ANDROID_CLICK_ACTION = ""
+        ANDROID_ICON = "ic_luncher"
+        ANDROID_COLOR = ""
+
+        WEB_CLICK_ACTION = ""
+
+        def __init__(self, receiver_id, message_text, message_file, sender, conversation_id):
+            notification_data = dict(
+                key=self.KEY,
+                sender={
+                    "id": sender.id,
+                    "first_name": sender.first_name,
+                    "last_name": sender.last_name,
+                    "gender": sender.gender,
+                    "link": sender.image_link
+                },
+                file={
+                    "orig_name": message_file.orig_name,
+                    "link": message_file.link
+                },
+                conversation_id=conversation_id,
+            )
+
+            notification_dict = dict(
+                title="پیام جدید از {}".format(str(sender)),
+                body=message_text,
+            )
+
+            self.send_new_message_android(receiver_id, notification_data, notification_dict)
+            self.send_new_message_web(receiver_id, notification_data, notification_dict)
+
+        def send_new_message_android(self, receiver_id, notification_data, notification_dict):
+            send_message_to_user(
+                user_id=receiver_id,
+                client_type='android',
+                # click_action=self.ANDROID_CLICK_ACTION,
+                icon=self.ANDROID_ICON,
+                color=self.ANDROID_COLOR,
+                data=notification_data,
+                **notification_dict
+            )
+
+        def send_new_message_web(self, receiver_id, notification_data, notification_dict):
+            send_message_to_user(
+                user_id=receiver_id,
+                client_type='web',
+                # click_action=self.WEB_CLICK_ACTION,
+                data=notification_data,
+                **notification_dict
+            )

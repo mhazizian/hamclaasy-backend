@@ -3,9 +3,9 @@ from django.utils import timezone
 from django.db import models
 
 from apps.file.models import File
+from apps.notification.sender import NotificationSender
 from apps.user.models import User
 from utils import exc
-from apps.notification import tasks as notification
 
 
 def get_empty_dic():
@@ -155,33 +155,31 @@ class Message(models.Model):
         if self.conversation.teacher_id == self.sender_id:
             audience = self.conversation.parent
 
-        if self.file:
-            file_data = {
-                "orig_name": self.file.orig_name,
-                "link": self.file.link
-            }
-        else:
-            file_data = None
-
-        notification.send_message_to_user(
-            user_id=audience.id,
-            title="پیام جدید از {}".format(str(self.sender)),
-            body=self.text,
-            data={
-                # TODO : write all notification keys in one place
-                "key": "NewMessage",
-                "text": self.text,
-                "sender": {
-                    "id": self.sender_id,
-                    "first_name": self.sender.first_name,
-                    "last_name": self.sender.last_name,
-                    "link": self.sender.image_link
-                },
-                "file": file_data,
-                "conversation_id": self.conversation_id,
-                # "icon": self.sender.image_link
-            }
+        NotificationSender.NewMessage(
+            receiver_id=audience.id,
+            message_text=self.text,
+            message_file=self.file,
+            sender=self.sender,
+            conversation_id=self.conversation_id
         )
+
+        # notification.send_message_to_user(
+        #     user_id=audience.id,
+        #     title="پیام جدید از {}".format(str(self.sender)),
+        #     body=self.text,
+        #     data={
+        #         "key": "NewMessage",
+        #         "text": self.text,
+        #         "sender": {
+        #             "id": self.sender_id,
+        #             "first_name": self.sender.first_name,
+        #             "last_name": self.sender.last_name,
+        #             "link": self.sender.image_link
+        #         },
+        #         "file": file_data,
+        #         "conversation_id": self.conversation_id,
+        #     }
+        # )
 
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,

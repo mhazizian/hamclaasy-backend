@@ -6,13 +6,21 @@ from apps.user.models import User
 
 
 @shared_task
-def send_message_to_user(user_id, **kwargs):
-    devices = FCMDevice.objects.filter(user_id=user_id).all()
+def send_message_to_user(user_id, client_type=None, **kwargs):
+    query_context = dict(
+        user_id=user_id,
+    )
+    if client_type:
+        query_context['type'] = client_type
+
+    devices = FCMDevice.objects.filter(**query_context)
+
     for device in devices:
         device.send_message(**kwargs)
 
     # TODO : check why this type doesn't work properly
     # FCMDevice.objects.filter(user_id=user_id).all().send_message(**kwargs)
+
 
 @shared_task
 def send_message_to_users(users_id, **kwargs):
