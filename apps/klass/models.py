@@ -8,6 +8,7 @@ from django.db import connection
 from apps.conversation.models import Message
 from apps.file.models import File
 from apps.klass.tasks import announce_class_posts_to_new_student
+from apps.notification.sender import NotificationSender
 from apps.user.models import User
 from utils import exc
 from utils.common import dict_fetchall
@@ -177,7 +178,7 @@ class Class(models.Model):
 
         request_obj.delete()
 
-    def join_klass_request(self, student, join_method, raise_exception=False,):
+    def join_klass_request(self, student, join_method, raise_exception=False, ):
         if not student.is_student:
             raise exc.UserIsNotStudentException
 
@@ -259,33 +260,6 @@ class ClassStudentMembershipRequest(models.Model):
     request_date = models.DateTimeField(default=timezone.now)
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
 
-    def send_notification(self):
-        notification.send_message_to_user(
-            user_id=self.klass.owner.id,
-            title="درخواست عضویت در کلاس",
-            body="{student} می خواهد در کلاس {klass} عضو شود".format(
-                klass=self.klass.caption,
-                student=str(self.student)
-            ),
-            data={
-                # TODO : write all notification keys in one place
-                "key": "JoinClassRequest",
-                "student": {
-                    "id": self.student_id,
-                    "first_name": self.student.first_name,
-                    "last_name": self.student.last_name,
-                    "link": self.student.image_link
-                },
-                "class": {
-                    "id": self.klass_id,
-                    "school_name": self.klass.school_name,
-                    "title": self.klass.title,
-                    "grade": self.klass.grade_caption,
-                    "image": self.klass.image_link
-                }
-            }
-        )
-
     @classmethod
     def create(cls, student, klass, join_method):
         class_student_request = ClassStudentMembershipRequest(
@@ -294,7 +268,7 @@ class ClassStudentMembershipRequest(models.Model):
             join_method=join_method,
         )
         class_student_request.save()
-        class_student_request.send_notification()
+        NotificationSender.NewJoinClassRequest(klass.owner_id, klass, student)
 
         return class_student_request
 

@@ -62,8 +62,9 @@ class NotificationSender:
                 data=notification_data,
                 **notification_dict
             )
-    class NewMessage:
-        KEY = "NewMessage"
+
+    class NewJoinClassRequest:
+        KEY = "JoinClassRequest"
 
         ANDROID_CLICK_ACTION = ""
         ANDROID_ICON = "ic_luncher"
@@ -72,48 +73,48 @@ class NotificationSender:
         WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
         WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, receiver_id, message_text, message_file, sender, conversation_id):
-            file_data = None
-            if message_file:
-                file_data = {
-                    "orig_name": message_file.orig_name,
-                    "link": message_file.link
-                }
-
-            notification_data = dict(
-                key=self.KEY,
-                sender={
-                    "id": sender.id,
-                    "first_name": sender.first_name,
-                    "last_name": sender.last_name,
-                    "gender": sender.gender,
-                    "link": sender.image_link
+        def __init__(self, receiver_id, klass, student):
+            notification_data = {
+                'key': self.KEY,
+                'student': {
+                    "id": student.id,
+                    "first_name": student.first_name,
+                    "last_name": student.last_name,
+                    "gender": student.gender,
+                    "link": student.image_link
                 },
-                file=file_data,
-                conversation_id=conversation_id,
-            )
+                'class': {
+                    "id": klass.id,
+                    "school_name": klass.school_name,
+                    "title": klass.title,
+                    "grade": klass.grade_caption,
+                    "image": klass.image_link
+                }
+            }
 
             notification_dict = dict(
-                title="پیام جدید از {}".format(str(sender)),
-                body=message_text,
+                title="درخواست عضویت در کلاس",
+                body="{student} می خواهد در کلاس {klass} عضو شود".format(
+                    klass=klass.caption,
+                    student=str(student)
+                ),
             )
 
-            self.send_new_message_android(receiver_id, notification_data, notification_dict)
-            self.send_new_message_web(receiver_id, notification_data, notification_dict)
+            self.send_new_join_req_android(receiver_id, notification_data, notification_dict)
+            self.send_new_join_req_web(receiver_id, notification_data, notification_dict)
 
-        def send_new_message_android(self, receiver_id, notification_data, notification_dict):
+        def send_new_join_req_android(self, receiver_id, notification_data, notification_dict):
             send_message_to_user(
                 user_id=receiver_id,
                 client_type='android',
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
-                tag="NewMessage_" + str(notification_data['conversation_id']),
                 data=notification_data,
                 **notification_dict
             )
 
-        def send_new_message_web(self, receiver_id, notification_data, notification_dict):
+        def send_new_join_req_web(self, receiver_id, notification_data, notification_dict):
             send_message_to_user(
                 user_id=receiver_id,
                 client_type='web',
@@ -122,4 +123,3 @@ class NotificationSender:
                 data=notification_data,
                 **notification_dict
             )
-
