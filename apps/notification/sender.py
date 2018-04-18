@@ -5,7 +5,7 @@ class NotificationSender:
     class NewMessage:
         KEY = "NewMessage"
 
-        ANDROID_CLICK_ACTION = ""
+        ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Chat"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
@@ -45,7 +45,7 @@ class NotificationSender:
             send_message_to_user(
                 user_id=receiver_id,
                 client_type='android',
-                # click_action=self.ANDROID_CLICK_ACTION,
+                click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
                 tag="NewMessage_" + str(notification_data['conversation_id']),
@@ -66,7 +66,7 @@ class NotificationSender:
     class NewJoinClassRequest:
         KEY = "JoinClassRequest"
 
-        ANDROID_CLICK_ACTION = ""
+        ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Home"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
@@ -107,7 +107,7 @@ class NotificationSender:
             send_message_to_user(
                 user_id=receiver_id,
                 client_type='android',
-                # click_action=self.ANDROID_CLICK_ACTION,
+                click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
                 data=notification_data,
