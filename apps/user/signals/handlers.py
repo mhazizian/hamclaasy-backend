@@ -52,11 +52,11 @@ def create_test_class(sender, user=None, **kwargs):
     students = klass.students.all()
     group1 = Group.create("گروه اول", klass, user)
     group1.add_member(students[0])
-    group1.add_member(students[1])
     group1.add_member(students[2])
+    group1.add_member(students[3])
 
     group1 = Group.create("گروه دوم", klass, user)
-    group1.add_member(students[3])
+    group1.add_member(students[1])
     group1.add_member(students[4])
 
     klass.update_parents_list()
