@@ -91,7 +91,7 @@ class_test_students = [
 
 class_test_info = {
     'school_name': None,
-    'title': "مشاهیر(آزمایشی)",
+    'title': "مشاهیر (آزمایشی)",
     'grade': 'SE',
     'gender': 'B',
     'is_test_class': True,
