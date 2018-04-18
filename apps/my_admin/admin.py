@@ -271,7 +271,7 @@ admin_site.register(Permission)
 # oauth2_provider app
 class AccessTokenAdmin(admin.ModelAdmin):
     search_fields = ['user__username', 'user__first_name', 'user__last_name', 'token']
-    list_display = ('user', 'token', 'expires')
+    list_display = ('user', 'token', 'application', 'expires')
 
 
 class FCMDeviceAdmin(admin.ModelAdmin):
