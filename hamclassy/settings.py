@@ -68,7 +68,7 @@ INSTALLED_APPS = [
 
 AUTH_USER_MODEL = 'user.User'
 LOGIN_REDIRECT_URL = '/'
-LOGOUT_REDIRECT_URL = 'http://hamclassy.ir'
+LOGOUT_REDIRECT_URL = 'https://hamclassy.ir'
 
 OAUTH2_PROVIDER = {
     'ACCESS_TOKEN_EXPIRE_SECONDS': 60 * 60 * 24 * 100,  # 100 Day
