@@ -4,13 +4,22 @@ from apps.notification.tasks import send_message_to_user
 class NotificationSender:
     class NewMessage:
         KEY = "NewMessage"
+
         ANDROID_CLICK_ACTION = ""
         ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = ""
+        ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = ""
+        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
+        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, receiver_id, message_text, message_file, sender, conversation_id):
+            file_data = None
+            if message_file:
+                file_data = {
+                    "orig_name": message_file.orig_name,
+                    "link": message_file.link
+                }
+
             notification_data = dict(
                 key=self.KEY,
                 sender={
@@ -20,10 +29,7 @@ class NotificationSender:
                     "gender": sender.gender,
                     "link": sender.image_link
                 },
-                file={
-                    "orig_name": message_file.orig_name,
-                    "link": message_file.link
-                },
+                file=file_data,
                 conversation_id=conversation_id,
             )
 
@@ -42,6 +48,7 @@ class NotificationSender:
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
+                tag="NewMessage_" + str(notification_data['conversation_id']),
                 data=notification_data,
                 **notification_dict
             )
@@ -50,7 +57,69 @@ class NotificationSender:
             send_message_to_user(
                 user_id=receiver_id,
                 client_type='web',
-                # click_action=self.WEB_CLICK_ACTION,
+                click_action=self.WEB_CLICK_ACTION,
+                icon=self.WEB_ICON,
                 data=notification_data,
                 **notification_dict
             )
+    class NewMessage:
+        KEY = "NewMessage"
+
+        ANDROID_CLICK_ACTION = ""
+        ANDROID_ICON = "ic_luncher"
+        ANDROID_COLOR = "#FF599E"
+
+        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
+        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
+
+        def __init__(self, receiver_id, message_text, message_file, sender, conversation_id):
+            file_data = None
+            if message_file:
+                file_data = {
+                    "orig_name": message_file.orig_name,
+                    "link": message_file.link
+                }
+
+            notification_data = dict(
+                key=self.KEY,
+                sender={
+                    "id": sender.id,
+                    "first_name": sender.first_name,
+                    "last_name": sender.last_name,
+                    "gender": sender.gender,
+                    "link": sender.image_link
+                },
+                file=file_data,
+                conversation_id=conversation_id,
+            )
+
+            notification_dict = dict(
+                title="پیام جدید از {}".format(str(sender)),
+                body=message_text,
+            )
+
+            self.send_new_message_android(receiver_id, notification_data, notification_dict)
+            self.send_new_message_web(receiver_id, notification_data, notification_dict)
+
+        def send_new_message_android(self, receiver_id, notification_data, notification_dict):
+            send_message_to_user(
+                user_id=receiver_id,
+                client_type='android',
+                # click_action=self.ANDROID_CLICK_ACTION,
+                icon=self.ANDROID_ICON,
+                color=self.ANDROID_COLOR,
+                tag="NewMessage_" + str(notification_data['conversation_id']),
+                data=notification_data,
+                **notification_dict
+            )
+
+        def send_new_message_web(self, receiver_id, notification_data, notification_dict):
+            send_message_to_user(
+                user_id=receiver_id,
+                client_type='web',
+                click_action=self.WEB_CLICK_ACTION,
+                icon=self.WEB_ICON,
+                data=notification_data,
+                **notification_dict
+            )
+
