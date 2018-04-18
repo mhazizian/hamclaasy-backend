@@ -219,10 +219,7 @@ class UserGuideModifieView(APIView):
         type = serializer.validated_data['type']
         action = serializer.validated_data['seen_status']
 
-        if type in self.request.user.user_guide_seen_state:
-            self.request.user.user_guide_seen_state[type] = action
-        else:
-            raise exc.ParametersIsNotValidException
+        self.request.user.update_user_guide_state(intro_type=type, action=action)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
