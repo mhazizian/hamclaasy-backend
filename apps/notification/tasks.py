@@ -153,6 +153,7 @@ def send_multicast_notification(multicast_notification_id):
             user_id=user.id,
             title=multicast_notification.title,
             body=multicast_notification.body,
+            color="#FF599E",
             data=dict(
                 key="SystemNotification"
             )
