@@ -54,7 +54,7 @@ class MyAdminSite(AdminSite):
         perm = Permission.objects.get(codename="add_multicastnotification")
         if request.user.has_perm(perm):
             for app in app_list:
-                if app['app_label'] == NotificationConfig.name:
+                if app['app_label'] == NotificationConfig.label:
                     app['models'].append(
                         {
                             "name": "ارسال اعلانات گروهی",
@@ -63,7 +63,7 @@ class MyAdminSite(AdminSite):
                             "perms": {'add': True, 'change': False, "delete": False}
                         }
                     )
-                elif app['app_label'] == FileConfig.name:
+                elif app['app_label'] == FileConfig.label:
                     app['models'].append(
                         {
                             "name": "ارسال فایل عمومی",
