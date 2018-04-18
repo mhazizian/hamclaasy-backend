@@ -49,7 +49,7 @@ def create_test_class(sender, user=None, **kwargs):
             send_notification=False
         )
 
-    students = klass.students.all()
+    students = klass.students.all().order_by('username')
     group1 = Group.create("هنرمندان", klass, user)
     group1.add_member(students[0])
     group1.add_member(students[2])
