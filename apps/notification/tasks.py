@@ -154,6 +154,7 @@ def send_multicast_notification(multicast_notification_id):
             title=multicast_notification.title,
             body=multicast_notification.body,
             color="#FF599E",
+            click_action="app_tech.hamkelasi.Start",
             data=dict(
                 key="SystemNotification"
             )
