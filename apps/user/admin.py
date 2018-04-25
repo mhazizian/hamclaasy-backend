@@ -166,11 +166,11 @@ class UserAdmin(admin.ModelAdmin):
 
 
 class ActivationCodeAdmin(admin.ModelAdmin):
-    search_fields = ['identity', ]
+    search_fields = ['identity', '_code']
 
 
 class MobileResetCodeAdmin(admin.ModelAdmin):
-    search_fields = ['identity', ]
+    search_fields = ['identity', '_code']
 
 
 admin_site.register(User, UserAdmin)
