@@ -41,7 +41,7 @@ class File(models.Model):
         super(File, self).delete()
 
     def __str__(self):
-        return self.link
+        return self.orig_name
 
     def __unicode__(self):
         return self.link
