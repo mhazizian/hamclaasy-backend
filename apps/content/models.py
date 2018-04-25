@@ -13,7 +13,7 @@ NOTIFICATION_AUDIENCE_CHOICES = (
     ('P', 'to Parents'),
 )
 CONTENT_TYPE_CHOICES = (
-    ('WB', 'WebView'),
+    ('WV', 'WebView'),
     ('SS', 'shareable story'),
     ('NS', 'non shareable story'),
     ('SA', 'shareable announcement'),
@@ -81,6 +81,10 @@ class Content(models.Model):
             'orig_name': file.orig_name,
             'meta': file.meta,
         } for file in self.files.all().order_by('id')]
+
+    @property
+    def description_summery(self):
+        return self.description[:50]
 
     class Meta:
         ordering = ['-create_date']

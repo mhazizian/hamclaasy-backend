@@ -6,10 +6,10 @@ class ContentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Content
         fields = (
-            'id', 'type', 'title', 'description', 'create_date',
-            'link', 'files_link', 'visited_count',
+            'id', 'type', 'title', 'create_date',
+            'visited_count', 'description_summery'
         )
-        read_only_fields = ('id', 'files_link',)
+        read_only_fields = ('id', 'description_summery')
 
 
 class ContentDetailSerializer(serializers.ModelSerializer):
