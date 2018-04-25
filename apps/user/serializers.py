@@ -5,6 +5,7 @@ from rest_framework.utils import model_meta
 
 from apps.file.models import File
 from apps.user.models import User
+from apps.user.signals import new_teacher
 from utils import exc
 
 
@@ -81,6 +82,10 @@ class UserSerializer(BaseUserSerializer):
             if attr in info.relations and info.relations[attr].to_many:
                 field = getattr(instance, attr)
                 field.set(value)
+            elif attr == 'is_teacher':
+                setattr(instance, attr, value)
+                if instance.is_teacher and (not instance.owned_classes.filter(is_test_class=True).exists()):
+                    new_teacher.send(sender=self.__class__, user=instance)
             else:
                 setattr(instance, attr, value)
 
