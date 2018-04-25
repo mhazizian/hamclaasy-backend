@@ -26,7 +26,7 @@ def sms_send(mobile, code):
     print(r.text)
 
     if status == 103 or status == 1 or status == 2:
-        raise exc.MobileInvalidException(False)
+        raise exc.MobileInvalidException
     if status == 15:
         raise exc.SmsServerNotRespondingException(False)
 
