@@ -20,6 +20,7 @@ class PostManager(models.Manager):
         for file in files:
             post.files.add(file)
         post.save()
+        announce_new_post_to_audience(post.id)
         return post
 
     def create(self, type, files_uuid, title='', description='', **extra_fields):
@@ -34,5 +35,4 @@ class PostManager(models.Manager):
             raise exc.CreatePostNoDataException
 
         post = self._create_post(title, description, type, files, **extra_fields)
-        announce_new_post_to_audience(post.id)
         return post
