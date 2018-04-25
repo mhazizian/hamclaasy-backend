@@ -215,3 +215,25 @@ ANDROID_DOWNLOAD_LINK = os.environ.get(
 STORY_MAX_TEXT_LENGTH = os.environ.get('STORY_MAX_TEXT_LENGTH', 600)
 ANNOUNCEMENT_MAX_TEXT_LENGTH = os.environ.get('ANNOUNCEMENT_MAX_TEXT_LENGTH', 600)
 MESSAGE_MAX_TEXT_LENGTH = os.environ.get('MESSAGE_MAX_TEXT_LENGTH', 600)
+
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar_YourCustomToolbarConfig': [
+            ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo'],
+            ['Bold', 'Italic', 'Underline', 'Strike', 'Subscript', 'Superscript', '-', 'RemoveFormat'],
+            [
+                'NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', '-',
+                'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock', '-', 'BidiLtr', 'BidiRtl'
+            ],
+            ['Link', 'Unlink'],
+            ['Image', 'Table', 'HorizontalRule', 'Smiley', 'SpecialChar'],
+            ['Styles', 'Format', 'Font', 'FontSize'],
+            ['TextColor', 'BGColor'],
+            ['Preview', 'Maximize', 'Source'],
+        ],
+        'toolbar': 'YourCustomToolbarConfig',
+        'extraPlugins': ','.join([
+            'autogrow',
+        ]),
+    }
+}

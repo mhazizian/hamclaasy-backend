@@ -228,3 +228,9 @@ class StudentAlreadyRequestedJoinClassException(AppException):
     code = 1046
     message = "درخواست عضویت شما قبلا در سیستم ثبت شده و در انتظار تایید معلم هست."
     status = 400
+
+
+class NonShareableContentException(AppException):
+    code = 1047
+    message = "امکان تبدیل این محتوا به داستان یا پوشه وجود ندارد"
+    status = 403

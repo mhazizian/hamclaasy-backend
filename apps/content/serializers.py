@@ -20,3 +20,7 @@ class ContentDetailSerializer(serializers.ModelSerializer):
             'link', 'files_link', 'visited_count',
         )
         read_only_fields = ('id', 'files_link',)
+
+
+class ShareContentSerializer(serializers.Serializer):
+    class_ids = serializers.ListField(write_only=True, default=[])

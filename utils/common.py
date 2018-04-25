@@ -246,3 +246,20 @@ def convert_to_file_object(files_uuid):
 
         files.append(file)
     return files
+
+
+def clean_html_tags(raw_html, add_enter_instead_br=True):
+    if add_enter_instead_br:
+        raw_html = raw_html.replace('<br />', '\n')
+        raw_html = raw_html.replace('<br/>', '\n')
+        raw_html = raw_html.replace('<br>', '\n')
+        raw_html = raw_html.replace('</p>', '\n')
+
+    cleaner = re.compile('<.*?>')
+    clean_text = re.sub(cleaner, '', raw_html)
+    return clean_text
+
+
+def fix_extra_enter_ckeditor(data):
+    temp = data.replace('\n', '')
+    return temp.replace('\r', '')

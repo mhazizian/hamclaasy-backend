@@ -2,10 +2,10 @@ from django.db import models
 from django.utils.translation import ugettext_lazy as _
 from django.utils import timezone
 
-from ckeditor.fields import RichTextField
-
 from apps.file.models import File
+from apps.post.models import Post
 from apps.user.models import User
+from utils import exc
 
 NOTIFICATION_AUDIENCE_CHOICES = (
     ('A', 'to all users'),
@@ -23,7 +23,7 @@ CONTENT_TYPE_CHOICES = (
 
 class Content(models.Model):
     type = models.CharField(max_length=2, choices=CONTENT_TYPE_CHOICES)
-    link = models.CharField(max_length=70, null=True, default=None)
+    link = models.CharField(max_length=70, null=True, default=None, blank=True)
 
     title = models.CharField(
         _("Content title"),
@@ -32,11 +32,10 @@ class Content(models.Model):
         default=None,
         null=True
     )
-    description = RichTextField(
+    description = models.TextField(
         _("Content description"),
         max_length=1500,
         blank=True,
-
     )
 
     files = models.ManyToManyField(File, blank=True)
@@ -74,6 +73,10 @@ class Content(models.Model):
     )
 
     @property
+    def visited_count(self):
+        return self.seen_users.count()
+
+    @property
     def files_link(self):
         return [{
             'uuid': file.uuid,
@@ -84,7 +87,24 @@ class Content(models.Model):
 
     @property
     def description_summery(self):
-        return self.description[:50]
+        # TODO : decide to whether delete html tags or not.
+        return self.description[:35]
+
+    def add_seen_user(self, user):
+        self.seen_users.add(user)
+
+    def convert_to_post(self, user, klass):
+        if self.type in ['WV', 'NS', 'NA']:
+            raise exc.NonShareableContentException
+
+        Post.objects._create_post(
+            title=self.title,
+            description=self.description,
+            type=('S' if self.type == 'SS' else 'A'),
+            writer=user,
+            klass=klass,
+            files=self.files
+        )
 
     class Meta:
         ordering = ['-create_date']
