@@ -22,6 +22,7 @@ urlpatterns = [
     url(r'^api/badges/', include('apps.badge.urls', namespace='badge')),
     url(r'^api/notification/', include('apps.notification.urls', namespace='notification')),
     url(r'^api/conversations/', include('apps.conversation.urls', namespace='conversation')),
+    url(r'^api/contents/', include('apps.content.urls', namespace='content')),
 ]
 
 GlobalConfig()

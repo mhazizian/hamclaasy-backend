@@ -1,0 +1,86 @@
+from django.db import models
+from django.utils.translation import ugettext_lazy as _
+from django.utils import timezone
+
+from ckeditor.fields import RichTextField
+
+from apps.file.models import File
+from apps.user.models import User
+
+NOTIFICATION_AUDIENCE_CHOICES = (
+    ('A', 'to all users'),
+    ('T', 'to Teachers'),
+    ('P', 'to Parents'),
+)
+CONTENT_TYPE_CHOICES = (
+    ('WB', 'WebView'),
+    ('SS', 'shareable story'),
+    ('NS', 'non shareable story'),
+    ('SA', 'shareable announcement'),
+    ('NA', 'non shareable announcement'),
+)
+
+
+class Content(models.Model):
+    type = models.CharField(max_length=2, choices=CONTENT_TYPE_CHOICES)
+    link = models.CharField(max_length=70, null=True, default=None)
+
+    title = models.CharField(
+        _("Content title"),
+        max_length=100,
+        blank=True,
+        default=None,
+        null=True
+    )
+    description = RichTextField(
+        _("Content description"),
+        max_length=1500,
+        blank=True,
+
+    )
+
+    files = models.ManyToManyField(File, blank=True)
+
+    visited_count = models.PositiveIntegerField(default=0)
+    seen_users = models.ManyToManyField(User, blank=True)
+
+    create_date = models.DateTimeField(default=timezone.now)
+
+    # Parameters related to Sending notification:
+
+    has_notification = models.BooleanField(
+        _("Whether send notification for this content or not"),
+        default=False
+    )
+    notification_title = models.CharField(
+        _("Content notification title"),
+        max_length=100,
+        null=True,
+        default=None,
+        blank=True
+    )
+    notification_body = models.CharField(
+        _("Content notification body"),
+        max_length=400,
+        null=True,
+        default=None,
+        blank=True
+    )
+    notification_audience = models.CharField(
+        max_length=1,
+        null=True,
+        choices=NOTIFICATION_AUDIENCE_CHOICES,
+        default=None
+    )
+
+    @property
+    def files_link(self):
+        return [{
+            'uuid': file.uuid,
+            'link': file.link,
+            'orig_name': file.orig_name,
+            'meta': file.meta,
+        } for file in self.files.all().order_by('id')]
+
+    class Meta:
+        ordering = ['-create_date']

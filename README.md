@@ -9,6 +9,7 @@ backend.hamclassy.ir
 - Redis: celery result backend
 - RabbitMQ: celery broker
 - PostgreSQL: file info and file storage database
+- Django CKEditor: rich text editor for django admin panel
 ```
 
 ## Install os requirements
@@ -57,3 +58,6 @@ http://elk-docker.readthedocs.io
 $ sudo docker start elk
 $ sudo /etc/init.d/filebeat start
 ```
+
+###### Django CKEditor Document
+https://github.com/django-ckeditor/django-ckeditor

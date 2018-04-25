@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'oauth2_provider',
     'fcm_django',
+    'ckeditor',
 
     # internal apps
     'apps.core',
@@ -61,6 +62,7 @@ INSTALLED_APPS = [
     'apps.badge',
     'apps.conversation',
     'apps.notification',
+    'apps.content',
 
     # admin app
     'apps.my_admin',
