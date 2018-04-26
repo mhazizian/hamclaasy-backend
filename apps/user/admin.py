@@ -4,6 +4,7 @@ from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
+from apps.user.managers import hash_password
 from .models import User, ActivationCode, MobileResetCode
 
 
@@ -60,7 +61,7 @@ class UserAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
             'fields': (
                 'id', 'is_active', 'is_staff', 'is_superuser',
-                'has_new_password', 'groups', 'image', '_parent', 'user_permissions', 'email',
+                'has_new_password', 'password', 'groups', 'image', '_parent', 'user_permissions', 'email',
                 'is_busy', 'new_story_count', 'new_announcement_count', 'new_parent_message_count',
                 'new_teacher_message_count', 'user_guide_seen_state',
             ),
@@ -68,12 +69,20 @@ class UserAdmin(admin.ModelAdmin):
     )
     readonly_fields = (
         'image_view', 'childes_info', 'id', 'created_classes',
-        'joined_classes', 'parent', 'teacher_conversation', 'parent_conversation'
+        'joined_classes', 'parent', 'teacher_conversation', 'parent_conversation',
+        'create_date', 'last_login'
     )
 
     formfield_overrides = {
         models.CharField: {'widget': TextInput(attrs={'size': '30'})},
     }
+
+    def save_model(self, request, obj, form, change):
+        if obj and obj.id and ('password' in form.changed_data):
+            form.instance.password = hash_password(obj.create_date, form.instance.password)
+            form.instance.has_new_password = True
+
+        super().save_model(request, obj, form, change)
 
     def id(self, obj):
         return str(obj.id)
