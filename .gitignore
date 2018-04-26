@@ -23,6 +23,8 @@ log/
 
 # admin statics
 static/admin/
+static/django_extensions/
+static/ckeditor/
 static/rest_framework/
 
 # media files
