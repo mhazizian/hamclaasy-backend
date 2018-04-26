@@ -52,57 +52,56 @@ class MyAdminSite(AdminSite):
     def get_app_list(self, request):
         app_list = super(MyAdminSite, self).get_app_list(request)
 
-        perm = Permission.objects.get(codename="add_multicastnotification")
-        if request.user.has_perm(perm):
-            for app in app_list:
-                if app['app_label'] == NotificationConfig.label:
-                    app['models'].append(
-                        {
-                            "name": "ارسال اعلانات گروهی",
-                            "object_name": "ارسال اعلانات گروهی",
-                            "admin_url": reverse('admin:send-multicast-notification'),
-                            "perms": {'add': True, 'change': False, "delete": False}
-                        }
-                    )
-                elif app['app_label'] == FileConfig.label:
-                    app['models'].append(
-                        {
-                            "name": "ارسال فایل عمومی",
-                            "object_name": "ارسال فایل عمومی",
-                            "admin_url": reverse('admin:upload-public-file'),
-                            "perms": {'add': True, 'change': False, "delete": False}
-                        }
-                    )
+        for app in app_list:
+            if app['app_label'] == NotificationConfig.label:
+                app['models'].append(
+                    {
+                        "name": "ارسال اعلانات گروهی",
+                        "object_name": "ارسال اعلانات گروهی",
+                        "admin_url": reverse('admin:send-multicast-notification'),
+                        "perms": {'add': True, 'change': False, "delete": False}
+                    }
+                )
+            elif app['app_label'] == FileConfig.label:
+                app['models'].append(
+                    {
+                        "name": "ارسال فایل عمومی",
+                        "object_name": "ارسال فایل عمومی",
+                        "admin_url": reverse('admin:upload-public-file'),
+                        "perms": {'add': True, 'change': False, "delete": False}
+                    }
+                )
 
-        app_list.append(
-            {
-                "name": "آمارهای سایت هم کلاسی",
-                "app_label": "report",
-                "app_url": "#",
-                "has_module_perms": True,
-                "models": [
-                    {
-                        "name": "گزارش کاربران",
-                        "object_name": "گزارش کاربران",
-                        "admin_url": reverse('admin:user_report'),
-                        "perms": {'add': False, 'change': False, "delete": False}
-                    },
-                    {
-                        "name": "گزارش کلاس ها",
-                        "object_name": "گزارش کلاس ها",
-                        "admin_url": reverse('admin:class_report'),
-                        "perms": {'add': False, 'change': False, "delete": False}
-                    },
-                    {
-                        "name": "گزارش مطالب",
-                        "object_name": "گزارش مطالب",
-                        "admin_url": reverse('admin:post_report'),
-                        "perms": {'add': False, 'change': False, "delete": False}
-                    },
+        if request.user.is_superuser or request.user.username == "admin_report":
+            app_list.append(
+                {
+                    "name": "آمارهای سایت هم کلاسی",
+                    "app_label": "report",
+                    "app_url": "#",
+                    "has_module_perms": True,
+                    "models": [
+                        {
+                            "name": "گزارش کاربران",
+                            "object_name": "گزارش کاربران",
+                            "admin_url": reverse('admin:user_report'),
+                            "perms": {'add': False, 'change': False, "delete": False}
+                        },
+                        {
+                            "name": "گزارش کلاس ها",
+                            "object_name": "گزارش کلاس ها",
+                            "admin_url": reverse('admin:class_report'),
+                            "perms": {'add': False, 'change': False, "delete": False}
+                        },
+                        {
+                            "name": "گزارش مطالب",
+                            "object_name": "گزارش مطالب",
+                            "admin_url": reverse('admin:post_report'),
+                            "perms": {'add': False, 'change': False, "delete": False}
+                        },
 
-                ]
-            }
-        )
+                    ]
+                }
+            )
         return app_list
 
     def user_report(self, request):
@@ -253,10 +252,11 @@ class MyAdminSite(AdminSite):
                 file_obj = save_public_file_to_media(request)
                 response = upload_files([file_obj], is_public=True)
                 messages.add_message(request, messages.INFO,
-                                     mark_safe('فایل با موفقیت ارسال شد.<br/> کد فایل {uuid} <br/>لینک فایل: {link}'.format(
-                                         uuid=file_obj.uuid,
-                                         link=file_obj.link,
-                                     )))
+                                     mark_safe(
+                                         'فایل با موفقیت ارسال شد.<br/> کد فایل {uuid} <br/>لینک فایل: {link}'.format(
+                                             uuid=file_obj.uuid,
+                                             link=file_obj.link,
+                                         )))
 
         return render(request,
                       'my_admin/upload_public_file.html',

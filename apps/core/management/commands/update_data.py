@@ -56,7 +56,24 @@ class Command(BaseCommand):
         group_permission.permissions.add(conversation_perm)
         group_permission.permissions.add(message_perm)
 
-        print('- Load Group Permission Successful')
+        print('- Load Group Permission for Report users Successful')
+
+    def create_content_permission(self):
+        try:
+            group_permission = Group.objects.get(name="content_permission")
+        except Group.DoesNotExist:
+            group_permission = Group(name="content_permission", )
+            group_permission.save()
+
+        content_perm = Permission.objects.get(codename="change_content")
+        faq_perm = Permission.objects.get(codename="change_faq")
+        upload_file_perm = Permission.objects.get(codename="add_file")
+
+        group_permission.permissions.add(content_perm)
+        group_permission.permissions.add(faq_perm)
+        group_permission.permissions.add(upload_file_perm)
+
+        print('- Load Group Permission for Content provider users  Successful')
 
     def create_report_user(self):
         if not User.objects.filter(username="admin_report").exists():
@@ -69,6 +86,18 @@ class Command(BaseCommand):
             user.groups.add(Group.objects.get(name="report_permission"))
 
         print('- Load admin_report user')
+
+    def create_content_provider_user(self):
+        if not User.objects.filter(username="admin_content").exists():
+            user = User.objects.create_user(
+                username="admin_content",
+                password="password",
+                is_active=True,
+                is_staff=True,
+            )
+            user.groups.add(Group.objects.get(name="content_permission"))
+
+        print('- Load admin_content user')
 
     def create_class_test_users(self):
         for parent_info in class_test_parents:
@@ -86,5 +115,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.update_public_files()
         self.create_report_permission()
+        self.create_content_permission()
         self.create_report_user()
+        self.create_content_provider_user()
         self.create_class_test_users()
