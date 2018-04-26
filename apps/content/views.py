@@ -6,6 +6,7 @@ from apps.content.models import Content
 from apps.content.serializers import ContentSerializer, ContentDetailSerializer, ShareContentSerializer
 from apps.klass.models import Class
 from apps.user.permissions import ClassOwnerPermission
+from utils import exc
 
 
 class ContentList(generics.ListAPIView):
@@ -72,6 +73,9 @@ class ShareContent(generics.GenericAPIView):
 
         klass_ids = serializer.validated_data['class_ids']
         for klass_id in klass_ids:
-            content.convert_to_post(self.request.user, self.get_klass(klass_id))
+            try:
+                content.convert_to_post(self.request.user, self.get_klass(int(klass_id)))
+            except ValueError:
+                raise exc.ParametersIsNotValidException
 
         return Response(status=status.HTTP_204_NO_CONTENT)

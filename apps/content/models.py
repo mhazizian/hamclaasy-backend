@@ -103,7 +103,7 @@ class Content(models.Model):
             type=('S' if self.type == 'SS' else 'A'),
             writer=user,
             klass=klass,
-            files=self.files
+            files=self.files.all()
         )
 
     class Meta:
