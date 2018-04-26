@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db import models
 from django.utils.translation import ugettext_lazy as _
 from django.utils import timezone
@@ -21,6 +23,13 @@ CONTENT_TYPE_CHOICES = (
 )
 
 
+def limit_files_choices():
+    return {
+        'create_date__gt': timezone.now() - timedelta(hours=15),
+        'is_public': True
+    }
+
+
 class Content(models.Model):
     type = models.CharField(max_length=2, choices=CONTENT_TYPE_CHOICES)
     link = models.CharField(max_length=70, null=True, default=None, blank=True)
@@ -38,7 +47,11 @@ class Content(models.Model):
         blank=True,
     )
 
-    files = models.ManyToManyField(File, blank=True)
+    files = models.ManyToManyField(
+        File,
+        blank=True,
+        limit_choices_to=limit_files_choices()
+    )
 
     visited_count = models.PositiveIntegerField(default=0)
     seen_users = models.ManyToManyField(User, blank=True)

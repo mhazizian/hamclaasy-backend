@@ -16,7 +16,8 @@ class ContentAdmin(admin.ModelAdmin):
         (None, {
             'fields': (
                 'type', 'title', 'description',
-                'link', 'visited_count', 'create_date',
+                'link', 'files',
+                'visited_count', 'create_date',
             )
         }),
         ('Notification', {
@@ -30,7 +31,7 @@ class ContentAdmin(admin.ModelAdmin):
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'files', 'seen_users', 'id'
+                'seen_users', 'id'
             ),
         }),
     )
