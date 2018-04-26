@@ -8,6 +8,7 @@ from django.contrib.admin import AdminSite
 from django.contrib import admin, messages
 from django.conf.urls import url
 from django.urls import reverse
+from django.utils.safestring import mark_safe
 
 from apps.klass.models import Class, ClassStudentMembership, GRADE_CHOICES, GENDER_CHOICES
 from apps.post.models import Post
@@ -252,9 +253,10 @@ class MyAdminSite(AdminSite):
                 file_obj = save_public_file_to_media(request)
                 response = upload_files([file_obj], is_public=True)
                 messages.add_message(request, messages.INFO,
-                                     'فایل با موفقیت ارسال شد. کد فایل {}'.format(
-                                         response['saved_files_uuid'][0]
-                                     ))
+                                     mark_safe('فایل با موفقیت ارسال شد.<br/> کد فایل {uuid} <br/>لینک فایل: {link}'.format(
+                                         uuid=file_obj.uuid,
+                                         link=file_obj.link,
+                                     )))
 
         return render(request,
                       'my_admin/upload_public_file.html',
