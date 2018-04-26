@@ -68,7 +68,9 @@ class User(PermissionsMixin, AbstractBaseUser):
         db_index=True,
         max_length=12,
         validators=[validators.MinLengthValidator(12)],
-        null=True)
+        null=True,
+        blank=True
+    )
     first_name = models.CharField(max_length=60, null=True, blank=True)
     last_name = models.CharField(max_length=60, null=True, blank=True)
     is_staff = models.BooleanField(

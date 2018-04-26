@@ -82,6 +82,7 @@ class Command(BaseCommand):
                 password="password",
                 is_active=True,
                 is_staff=True,
+                gender='M',
             )
             user.groups.add(Group.objects.get(name="report_permission"))
 
@@ -94,6 +95,7 @@ class Command(BaseCommand):
                 password="password",
                 is_active=True,
                 is_staff=True,
+                gender='M'
             )
             user.groups.add(Group.objects.get(name="content_permission"))
 
