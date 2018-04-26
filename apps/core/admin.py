@@ -16,8 +16,8 @@ class FAQAdmin(admin.ModelAdmin):
         return form
 
     def save_model(self, request, obj, form, change):
-        new_desc = fix_extra_enter_ckeditor(form.instance.description)
-        form.instance.description = new_desc
+        new_desc = fix_extra_enter_ckeditor(form.instance.answer)
+        form.instance.answer = new_desc
 
         super().save_model(request, obj, form, change)
 
