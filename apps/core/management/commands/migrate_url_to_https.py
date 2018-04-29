@@ -4,7 +4,7 @@ from apps.file.models import File
 
 
 class Command(BaseCommand):
-    help = "Migrate Posts"
+    help = "Migrate files url from https to https"
 
     def change_urls(self):
         for file in File.objects.all():
@@ -15,5 +15,5 @@ class Command(BaseCommand):
     print('- Migrate files link to https Successful')
 
 
-def handle(self, *args, **options):
-    self.change_urls()
+    def handle(self, *args, **options):
+        self.change_urls()
