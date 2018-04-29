@@ -74,7 +74,7 @@ class ShareContent(generics.GenericAPIView):
         klass_ids = serializer.validated_data['class_ids']
         for klass_id in klass_ids:
             try:
-                content.convert_to_post(self.request.user, self.get_klass(int(klass_id)))
+                content.share_to_post(self.request.user, self.get_klass(int(klass_id)))
             except ValueError:
                 raise exc.ParametersIsNotValidException
 

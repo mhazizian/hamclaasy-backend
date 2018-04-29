@@ -106,7 +106,7 @@ class Content(models.Model):
     def add_seen_user(self, user):
         self.seen_users.add(user)
 
-    def convert_to_post(self, user, klass):
+    def share_to_post(self, user, klass):
         if self.type in ['WV', 'NS', 'NA']:
             raise exc.NonShareableContentException
 
