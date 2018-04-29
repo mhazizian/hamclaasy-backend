@@ -12,8 +12,7 @@ class Command(BaseCommand):
                 file.link = file.link.replace('http', 'https', 1)
                 file.save()
 
-    print('- Migrate files link to https Successful')
-
+        print('- Migrate files link to https Successful')
 
     def handle(self, *args, **options):
         self.change_urls()
