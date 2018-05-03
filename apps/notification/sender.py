@@ -1,3 +1,5 @@
+from rest_framework import serializers
+
 from apps.notification.tasks import send_message_to_user
 
 
@@ -12,7 +14,7 @@ class NotificationSender:
         WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
         WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, receiver_id, message_text, message_file, sender, conversation_id):
+        def __init__(self, receiver_id, message_text, message_file, message_create_date, sender, conversation_id):
             file_data = None
             if message_file:
                 file_data = {
@@ -31,6 +33,7 @@ class NotificationSender:
                 },
                 file=file_data,
                 conversation_id=conversation_id,
+                create_date=serializers.DateTimeField().to_representation(message_create_date),
             )
 
             notification_dict = dict(

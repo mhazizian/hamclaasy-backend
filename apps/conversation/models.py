@@ -159,6 +159,7 @@ class Message(models.Model):
             receiver_id=audience.id,
             message_text=self.text,
             message_file=self.file,
+            message_create_date=self.create_date,
             sender=self.sender,
             conversation_id=self.conversation_id
         )
