@@ -28,6 +28,11 @@ class ContentDetail(generics.RetrieveAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'content_id'
 
+    def get_object(self):
+        obj = super(ContentDetail, self).get_object()
+        obj.add_seen_user(self.request.user)
+        return obj
+
 
 class SeenContent(generics.GenericAPIView):
     """
