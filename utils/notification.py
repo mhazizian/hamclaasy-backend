@@ -135,4 +135,8 @@ def get_user_query_list(query_filter):
     if query_filter['contacts']['type'] == 'all':
         user_list = get_all_users_query_list(query_filter)
 
+    print("Result of user_list for given query_filter:")
+    for user in user_list:
+        print(str(user))
+
     return user_list
