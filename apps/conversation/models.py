@@ -155,6 +155,9 @@ class Message(models.Model):
         if self.conversation.teacher_id == self.sender_id:
             audience = self.conversation.parent
 
+        if self.conversation.teacher_id == self.conversation.parent_id:
+            return
+
         NotificationSender.NewMessage(
             receiver_id=audience.id,
             message_text=self.text,
