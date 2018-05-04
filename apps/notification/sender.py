@@ -19,8 +19,10 @@ class NotificationSender:
             file_data = None
             if message_file:
                 file_data = {
+                    'uuid': message_file.uuid,
                     "orig_name": message_file.orig_name,
-                    "link": message_file.link
+                    "link": message_file.link,
+                    'meta': message_file.meta,
                 }
 
             notification_data = dict(
