@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.notification.tasks import send_message_to_user
+from apps.notification.tasks import send_message_to_user, send_multicast_notification
 
 
 class NotificationSender:
@@ -51,7 +51,7 @@ class NotificationSender:
                 click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
-                tag="NewMessage_" + str(notification_data['conversation_id']),
+                # tag="NewMessage_" + str(notification_data['conversation_id']),
                 data=notification_data,
                 **notification_dict
             )
@@ -125,4 +125,46 @@ class NotificationSender:
                 icon=self.WEB_ICON,
                 data=notification_data,
                 **notification_dict
+            )
+
+    class SystemNotification:
+        KEY = "SystemNotification"
+
+        ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Start"
+        ANDROID_ICON = "ic_luncher"
+        ANDROID_COLOR = "#FF599E"
+
+        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
+        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
+
+        def __init__(self, title, body, query_filter):
+            notification_data =dict(
+                key=self.KEY
+            )
+            notification_dict = dict(
+                title=title,
+                body=body,
+            )
+
+            android_notification_content = dict(
+                client_type='android',
+                click_action=self.ANDROID_CLICK_ACTION,
+                icon=self.ANDROID_ICON,
+                color=self.ANDROID_COLOR,
+                data=notification_data,
+                **notification_dict
+            )
+
+            web_notification_content = dict(
+                client_type='web',
+                click_action=self.WEB_CLICK_ACTION,
+                icon=self.WEB_ICON,
+                data=notification_data,
+                **notification_dict
+            )
+
+            send_multicast_notification(
+                query_filter=query_filter,
+                web_notification_content=web_notification_content,
+                android_notification_content=android_notification_content
             )
