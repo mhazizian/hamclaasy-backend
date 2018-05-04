@@ -6,7 +6,6 @@ from apps.file.models import File
 from apps.post.managers import PostManager
 from apps.post.tasks import reduce_post_unread_count
 from apps.user.models import User
-# from apps.klass.models import Class
 
 from django.contrib.postgres.fields import ArrayField, JSONField
 

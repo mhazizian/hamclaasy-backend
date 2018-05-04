@@ -14,7 +14,6 @@ from utils import exc
 from utils.common import dict_fetchall
 from .managers import ClassManager
 from .raw_queries import get_student_info_raw_query
-from apps.notification import tasks as notification
 
 
 class ClassJoinMethod(Enum):

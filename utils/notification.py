@@ -2,9 +2,8 @@ from apps.user.models import User
 
 '''
 sample_query_filter = {
-    "all": False,
     "contacts": {
-        "type" : "parent"
+        "type" : "parent" # ('teacher' , 'all')
         "gender__male": True,
         "gender__female": True,
     },
