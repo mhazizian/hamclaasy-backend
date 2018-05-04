@@ -1,6 +1,8 @@
 from __future__ import absolute_import, unicode_literals
 from celery import shared_task
 from fcm_django.models import FCMDevice
+
+from apps.user.models import User
 from utils.notification import get_user_query_list
 
 
@@ -27,8 +29,33 @@ def send_message_to_users(users_id, **kwargs):
 
 
 @shared_task
-def send_multicast_notification(query_filter, android_notification_content, web_notification_content):
+def send_multicast_notification_using_query_filter(query_filter, android_notification_content,
+                                                   web_notification_content):
     user_list = get_user_query_list(query_filter)
+
+    for user in user_list:
+        send_message_to_user(
+            user_id=user.id,
+            **android_notification_content
+        )
+
+        send_message_to_user(
+            user_id=user.id,
+            **web_notification_content
+        )
+
+
+@shared_task
+def send_multicast_notification_using_user_type(user_type, android_notification_content, web_notification_content):
+    filter_context = dict(
+        is_student=False,
+        is_staff=False,
+    )
+    if user_type != 'all':
+        filter_context['is_teacher'] = (user_type == 'teacher')
+        filter_context['is_parent'] = (user_type == 'parent')
+
+    user_list = User.objects.filter(**filter_context)
 
     for user in user_list:
         send_message_to_user(

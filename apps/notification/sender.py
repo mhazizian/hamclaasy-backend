@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from apps.notification.tasks import send_message_to_user, send_multicast_notification
+from apps.notification.tasks import send_message_to_user, send_multicast_notification_using_query_filter, \
+    send_multicast_notification_using_user_type
 
 
 class NotificationSender:
@@ -138,7 +139,7 @@ class NotificationSender:
         WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, title, body, query_filter):
-            notification_data =dict(
+            notification_data = dict(
                 key=self.KEY
             )
             notification_dict = dict(
@@ -163,8 +164,51 @@ class NotificationSender:
                 **notification_dict
             )
 
-            send_multicast_notification(
+            send_multicast_notification_using_query_filter(
                 query_filter=query_filter,
+                web_notification_content=web_notification_content,
+                android_notification_content=android_notification_content
+            )
+
+    class ContentNotification:
+        KEY = "NewContent"
+
+        ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Start"
+        ANDROID_ICON = "ic_luncher"
+        ANDROID_COLOR = "#FF599E"
+
+        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
+        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
+
+        def __init__(self, content_id, title, body, audience_type):
+            notification_data = dict(
+                key=self.KEY,
+                content_id=content_id,
+            )
+            notification_dict = dict(
+                title=title,
+                body=body,
+            )
+
+            android_notification_content = dict(
+                client_type='android',
+                click_action=self.ANDROID_CLICK_ACTION,
+                icon=self.ANDROID_ICON,
+                color=self.ANDROID_COLOR,
+                data=notification_data,
+                **notification_dict
+            )
+
+            web_notification_content = dict(
+                client_type='web',
+                click_action=self.WEB_CLICK_ACTION,
+                icon=self.WEB_ICON,
+                data=notification_data,
+                **notification_dict
+            )
+
+            send_multicast_notification_using_user_type(
+                user_type=audience_type,
                 web_notification_content=web_notification_content,
                 android_notification_content=android_notification_content
             )

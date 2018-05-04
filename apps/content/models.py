@@ -5,6 +5,7 @@ from django.utils.translation import ugettext_lazy as _
 from django.utils import timezone
 
 from apps.file.models import File
+from apps.notification.sender import NotificationSender
 from apps.post.models import Post
 from apps.user.models import User
 from utils import exc
@@ -21,6 +22,11 @@ CONTENT_TYPE_CHOICES = (
     ('SA', 'shareable announcement'),
     ('NA', 'non shareable announcement'),
 )
+notification_audience_value = {
+    'A': 'all',
+    'T': 'teacher',
+    'P': 'parent'
+}
 
 
 def limit_files_choices():
@@ -118,6 +124,26 @@ class Content(models.Model):
             klass=klass,
             files=self.files.all()
         )
+
+    def send_notification(self):
+        if not self.has_notification:
+            return
+
+        NotificationSender.ContentNotification(
+            content_id=self.id,
+            title=self.notification_title,
+            body=self.notification_body,
+            audience_type=notification_audience_value[self.notification_audience]
+        )
+
+    def save(self, *args, **kwargs):
+        if not self.pk:
+            super(Content, self).save(*args, **kwargs)
+            self.send_notification()
+
+            return
+
+        super(Content, self).save(*args, **kwargs)
 
     class Meta:
         ordering = ['-create_date']
