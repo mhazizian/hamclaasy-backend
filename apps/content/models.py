@@ -107,6 +107,8 @@ class Content(models.Model):
     @property
     def description_summery(self):
         # TODO : decide to whether delete html tags or not.
+        if self.type == 'WV':
+            return '....'
         return self.description[:35]
 
     def add_seen_user(self, user):
@@ -138,10 +140,7 @@ class Content(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.pk:
-            super(Content, self).save(*args, **kwargs)
             self.send_notification()
-
-            return
 
         super(Content, self).save(*args, **kwargs)
 
