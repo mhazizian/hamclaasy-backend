@@ -277,7 +277,7 @@ class AccessTokenAdmin(admin.ModelAdmin):
 
 
 class FCMDeviceAdmin(admin.ModelAdmin):
-    search_fields = ['user__username', 'user__first_name', 'user__last_name', 'name']
+    search_fields = ['user__username', 'user__first_name', 'user__last_name', 'name', 'device_id']
     list_display = ('name', 'type', 'active')
     date_hierarchy = 'date_created'
 
