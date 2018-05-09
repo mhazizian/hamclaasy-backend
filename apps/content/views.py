@@ -15,7 +15,17 @@ class ContentList(generics.ListAPIView):
     """
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = ContentSerializer
-    queryset = Content.objects.all().order_by('-create_date')
+
+    def get_queryset(self):
+        filter_context = dict(
+            audience='A',
+        )
+        if self.request.user.is_teacher and not self.request.user.is_parent:
+            filter_context['audience'] = 'T'
+        if not self.request.user.is_teacher and self.request.user.is_parent:
+            filter_context['audience'] = 'P'
+
+        return Content.objects.filter(**filter_context).order_by('-create_date')
 
 
 class ContentDetail(generics.RetrieveAPIView):

@@ -15,7 +15,7 @@ class ContentAdmin(admin.ModelAdmin):
     fieldsets = (
         (None, {
             'fields': (
-                'type', 'title', 'description',
+                'type', 'audience', 'title', 'description',
                 'link', 'files',
                 'visited_count', 'create_date',
             )
@@ -24,7 +24,7 @@ class ContentAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
             'fields': (
                 'has_notification', 'notification_title',
-                'notification_body', 'notification_audience'
+                'notification_body',
             ),
             'description': '<h3>پنل ارسال اعلانات:</h3>',
         }),

@@ -10,7 +10,7 @@ from apps.post.models import Post
 from apps.user.models import User
 from utils import exc
 
-NOTIFICATION_AUDIENCE_CHOICES = (
+AUDIENCE_CHOICES = (
     ('A', 'to all users'),
     ('T', 'to Teachers'),
     ('P', 'to Parents'),
@@ -22,7 +22,7 @@ CONTENT_TYPE_CHOICES = (
     ('SA', 'shareable announcement'),
     ('NA', 'non shareable announcement'),
 )
-notification_audience_value = {
+audience_value = {
     'A': 'all',
     'T': 'teacher',
     'P': 'parent'
@@ -59,6 +59,14 @@ class Content(models.Model):
         limit_choices_to=limit_files_choices()
     )
 
+    audience = models.CharField(
+        _("جه کسانی این محتوا را دریافت میکنند؟"),
+        max_length=1,
+        null=True,
+        choices=AUDIENCE_CHOICES,
+        default=None
+    )
+
     visited_count = models.PositiveIntegerField(default=0)
     seen_users = models.ManyToManyField(User, blank=True)
 
@@ -84,12 +92,7 @@ class Content(models.Model):
         default=None,
         blank=True
     )
-    notification_audience = models.CharField(
-        max_length=1,
-        null=True,
-        choices=NOTIFICATION_AUDIENCE_CHOICES,
-        default=None
-    )
+
 
     @property
     def visited_count(self):
@@ -135,7 +138,7 @@ class Content(models.Model):
             content_id=self.id,
             title=self.notification_title,
             body=self.notification_body,
-            audience_type=notification_audience_value[self.notification_audience]
+            audience_type=audience_value[self.audience]
         )
 
     def save(self, *args, **kwargs):
