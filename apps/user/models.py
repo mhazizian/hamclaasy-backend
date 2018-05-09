@@ -208,6 +208,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     def update_user_guide_state(self, intro_type, action):
         if intro_type in self.user_guide_seen_state:
             self.user_guide_seen_state[intro_type] = action
+            self.save()
         else:
             raise exc.ParametersIsNotValidException
 
@@ -348,8 +349,8 @@ class BaseVerificationCode(models.Model):
 
     def has_regenerate_permission(self):
         return (
-            not self.check_reached_limitation_number() and
-            not self.check_reached_limitation_time()
+                not self.check_reached_limitation_number() and
+                not self.check_reached_limitation_time()
         )
 
     def regenerate(self):
