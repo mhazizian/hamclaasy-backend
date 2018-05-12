@@ -96,7 +96,6 @@ class Content(models.Model):
         blank=True
     )
 
-
     @property
     def visited_count(self):
         return self.seen_users.count()
@@ -112,7 +111,7 @@ class Content(models.Model):
 
     @property
     def cover(self):
-        if self.files:
+        if self.files.count() > 0:
             return self.files.first().link
         return CONTENT_DEFAULT_COVER
 
