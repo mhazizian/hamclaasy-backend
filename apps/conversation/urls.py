@@ -10,6 +10,7 @@ urlpatterns = [
     url(r'^parent/child/(?P<child_id>[0-9]+)/$', views.ParentPerChildConversationList.as_view()),
 
     url(r'^(?P<conversation_id>[0-9]+)/$', views.MessageList.as_view()),
+    url(r'^(?P<conversation_id>[0-9]+)/detail/$', views.ConversationDetail.as_view()),
     url(r'^(?P<conversation_id>[0-9]+)/see/$', views.SeeConversaion.as_view()),
     url(r'^new-message/$', views.FirstMessage.as_view()),
 

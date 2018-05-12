@@ -115,3 +115,11 @@ class GroupMessage(generics.CreateAPIView):
                 raise exc.ParametersIsNotValidException
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ConversationDetail(generics.RetrieveAPIView):
+    permission_classes = (ConversationPermission,)
+    serializer_class = ConversationSerializer
+    queryset = Conversation.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'conversation_id'
