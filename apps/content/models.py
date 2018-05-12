@@ -27,6 +27,8 @@ audience_value = {
     'T': 'teacher',
     'P': 'parent'
 }
+CONTENT_DEFAULT_ICON = "https://storage.backtory.com/hamclassy/public/b6770741-5f98-406f-b969-6a30b0f13e2c.png"
+CONTENT_DEFAULT_COVER = "https://storage.backtory.com/hamclassy/public/b6770741-5f98-406f-b969-6a30b0f13e2c.png"
 
 
 def limit_files_choices():
@@ -38,7 +40,8 @@ def limit_files_choices():
 
 class Content(models.Model):
     type = models.CharField(max_length=2, choices=CONTENT_TYPE_CHOICES)
-    link = models.CharField(max_length=70, null=True, default=None, blank=True)
+    link = models.CharField(max_length=120, null=True, default=None, blank=True)
+    icon = models.CharField(max_length=120, null=True, default=CONTENT_DEFAULT_ICON, blank=True)
 
     title = models.CharField(
         _("Content title"),
@@ -106,6 +109,12 @@ class Content(models.Model):
             'orig_name': file.orig_name,
             'meta': file.meta,
         } for file in self.files.all().order_by('id')]
+
+    @property
+    def cover(self):
+        if self.files:
+            return self.files.first().link
+        return CONTENT_DEFAULT_COVER
 
     @property
     def description_summery(self):

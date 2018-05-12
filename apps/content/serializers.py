@@ -7,9 +7,9 @@ class ContentSerializer(serializers.ModelSerializer):
         model = Content
         fields = (
             'id', 'type', 'title', 'create_date',
-            'visited_count', 'description_summery'
+            'visited_count', 'description_summery', 'icon', 'cover'
         )
-        read_only_fields = ('id', 'description_summery')
+        read_only_fields = ('id', 'description_summery', 'cover')
 
 
 class ContentDetailSerializer(serializers.ModelSerializer):
@@ -17,9 +17,9 @@ class ContentDetailSerializer(serializers.ModelSerializer):
         model = Content
         fields = (
             'id', 'type', 'title', 'description', 'create_date',
-            'link', 'files_link', 'visited_count',
+            'link', 'files_link', 'visited_count', 'icon', 'cover'
         )
-        read_only_fields = ('id', 'files_link',)
+        read_only_fields = ('id', 'files_link', 'cover')
 
 
 class ShareContentSerializer(serializers.Serializer):
