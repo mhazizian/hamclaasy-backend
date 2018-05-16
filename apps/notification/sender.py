@@ -175,7 +175,7 @@ class NotificationSender:
     class ContentNotification:
         KEY = "NewContent"
 
-        ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Start"
+        ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Content"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
