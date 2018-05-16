@@ -151,6 +151,7 @@ class InitialView(APIView):
             'image_link': user.image_link,
             'is_teacher': user.is_teacher,
             'is_parent': user.is_parent,
+            'user_guide_seen_state': user.user_guide_seen_state,
 
             'android_force_update': settings.ANDROID_FORCE_UPDATE,
             'android_min_valid_version': settings.ANDROID_MIN_VALID_VERSION,
