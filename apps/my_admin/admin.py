@@ -283,4 +283,4 @@ admin_site.register(Application)
 admin_site.register(Grant)
 
 # fcm_django app
-admin.site.register(FCMDevice, DeviceAdmin)
+admin_site.register(FCMDevice, DeviceAdmin)
