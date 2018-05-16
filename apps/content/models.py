@@ -52,7 +52,6 @@ class Content(models.Model):
     )
     description = models.TextField(
         _("Content description"),
-        max_length=1500,
         blank=True,
     )
 
