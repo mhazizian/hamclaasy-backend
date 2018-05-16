@@ -9,7 +9,7 @@ from django.contrib import admin, messages
 from django.conf.urls import url
 from django.urls import reverse
 from django.utils.safestring import mark_safe
-from fcm_django.admin import DeviceAdmin
+from fcm_django.admin import DeviceAdmin as FCMDeviceAdmin
 from oauth2_provider.admin import ApplicationAdmin, GrantAdmin, RefreshTokenAdmin, AccessTokenAdmin
 
 from apps.klass.models import Class, ClassStudentMembership, GRADE_CHOICES, GENDER_CHOICES
@@ -277,10 +277,14 @@ class MyAccessTokenAdmin(AccessTokenAdmin):
     search_fields = ['user__username', 'user__first_name', 'user__last_name', 'token']
 
 
+class MyFCMDeviceAdmin(FCMDeviceAdmin):
+    date_hierarchy = 'date_created'
+
+
 admin_site.register(Application, ApplicationAdmin)
 admin_site.register(Grant, GrantAdmin)
 admin_site.register(AccessToken, MyAccessTokenAdmin)
 admin_site.register(RefreshToken, RefreshTokenAdmin)
 
 # fcm_django app
-admin_site.register(FCMDevice, DeviceAdmin)
+admin_site.register(FCMDevice, MyFCMDeviceAdmin)
