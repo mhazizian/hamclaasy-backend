@@ -17,9 +17,7 @@ class ContentList(generics.ListAPIView):
     serializer_class = ContentSerializer
 
     def get_queryset(self):
-        filter_context = dict(
-            audience='A',
-        )
+        filter_context = dict()
         if self.request.user.is_teacher and not self.request.user.is_parent:
             filter_context['audience'] = 'T'
         if not self.request.user.is_teacher and self.request.user.is_parent:
