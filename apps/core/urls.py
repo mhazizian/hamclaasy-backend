@@ -1,13 +1,7 @@
-from django.conf.urls import url, include
+from django.conf.urls import url
 from django.contrib.auth import views as auth_views
-from fcm_django.api.rest_framework import FCMDeviceViewSet, \
-    FCMDeviceAuthorizedViewSet
-from rest_framework import routers
 
 from . import views
-
-router = routers.DefaultRouter()
-router.register(r'', FCMDeviceAuthorizedViewSet)
 
 urlpatterns = [
     url(r'^$', views.LoginView.as_view(), name="login"),
@@ -16,7 +10,13 @@ urlpatterns = [
 
     url(r'^api/init/$', views.InitialView.as_view()),
     url(r'^api/oauth/token/$', views.TokenView.as_view()),
-    url(r'^api/devices/', views.FCMDeviceAuthorizedViewSet),
+    url(r'^api/devices/', views.FCMDeviceAuthorizedViewSet.as_view(
+        {
+            'get': 'list',
+            'post': 'create',
+            'put': 'update'
+        }
+    )),
     url(r'^api/faq/$', views.FAQList.as_view()),
 
     url(r'^backtory/download/$', views.backtory_download_webhook),
