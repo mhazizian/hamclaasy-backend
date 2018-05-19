@@ -6,7 +6,10 @@ from .models import File
 
 class FileAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
+    list_display = ('uuid', 'is_public', 'is_optimized', 'filesize', 'create_date')
     search_fields = ['uuid', 'creator__username']
+    raw_id_fields = ('klass', 'creator', 'conversation',)
+    list_filter = ('is_public', 'is_optimized', 'create_date')
 
 
 admin_site.register(File, FileAdmin)

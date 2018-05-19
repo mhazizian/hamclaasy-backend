@@ -11,6 +11,7 @@ class ContentAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = []
     list_display = ('type', 'title', 'create_date', 'visited_count')
+    list_filter = ('type', 'has_notification',)
 
     fieldsets = (
         (None, {

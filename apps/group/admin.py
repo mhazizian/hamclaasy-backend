@@ -8,6 +8,7 @@ from .models import Group, GroupMembership
 
 class GroupAdmin(admin.ModelAdmin):
     list_display = ('title', 'klass', 'creator', 'member_count', 'create_date')
+    raw_id_fields = ('klass', 'creator')
 
 
 class GroupMembershipAdmin(admin.ModelAdmin):

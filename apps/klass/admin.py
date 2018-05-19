@@ -17,6 +17,8 @@ class ClassAdmin(admin.ModelAdmin):
         'title', 'school_name', 'gender', 'grade', 'owner',
         'std_count', 'story_count', 'Announcement_count', 'create_date'
     )
+    list_filter = ('create_date', 'grade', 'gender', )
+    raw_id_fields = ('owner', 'image')
 
     fieldsets = (
         (None, {

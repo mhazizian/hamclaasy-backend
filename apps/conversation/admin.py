@@ -16,6 +16,7 @@ class ConversationAdmin(admin.ModelAdmin):
         'parent__username', 'parent__first_name', 'parent__last_name'
     ]
     list_display = ('detail_link', 'teacher', 'parent', 'message_count', 'last_message_time')
+    raw_id_fields = ('teacher', 'parent')
 
     readonly_fields = (
         'message_count', 'last_message', 'id', 'conversation_teacher',
