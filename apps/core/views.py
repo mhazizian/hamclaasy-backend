@@ -29,6 +29,7 @@ from rest_framework.views import APIView
 from apps.core.models import FAQ
 from apps.core.serializers import FAQSerializer, LogoutSerializer
 from apps.file.models import File
+from apps.notification.models import delete_device_by_id
 from apps.user.permissions import has_class_permission, ConversationPermission
 from utils.aes_cipher import decrypt, encrypt
 
@@ -112,7 +113,7 @@ class LogoutView(APIView):
 
         device_id = serializer.validated_data['device_id']
         if device_id:
-            FCMDevice.objects.filter(user=user, device_id=device_id).delete()
+            delete_device_by_id(user, device_id)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 

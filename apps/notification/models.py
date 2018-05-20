@@ -2,9 +2,14 @@ from django.db import models
 from django.contrib.postgres.fields import JSONField
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
+from fcm_django.models import FCMDevice
 
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
+
+
+def delete_device_by_id(user, device_id):
+    FCMDevice.objects.filter(user=user, device_id=device_id).delete()
 
 
 class MulticastNotification(models.Model):
