@@ -26,12 +26,10 @@ from rest_framework import status, permissions, generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.forms import LogoutForm
 from apps.core.models import FAQ
 from apps.core.serializers import FAQSerializer, LogoutSerializer
 from apps.file.models import File
 from apps.user.permissions import has_class_permission, ConversationPermission
-from utils import exc
 from utils.aes_cipher import decrypt, encrypt
 
 
