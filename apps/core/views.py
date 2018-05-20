@@ -7,13 +7,14 @@ from django.conf import settings
 from django.utils.translation import ugettext_lazy as _
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
+from fcm_django.models import FCMDevice
 
 from oauth2_provider.models import Application, AccessToken
 from oauth2_provider.settings import oauth2_settings
@@ -25,10 +26,12 @@ from rest_framework import status, permissions, generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.forms import LogoutForm
 from apps.core.models import FAQ
-from apps.core.serializers import FAQSerializer
+from apps.core.serializers import FAQSerializer, LogoutSerializer
 from apps.file.models import File
 from apps.user.permissions import has_class_permission, ConversationPermission
+from utils import exc
 from utils.aes_cipher import decrypt, encrypt
 
 
@@ -93,6 +96,27 @@ class LoginView(View):
         context = authentication_context_csrf(request)
         context['form'] = form
         return render_to_response('login.html', context=context)
+
+
+class LogoutView(APIView):
+    """
+    API endpoint for logout user alongside with unregistering it's registered device
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = LogoutSerializer
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = self.request.user
+        logout(request)
+
+        device_id = serializer.validated_data['device_id']
+        if device_id:
+            FCMDevice.objects.filter(user=user, device_id=device_id).delete()
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @method_decorator(csrf_exempt, name="dispatch")

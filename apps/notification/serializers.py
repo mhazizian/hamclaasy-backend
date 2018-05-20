@@ -9,3 +9,6 @@ class FCMDeviceSerializer(serializers.ModelSerializer, UniqueRegistrationSeriali
 
         extra_kwargs = {"id": {"read_only": False, "required": False}}
 
+
+class DeviceIDSerializer(serializers.Serializer):
+    device_id = serializers.CharField(default=None, required=False)

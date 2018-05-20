@@ -6,8 +6,9 @@ from . import views
 urlpatterns = [
     url(r'^$', views.LoginView.as_view(), name="login"),
     url(r'^logout/$', auth_views.logout, name='logout'),
-    url(r'^profile/$', views.ProfileView.as_view(), name="profile"),
+    url(r'^logout-test/$', views.LogoutView.as_view(), name='logout-test'),
 
+    url(r'^profile/$', views.ProfileView.as_view(), name="profile"),
     url(r'^api/init/$', views.InitialView.as_view()),
     url(r'^api/oauth/token/$', views.TokenView.as_view()),
     url(r'^api/faq/$', views.FAQList.as_view()),
