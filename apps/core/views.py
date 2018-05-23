@@ -14,7 +14,7 @@ from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
-from fcm_django.models import FCMDevice
+from oauth2_provider.contrib.rest_framework import OAuth2Authentication
 
 from oauth2_provider.models import Application, AccessToken
 from oauth2_provider.settings import oauth2_settings
@@ -114,6 +114,9 @@ class LogoutView(APIView):
         device_id = serializer.validated_data['device_id']
         if device_id:
             delete_device_by_id(user, device_id)
+
+        user, token = OAuth2Authentication().authenticate(request)
+        AccessToken.objects.filter(token=token).delete()
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
