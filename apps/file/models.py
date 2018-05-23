@@ -45,3 +45,6 @@ class File(models.Model):
 
     def __unicode__(self):
         return self.link
+
+    class Meta:
+        ordering = ['-create_date']
