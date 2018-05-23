@@ -33,7 +33,7 @@ CONTENT_DEFAULT_COVER = "https://storage.backtory.com/hamclassy/public/b6770741-
 
 def limit_files_choices():
     return {
-        'create_date__gt': timezone.now() - timedelta(hours=15),
+        # 'create_date__gt': timezone.now() - timedelta(hours=15),
         'is_public': True
     }
 
