@@ -2,11 +2,19 @@ from django.conf.urls import url
 from django.contrib.auth import views as auth_views
 
 from . import views
+from apps.notification.views import FCMDeviceAuthorizedViewSet
 
 urlpatterns = [
     url(r'^$', views.LoginView.as_view(), name="login"),
     url(r'^logout/$', auth_views.logout, name='logout'),
     url(r'^logout-test/$', views.LogoutView.as_view(), name='logout-test'),
+
+    url(r'^api/devices/$', FCMDeviceAuthorizedViewSet.as_view(
+        {
+            'get': 'list',
+            'post': 'create',
+        }
+    )),
 
     url(r'^profile/$', views.ProfileView.as_view(), name="profile"),
     url(r'^api/init/$', views.InitialView.as_view()),
