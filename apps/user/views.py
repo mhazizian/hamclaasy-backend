@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model, logout
+from django.contrib.auth.models import update_last_login
 
 from rest_framework import permissions, status, generics
 from rest_framework.permissions import IsAuthenticated
@@ -152,7 +153,9 @@ class SelfView(generics.RetrieveAPIView):
     serializer_class = ProfileSerializer
 
     def get_object(self):
-        return self.request.user
+        user = self.request.user
+        update_last_login(None, user)
+        return user
 
 
 class ChildesView(generics.ListCreateAPIView):

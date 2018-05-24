@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, timedelta
 
+from django.contrib.auth.models import update_last_login
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
@@ -169,6 +170,8 @@ class InitialView(APIView):
 
     def post(self, request, format=None):
         user = request.user
+        update_last_login(None, user)
+
         response = {
             'id': user.id,
             'first_name': user.first_name,
