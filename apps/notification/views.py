@@ -17,7 +17,29 @@ class FCMDeviceViewSet(DeviceViewSetMixin, ModelViewSet):
 class FCMDeviceAuthorizedViewSet(AuthorizedMixin, FCMDeviceViewSet):
 
     def create(self, request, *args, **kwargs):
-        return super(FCMDeviceAuthorizedViewSet, self).create(request, *args, **kwargs)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        query_context = dict(
+            device_id=serializer.validated_data['device_id'],
+            type=serializer.validated_data['type'],
+        )
+        # TODO : change following line to below:
+        # if FCMDevice.objects.filter(**query_context).exists():
+        if serializer.validated_data['device_id'] and FCMDevice.objects.filter(**query_context).exists():
+            # update devices with new given registration_id
+            FCMDevice.objects.filter(user=self.request.user, **query_context).update(
+                registration_id=serializer.validated_data['registration_id'],
+                active=True,
+            )
+
+        else:
+            # TODO : change following line to below:
+            # perform_create(serializer)
+            serializer.save(user=self.request.user, active=True)
+
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
 class UnregisterDeviceView(APIView):

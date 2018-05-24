@@ -11,4 +11,4 @@ class FCMDeviceSerializer(serializers.ModelSerializer, UniqueRegistrationSeriali
 
 
 class DeviceIDSerializer(serializers.Serializer):
-    device_id = serializers.CharField(default=None, required=False)
+    device_id = serializers.CharField(default=None, allow_null=True, required=False)
