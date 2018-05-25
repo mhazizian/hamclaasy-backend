@@ -35,6 +35,11 @@ ALLOWED_HOSTS = ['195.201.13.227',
                  'hamclassy-test',
                  'backend.hamclassy.ir']
 
+CORS_ORIGIN_WHITELIST = (
+    'hamclassy.ir',
+    'localhost',
+)
+
 # Application definition
 INSTALLED_APPS = [
     # django apps
@@ -51,6 +56,7 @@ INSTALLED_APPS = [
     'oauth2_provider',
     'fcm_django',
     'ckeditor',
+    'corsheaders',
 
     # internal apps
     'apps.core',
@@ -106,6 +112,9 @@ CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localho
 # CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'db+sqlite:///results.sqlite')
 
 MIDDLEWARE = [
+    # corsheaders middleware
+    'corsheaders.middleware.CorsMiddleware',
+
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
