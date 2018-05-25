@@ -32,10 +32,10 @@ class UserAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = ['username', 'first_name', 'last_name']
     list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
-                    'is_student', 'new_items_count', 'create_date')
+                    'is_student', 'new_items_count', 'last_login')
 
-    list_filter = ('is_parent', 'is_teacher', 'is_student', 'create_date',)
-    raw_id_fields = ('_parent', )
+    list_filter = ('is_parent', 'is_teacher', 'is_student', 'last_login', 'create_date')
+    raw_id_fields = ('_parent',)
 
     fieldsets = (
         (None, {
@@ -65,8 +65,8 @@ class UserAdmin(admin.ModelAdmin):
             'fields': (
                 'id', 'is_active', 'is_staff', 'is_superuser',
                 'has_new_password', 'password', 'groups', 'image', '_parent', 'user_permissions', 'email',
-                'is_busy', 'new_story_count', 'new_announcement_count', 'new_parent_message_count',
-                'new_teacher_message_count', 'user_guide_seen_state',
+                'is_busy', 'last_login', 'new_story_count', 'new_announcement_count',
+                'new_parent_message_count', 'new_teacher_message_count', 'user_guide_seen_state',
             ),
         }),
     )
@@ -169,11 +169,11 @@ class UserAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return (
-            request.user.is_superuser
-            or (
-                request.method in ['GET', 'HEAD']
-                and super().has_change_permission(request, obj)
-            )
+                request.user.is_superuser
+                or (
+                        request.method in ['GET', 'HEAD']
+                        and super().has_change_permission(request, obj)
+                )
         )
 
 

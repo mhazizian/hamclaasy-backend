@@ -87,6 +87,7 @@ class UserManager(BaseUserManager):
                           mobile=mobile,
                           email=email,
                           create_date=now,
+                          last_login=now,
                           image=image,
                           **extra_fields)
         user.save(using=self._db)
