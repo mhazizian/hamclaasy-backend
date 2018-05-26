@@ -3,7 +3,7 @@ from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.password_validation import get_default_password_validators
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core import validators
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.contrib.postgres.fields import JSONField
@@ -22,6 +22,9 @@ GENDER_CHOICES = (
 TEACHER_KEYWORD = "teacher"
 PARENT_KEYWORD = "parent"
 STUDENT_KEYWORD = "student"
+
+INVITED_USER_SCORE_INC = 1
+INVITER_SCORE_INC = 1
 
 
 def get_default_user_guide_state():
@@ -95,6 +98,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         null=True,
     )
     image = models.ForeignKey(File, null=True)
+    score = models.PositiveIntegerField(default=0)
 
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
@@ -408,3 +412,50 @@ class MobileResetCode(BaseVerificationCode):
 
     class Meta:
         db_table = 'user_mobile_reset_code'
+
+
+class UserInvitations(models.Model):
+    """User Invitations Table"""
+    inviter = models.ForeignKey(User)
+    invited_mobile = models.CharField(
+        "registered mobile number",
+        unique=True,
+        db_index=True,
+        max_length=12,
+        validators=[validators.MinLengthValidator(12)],
+    )
+    # is_active = models.BooleanField(default=True)
+    create_date = models.DateTimeField(_('create date'), default=timezone.now)
+
+    def apply_score(self):
+        # if self.is_active:
+
+        with transaction.atomic():
+            locked_inviter = User.objects.select_for_update().get(id=self.inviter_id)
+            locked_new_user = User.objects.select_for_update().get(username=self.invited_mobile)
+
+            locked_inviter.score += INVITER_SCORE_INC
+            locked_new_user.score += INVITER_SCORE_INC
+
+            locked_inviter.save()
+            locked_new_user.save()
+
+        self.delete()
+        # self.is_active = False
+        # self.save()
+
+    @classmethod
+    def create(cls, user, mobile_number):
+        if User.objects.filter(mobile=mobile_number).exists():
+            raise exc.MobileAlreadyTakenException
+
+        if cls.objects.filter(invited_mobile=mobile_number).exists():
+            raise exc.MobileAlreadyTakenException
+
+        user_invitations = cls(
+            inviter=user,
+            invited_mobile=mobile_number
+        )
+        user_invitations.save()
+
+        return user_invitations

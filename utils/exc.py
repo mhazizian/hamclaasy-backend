@@ -22,13 +22,13 @@ class UsernameAlreadyTakenException(AppException):
 
 class MobileAlreadyTakenException(AppException):
     code = 1012
-    message = 'شماره موبایل پیش از این انتخاب شده است'
+    message = 'شماره موبایل پیش از این در هم‌کلاسی ثبت شده‌است'
     status = 409
 
 
 class EmailAlreadyTakenException(AppException):
     code = 1013
-    message = 'ایمیل پیش از این انتخاب شده است'
+    message = 'ایمیل پیش از این انتخاب شده‌است'
     status = 409
 
 
@@ -52,7 +52,7 @@ class SmsServerNotRespondingException(AppException):
 
 class VerificationCodeTooManyException(AppException):
     code = 1017
-    message = 'درخواست دریافت کد تایید بیش از حد مجاز ارسال شده'
+    message = 'درخواست دریافت کد تایید بیش از حد مجاز ارسال‌شده'
     status = 429
 
 
@@ -64,13 +64,13 @@ class VerificationCodeIsNotValidException(AppException):
 
 class VerificationCodeIsExpiredException(AppException):
     code = 1019
-    message = "کد تایید منقضی شده است"
+    message = "کد تایید منقضی شده‌است"
     status = 410
 
 
 class VerificationCodeAlreadyUsedException(AppException):
     code = 1020
-    message = "کد تایید پیش از این استفاده شده است"
+    message = "کد تایید پیش از این استفاده شده‌است"
     status = 410
 
 
@@ -106,7 +106,7 @@ class UserGenderDoesNotMatchWithClassException(AppException):
 
 class UserIsNotStudentException(AppException):
     code = 1026
-    message = "کاربر به عنوان دانش آموز ثبت نشده است"
+    message = "کاربر به عنوان دانش آموز ثبت نشده‌است"
     status = 400
 
 
@@ -154,13 +154,13 @@ class FileNotFoundException(AppException):
 
 class BadgeDoesNotMatchWithClassException(AppException):
     code = 1034
-    message = "مدال برای این کلاس ثبت نشده است"
+    message = "مدال برای این کلاس ثبت نشده‌است"
     status = 404
 
 
 class BadgeDoesNotMatchWithGroupException(AppException):
     code = 1035
-    message = "مدال برای این گروه ثبت نشده است"
+    message = "مدال برای این گروه ثبت نشده‌است"
     status = 400
 
 
@@ -220,7 +220,7 @@ class JoinClassTestException(AppException):
 
 class StudentAlreadyJoinedClassException(AppException):
     code = 1045
-    message = "این دانش‌آموز قبلا در این کلاس عضو شده است."
+    message = "این دانش‌آموز قبلا در این کلاس عضو شده‌است."
     status = 400
 
 

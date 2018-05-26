@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from apps.file.models import File
 from apps.file import public_files
-from apps.user.signals import new_teacher
+from apps.user.signals import new_user
 from utils import exc
 
 
@@ -91,7 +91,7 @@ class UserManager(BaseUserManager):
                           image=image,
                           **extra_fields)
         user.save(using=self._db)
-        new_teacher.send(sender=self.__class__, user=user)
+        new_user.send(sender=self.__class__, user=user, is_created=True)
 
         return user
 

@@ -1,3 +1,3 @@
 import django.dispatch
 
-new_teacher = django.dispatch.Signal(providing_args=["user", ])
+new_user = django.dispatch.Signal(providing_args=["user", "is_created"])
