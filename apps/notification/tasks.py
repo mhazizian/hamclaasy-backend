@@ -51,9 +51,11 @@ def send_multicast_notification_using_user_type(user_type, android_notification_
         is_student=False,
         is_staff=False,
     )
-    if user_type != 'all':
-        filter_context['is_teacher'] = (user_type == 'teacher')
-        filter_context['is_parent'] = (user_type == 'parent')
+    
+    if user_type == 'teacher':
+        filter_context['is_teacher'] = True
+    if user_type == 'parent':
+        filter_context['is_parent'] = True
 
     user_list = User.objects.filter(**filter_context)
 
