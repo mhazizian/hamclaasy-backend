@@ -32,7 +32,7 @@ class UserAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = ['username', 'first_name', 'last_name']
     list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
-                    'is_student', 'new_items_count', 'last_login')
+                    'is_student', 'new_items_count', 'create_date', 'last_login')
 
     list_filter = ('is_parent', 'is_teacher', 'is_student', 'last_login', 'create_date')
     raw_id_fields = ('_parent',)

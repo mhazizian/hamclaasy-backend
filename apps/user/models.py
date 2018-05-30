@@ -39,8 +39,15 @@ def get_default_user_guide_state():
         'android_drawer': False,
         'android_profile': False,
         'android_teacher_class': False,
+        'android_teacher_class_story': False,
+        'android_teacher_class_announcement': False,
+        'android_teacher_class_conversation': False,
         'android_teacher_dashboard': False,
+
         'android_parent_class': False,
+        'android_parent_class_story': False,
+        'android_parent_class_announcement': False,
+        'android_parent_class_conversation': False,
         'android_parent_dashboard': False,
     }
 
