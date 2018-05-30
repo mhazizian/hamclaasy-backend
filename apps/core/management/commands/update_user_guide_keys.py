@@ -14,6 +14,8 @@ class Command(BaseCommand):
                 if not (key in user.user_guide_seen_state):
                     user.user_guide_seen_state[key] = default_user_guide_dic[key]
 
+            user.save()
+
         print('- Update UserGuide keys Successful')
 
     def handle(self, *args, **options):
