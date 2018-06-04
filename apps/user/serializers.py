@@ -150,7 +150,10 @@ class StudentSerializer(BaseUserSerializer):
 class UserUnreadCountSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('new_story_count', 'new_announcement_count', 'new_teacher_message_count', 'new_parent_message_count')
+        fields = (
+            'new_story_count', 'new_announcement_count', 'new_teacher_message_count',
+            'new_parent_message_count', 'new_content_count',
+        )
 
 
 class ChildUnreadCountSerializer(serializers.ModelSerializer):

@@ -4,10 +4,12 @@ from django.db import models
 from django.utils.translation import ugettext_lazy as _
 from django.utils import timezone
 
+from apps.content.tasks import announce_new_content_to_users
 from apps.file.models import File
 from apps.notification.sender import NotificationSender
 from apps.post.models import Post
 from apps.user.models import User
+from apps.user.permissions import ViewContentPermission
 from utils import exc
 
 AUDIENCE_CHOICES = (
@@ -122,7 +124,12 @@ class Content(models.Model):
         return self.description[:35]
 
     def add_seen_user(self, user):
-        self.seen_users.add(user)
+        if not self.seen_users.filter(user=user).exists():
+            self.seen_users.add(user)
+
+            if ViewContentPermission.has_perm(user, self):
+                user.new_content_count -= 1
+                user.save()
 
     def share_to_post(self, user, klass):
         if self.type in ['WV', 'NS', 'NA']:
@@ -150,7 +157,10 @@ class Content(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.pk:
+            super(Content, self).save(*args, **kwargs)
+
             self.send_notification()
+            announce_new_content_to_users(content_id=self.id)
 
         super(Content, self).save(*args, **kwargs)
 

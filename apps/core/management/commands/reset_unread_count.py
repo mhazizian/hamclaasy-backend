@@ -2,9 +2,11 @@ from os.path import basename
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from apps.content.models import Content
 from apps.klass.models import Class
 from apps.post.models import PostUserActivity
 from apps.user.models import User
+from apps.user.permissions import ViewContentPermission
 
 
 class Command(BaseCommand):
@@ -22,6 +24,8 @@ class Command(BaseCommand):
                 user.new_story_count = 0
                 user.new_announcement_count = 0
 
+                user.new_content_count = 0
+
                 user.save()
             print('- Set all unread count to 0')
 
@@ -35,7 +39,7 @@ class Command(BaseCommand):
                 user.save()
             print('- Reset unread-counts for conversations')
 
-            # reset unread-counts for students
+            # reset unread-counts for students new posts
             for klass in Class.objects.all():
                 for student in klass.students.all():
                     parent = student.parent
@@ -47,10 +51,10 @@ class Command(BaseCommand):
                             if post.type == 'A':
                                 student.new_announcement_count += 1
                     student.save()
-            print('- Reset unread-counts for students')
+            print("- Reset unread-counts for student's new posts")
 
             # reset unread-counts for parents
-            for parent in User.objects.filter(is_parent=True):
+            for parent in User.objects.select_for_update().filter(is_parent=True):
                 classes = []
                 for child in parent.childes.all():
                     for klass in child.joined_classes.all():
@@ -66,7 +70,17 @@ class Command(BaseCommand):
                                 parent.new_announcement_count += 1
 
                     parent.save()
-            print('- Reset unread-counts for parents')
+            print('- Reset unread-counts for parent\'s new posts')
+
+            # reset unread-counts for contents
+            for user in User.objects.filter(is_student=False):
+                for content in Content.objects.all():
+                    if ViewContentPermission.has_perm(user, content) and not content.seen_users.filter(
+                            user=user).exists():
+                        user.new_content_count += 1
+
+                user.save()
+            print('- Reset unread-counts for contents')
 
             print('- Reset all notification count Successful')
 

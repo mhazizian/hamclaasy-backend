@@ -67,6 +67,7 @@ class UserAdmin(admin.ModelAdmin):
                 'has_new_password', 'password', 'groups', 'image', '_parent', 'user_permissions', 'email',
                 'is_busy', 'last_login', 'new_story_count', 'new_announcement_count',
                 'new_parent_message_count', 'new_teacher_message_count', 'user_guide_seen_state',
+                'new_content_count',
             ),
         }),
     )

@@ -38,12 +38,12 @@ class TeacherOrParentPermission(permissions.BasePermission):
 
     def has_permission(self, request, view):
         return (
-            request.user and
-            request.user.is_authenticated and
-            (
-                request.user.is_parent or
-                request.user.is_teacher
-            )
+                request.user and
+                request.user.is_authenticated and
+                (
+                        request.user.is_parent or
+                        request.user.is_teacher
+                )
         )
 
 
@@ -95,9 +95,9 @@ def has_class_permission(user, klass):
     permission for class memberships
     """
     return (
-        ClassOwnerPermission.has_perm(user, klass)
-        or ClassStudentPermission.has_perm(user, klass)
-        or ClassParentPermission.has_perm(user, klass)
+            ClassOwnerPermission.has_perm(user, klass)
+            or ClassStudentPermission.has_perm(user, klass)
+            or ClassParentPermission.has_perm(user, klass)
     )
 
 
@@ -110,9 +110,9 @@ class ClassPermission(permissions.BasePermission):
     @classmethod
     def has_perm(cls, user, klass):
         return (
-            ClassOwnerPermission.has_perm(user, klass)
-            or ClassStudentPermission.has_perm(user, klass)
-            or ClassParentPermission.has_perm(user, klass)
+                ClassOwnerPermission.has_perm(user, klass)
+                or ClassStudentPermission.has_perm(user, klass)
+                or ClassParentPermission.has_perm(user, klass)
         )
 
     def has_object_permission(self, request, view, obj):
@@ -205,8 +205,8 @@ class GroupPermission(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return (
-            obj.members.filter(id=request.user.id).exists()
-            or obj.creator == request.user
+                obj.members.filter(id=request.user.id).exists()
+                or obj.creator == request.user
         )
 
 
@@ -262,6 +262,26 @@ class EditBadgePermission(permissions.BasePermission):
     @classmethod
     def has_perm(cls, user, badge):
         return ClassOwnerPermission.has_perm(user, badge.klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class ViewContentPermission(permissions.BasePermission):
+    """
+    Object-level permission for parent's childes
+    """
+
+    @classmethod
+    def has_perm(cls, user, content):
+        if content.audience == 'A':
+            return True
+        if content.audience == 'T':
+            return user.is_teacher
+        if content.audience == 'P':
+            return user.is_parent
+
+        return False
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)

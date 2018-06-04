@@ -117,6 +117,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     new_announcement_count = models.PositiveSmallIntegerField(default=0)
     new_parent_message_count = models.PositiveSmallIntegerField(default=0)
     new_teacher_message_count = models.PositiveSmallIntegerField(default=0)
+    new_content_count = models.PositiveSmallIntegerField(default=0)
 
     user_guide_seen_state = JSONField(default=get_default_user_guide_state)
 
@@ -142,7 +143,8 @@ class User(PermissionsMixin, AbstractBaseUser):
     @property
     def new_items_count(self):
         return self.new_announcement_count + self.new_story_count + \
-               self.new_parent_message_count + self.new_teacher_message_count
+               self.new_parent_message_count + self.new_teacher_message_count + \
+               self.new_content_count
 
     @property
     def roles(self):
