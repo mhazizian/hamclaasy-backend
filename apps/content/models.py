@@ -124,7 +124,7 @@ class Content(models.Model):
         return self.description[:35]
 
     def add_seen_user(self, user):
-        if not self.seen_users.filter(user=user).exists():
+        if not self.seen_users.filter(id=user.id).exists():
             self.seen_users.add(user)
 
             if ViewContentPermission.has_perm(user, self):

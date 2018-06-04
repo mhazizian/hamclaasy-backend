@@ -7,6 +7,7 @@ from apps.user.models import User
 @shared_task
 def announce_new_content_to_users(content_id):
     from apps.content.models import Content
+
     content = Content.objects.get(id=content_id)
 
     filter_context = dict(is_student=False)

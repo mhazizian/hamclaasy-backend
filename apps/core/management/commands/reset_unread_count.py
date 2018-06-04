@@ -76,7 +76,7 @@ class Command(BaseCommand):
             for user in User.objects.filter(is_student=False):
                 for content in Content.objects.all():
                     if ViewContentPermission.has_perm(user, content) and not content.seen_users.filter(
-                            user=user).exists():
+                            id=user.id).exists():
                         user.new_content_count += 1
 
                 user.save()
