@@ -7,6 +7,7 @@ from apps.content.serializers import ContentSerializer, ContentDetailSerializer,
 from apps.klass.models import Class
 from apps.user.permissions import ClassOwnerPermission
 from utils import exc
+from django.db.models import Q
 
 
 class ContentList(generics.ListAPIView):
@@ -17,13 +18,14 @@ class ContentList(generics.ListAPIView):
     serializer_class = ContentSerializer
 
     def get_queryset(self):
-        filter_context = dict()
-        if self.request.user.is_teacher and not self.request.user.is_parent:
-            filter_context['audience'] = 'T'
-        if not self.request.user.is_teacher and self.request.user.is_parent:
-            filter_context['audience'] = 'P'
+        query = Q(audience='A')
 
-        return Content.objects.filter(**filter_context).order_by('-create_date')
+        if self.request.user.is_teacher:
+            query.add(Q(audience='T'), Q.OR)
+        if self.request.user.is_parent:
+            query.add(Q(audience='P'), Q.OR)
+
+        return Content.objects.filter(query).order_by('-create_date')
 
 
 class ContentDetail(generics.RetrieveAPIView):
