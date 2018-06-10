@@ -41,7 +41,7 @@ class MessageList(generics.ListCreateAPIView):
         # TODO: send max message len in init API
         if len(serializer.validated_data['text']) > 500:
             raise exc.MessageTooLongException
-        
+
         serializer.save(sender=self.request.user, conversation=conversation)
 
 

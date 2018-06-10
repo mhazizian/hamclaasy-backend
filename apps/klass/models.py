@@ -121,7 +121,10 @@ class Class(models.Model):
 
     @property
     def welcome_message(self):
-        return "سلام، خوش آمدید"
+        return """‎ولی گرامی سلام
+‎در این بخش قرار است همدیگر را از عملکرد فرزند عزیزتان در مدرسه و خانه مطلع کنیم.
+‎تلاش کنیم هر دو در موفقیت او سهیم باشیم.
+‎متشکرم"""
 
     @property
     def caption(self):
