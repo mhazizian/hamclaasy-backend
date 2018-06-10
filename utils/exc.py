@@ -234,3 +234,9 @@ class NonShareableContentException(AppException):
     code = 1047
     message = "امکان تبدیل این محتوا به داستان یا پوشه وجود ندارد"
     status = 403
+
+
+class MessageTooLongException(AppException):
+    code = 1048
+    message = "طول پیام از میزان مجاز بیشتر است."
+    status = 400
