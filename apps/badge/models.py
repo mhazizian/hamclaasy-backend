@@ -58,15 +58,16 @@ class Badge(models.Model):
     @classmethod
     def init_klass(cls, klass):
         for item in badge_images:
-            image = File.objects.get(uuid=item['uuid'])
-            badge = cls(
-                title=item['title'],
-                image=image,
-                klass=klass,
-                creator=klass.owner,
-                create_date=klass.create_date
-            )
-            badge.save()
+            if 'title' in item:
+                image = File.objects.get(uuid=item['uuid'])
+                badge = cls(
+                    title=item['title'],
+                    image=image,
+                    klass=klass,
+                    creator=klass.owner,
+                    create_date=klass.create_date
+                )
+                badge.save()
 
     def __str__(self):
         return (self.title or '') + " " + (self.klass.title or '')
