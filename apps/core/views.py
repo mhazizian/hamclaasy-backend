@@ -2,15 +2,19 @@ import json
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
+from django.contrib.auth.views import deprecate_current_app
 from django.http import JsonResponse, HttpResponse
+
+from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
+
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.utils.translation import ugettext_lazy as _
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, REDIRECT_FIELD_NAME
 from django.core.urlresolvers import reverse_lazy
-from django.shortcuts import redirect, render_to_response
+from django.shortcuts import redirect, render_to_response, render
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
 from django.utils.decorators import method_decorator
@@ -24,6 +28,7 @@ from oauthlib.oauth2.rfc6749.tokens import random_token_generator
 from urllib import parse
 
 from rest_framework import status, permissions, generics
+from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -32,6 +37,7 @@ from apps.core.serializers import FAQSerializer, LogoutSerializer
 from apps.file.models import File
 from apps.notification.models import delete_device_by_id
 from apps.user.permissions import has_class_permission, ConversationPermission
+from hamclassy.settings import LOGOUT_REDIRECT_URL
 from utils.aes_cipher import decrypt, encrypt
 
 
@@ -105,21 +111,57 @@ class LogoutView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = LogoutSerializer
 
-    def post(self, request, format=None):
+    def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        user = self.request.user
-        logout(request)
-
         device_id = serializer.validated_data['device_id']
         if device_id:
-            delete_device_by_id(user, device_id)
+            delete_device_by_id(request.user, device_id)
 
         user, token = OAuth2Authentication().authenticate(request)
         AccessToken.objects.filter(token=token).delete()
 
+        # return self.get(request, *args, **kwargs)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def get(self, request, *args, **kwargs):
+        device_id = self.request.query_params.get('device_id', None)
+        if device_id:
+            delete_device_by_id(request.user, device_id)
+
+        user, token = OAuth2Authentication().authenticate(request)
+        AccessToken.objects.filter(token=token).delete()
+
+        logout(request)
+        return HttpResponseRedirect(LOGOUT_REDIRECT_URL)
+
+
+@api_view(['GET', 'POST'])
+@csrf_exempt
+@deprecate_current_app
+def logout(request, next_page=None,
+           template_name='registration/logged_out.html',
+           redirect_field_name=REDIRECT_FIELD_NAME,
+           extra_context=None):
+    r = OAuth2Authentication().authenticate(request)
+    if r and request.user:
+        user, token = r
+        AccessToken.objects.filter(token=token).delete()
+
+    if request.method == 'POST' and request.user:
+        device_id = request.POST.get('device_id', None)
+        if device_id:
+            delete_device_by_id(request.user, device_id)
+
+        return HttpResponse(status=204, content_type='application/json')
+
+    return LogoutView.as_view(
+        next_page=next_page,
+        template_name=template_name,
+        redirect_field_name=redirect_field_name,
+        extra_context=extra_context,
+    )(request)
 
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -254,3 +296,11 @@ def backtory_download_webhook(request):
         return JsonResponse(dict(accept=False))
 
     return JsonResponse(dict(accept=True))
+
+
+def faq_view(request):
+    serialized_faqs = FAQSerializer(instance=FAQ.objects.order_by('order'), many=True).data
+
+    print(serialized_faqs)
+
+    return render(request, 'faq.html', context={"faq_data": serialized_faqs})
