@@ -201,140 +201,140 @@ class_images_female = [
 
 badge_images = [
 
-    {
-        "uuid": "fa5fbf76-01cb-4a96-b86b-8bde83c66bf4",
-        "link": "https://storage.backtory.com/hamclassy/public/fa5fbf76-01cb-4a96-b86b-8bde83c66bf4.png",
-        "title": "آچار به‌دست"
-    },
-    {
-        "uuid": "a541d922-a034-4c47-95d5-4127ef0b4f0d",
-        "link": "https://storage.backtory.com/hamclassy/public/a541d922-a034-4c47-95d5-4127ef0b4f0d.png",
-        "title": "پاکار"
-    },
-    {
-        "uuid": "c62330ad-cbbe-45eb-9257-f72acf2d13b3",
-        "link": "https://storage.backtory.com/hamclassy/public/c62330ad-cbbe-45eb-9257-f72acf2d13b3.png",
-        "title": "ترتمیز"
-    },
-    {
-        "uuid": "296f8491-4734-4c0c-88a4-c6f9ce243176",
-        "link": "https://storage.backtory.com/hamclassy/public/296f8491-4734-4c0c-88a4-c6f9ce243176.png",
-        "title": "خلاق"
-    },
-    {
-        "uuid": "4f9c878d-3f5a-489f-b7e0-b01f4497dbc2",
-        "link": "https://storage.backtory.com/hamclassy/public/4f9c878d-3f5a-489f-b7e0-b01f4497dbc2.png",
-        "title": "درس‌خوان"
-    },
-    {
-        "uuid": "aa85e6dd-714f-4dca-b367-de71929a35bf",
-        "link": "https://storage.backtory.com/hamclassy/public/ aa85e6dd-714f-4dca-b367-de71929a35bf.png",
-        "title": "دوست‌دار محیط زیست"
-    },
-    {
-        "uuid": "be3961c9-7097-4222-ac9e-c8d882ed5a63",
-        "link": "https://storage.backtory.com/hamclassy/public/be3961c9-7097-4222-ac9e-c8d882ed5a63.png",
-        "title": "فعال و داوطلب"
-    },
-    {
-        "uuid": "61d99bcf-7166-4a9d-aa4a-2d3b364f524a",
-        "link": "https://storage.backtory.com/hamclassy/public/61d99bcf-7166-4a9d-aa4a-2d3b364f524a.png",
-        "title": "کار بلد"
-    },
-    {
-        "uuid": "0ede5369-4db9-46c3-9d5f-51eae320f3f8",
-        "link": "https://storage.backtory.com/hamclassy/public/0ede5369-4db9-46c3-9d5f-51eae320f3f8.png",
-        "title": "کارراه بنداز"
-    },
-    {
-        "uuid": "e3d652d6-cf75-4238-8656-1db67ae2876c",
-        "link": "https://storage.backtory.com/hamclassy/public/e3d652d6-cf75-4238-8656-1db67ae2876c.png",
-        "title": "کاوشگر"
-    },
-    {
-        "uuid": "a849f465-b0c3-4d55-9612-7f0fa9235cb4",
-        "link": "https://storage.backtory.com/hamclassy/public/a849f465-b0c3-4d55-9612-7f0fa9235cb4.png",
-        "title": "کمک‌کار"
-    },
-    {
-        "uuid": "211398a0-a7e4-42ae-8899-e1f4aab83848",
-        "link": "https://storage.backtory.com/hamclassy/public/211398a0-a7e4-42ae-8899-e1f4aab83848.png",
-        "title": "مصمم"
-    },
-    {
-        "uuid": "0b6c2340-ba6f-4cbc-b70c-e5b9b8235fbc",
-        "link": "https://storage.backtory.com/hamclassy/public/0b6c2340-ba6f-4cbc-b70c-e5b9b8235fbc.png",
-        "title": "همدل"
-    },
-    {
-        "uuid": "0805869a-4627-4bab-aac3-5cab995fe9fa",
-        "link": "https://storage.backtory.com/hamclassy/public/0805869a-4627-4bab-aac3-5cab995fe9fa.png",
-        "title": "وظیفه‌شناس"
-    },
-    {
-        "uuid": "12c448fd-7e1f-4bb6-b14c-3042f6c92a4a",
-        "link": "https://storage.backtory.com/hamclassy/public/12c448fd-7e1f-4bb6-b14c-3042f6c92a4a.png",
-        "title": "وقت‌شناس"
-    },
-
-
-
-
-    {
-        "uuid": "3c259761-5db5-4cfc-80a9-223dc1dcd4c7",
-        "link": "https://storage.backtory.com/hamclassy/public/3c259761-5db5-4cfc-80a9-223dc1dcd4c7.png",
-    },
-    {
-        "uuid": "d7178ce6-21f2-4410-9945-832becbb60c6",
-        "link": "https://storage.backtory.com/hamclassy/public/d7178ce6-21f2-4410-9945-832becbb60c6.png",
-    },
-    {
-        "uuid": "5974af3c-02d5-4011-9853-be878ef23e98",
-        "link": "https://storage.backtory.com/hamclassy/public/5974af3c-02d5-4011-9853-be878ef23e98.png",
-    },
-    {
-        "uuid": "c064cbdf-0302-4347-80d9-3ca810552bd3",
-        "link": "https://storage.backtory.com/hamclassy/public/c064cbdf-0302-4347-80d9-3ca810552bd3.png",
-    },
-    {
-        "uuid": "085fb4df-46af-495e-9255-722cbcd5a465",
-        "link": "https://storage.backtory.com/hamclassy/public/085fb4df-46af-495e-9255-722cbcd5a465.png",
-    },
-    {
-        "uuid": "6441648e-f9ae-4310-9d91-9eb2b0bd33d9",
-        "link": "https://storage.backtory.com/hamclassy/public/6441648e-f9ae-4310-9d91-9eb2b0bd33d9.png",
-    },
-
     # {
-    #     "uuid": "92a3b500-2470-4e5d-8e3c-bc4750a42f37",
-    #     "link": "https://storage.backtory.com/hamclassy/public/92a3b500-2470-4e5d-8e3c-bc4750a42f37.png",
-    #     "title": "تر تمیز"
+    #     "uuid": "fa5fbf76-01cb-4a96-b86b-8bde83c66bf4",
+    #     "link": "https://storage.backtory.com/hamclassy/public/fa5fbf76-01cb-4a96-b86b-8bde83c66bf4.png",
+    #     "title": "آچار به‌دست"
     # },
     # {
-    #     "uuid": "f048b42c-f110-434b-b384-57328d10f593",
-    #     "link": "https://storage.backtory.com/hamclassy/public/f048b42c-f110-434b-b384-57328d10f593.png",
+    #     "uuid": "a541d922-a034-4c47-95d5-4127ef0b4f0d",
+    #     "link": "https://storage.backtory.com/hamclassy/public/a541d922-a034-4c47-95d5-4127ef0b4f0d.png",
+    #     "title": "پاکار"
+    # },
+    # {
+    #     "uuid": "c62330ad-cbbe-45eb-9257-f72acf2d13b3",
+    #     "link": "https://storage.backtory.com/hamclassy/public/c62330ad-cbbe-45eb-9257-f72acf2d13b3.png",
+    #     "title": "ترتمیز"
+    # },
+    # {
+    #     "uuid": "296f8491-4734-4c0c-88a4-c6f9ce243176",
+    #     "link": "https://storage.backtory.com/hamclassy/public/296f8491-4734-4c0c-88a4-c6f9ce243176.png",
+    #     "title": "خلاق"
+    # },
+    # {
+    #     "uuid": "4f9c878d-3f5a-489f-b7e0-b01f4497dbc2",
+    #     "link": "https://storage.backtory.com/hamclassy/public/4f9c878d-3f5a-489f-b7e0-b01f4497dbc2.png",
+    #     "title": "درس‌خوان"
+    # },
+    # {
+    #     "uuid": "aa85e6dd-714f-4dca-b367-de71929a35bf",
+    #     "link": "https://storage.backtory.com/hamclassy/public/ aa85e6dd-714f-4dca-b367-de71929a35bf.png",
+    #     "title": "دوست‌دار محیط زیست"
+    # },
+    # {
+    #     "uuid": "be3961c9-7097-4222-ac9e-c8d882ed5a63",
+    #     "link": "https://storage.backtory.com/hamclassy/public/be3961c9-7097-4222-ac9e-c8d882ed5a63.png",
+    #     "title": "فعال و داوطلب"
+    # },
+    # {
+    #     "uuid": "61d99bcf-7166-4a9d-aa4a-2d3b364f524a",
+    #     "link": "https://storage.backtory.com/hamclassy/public/61d99bcf-7166-4a9d-aa4a-2d3b364f524a.png",
     #     "title": "کار بلد"
     # },
     # {
-    #     "uuid": "af583677-07be-4ad4-8cb6-c2de4c2e6962",
-    #     "link": "https://storage.backtory.com/hamclassy/public/af583677-07be-4ad4-8cb6-c2de4c2e6962.png",
-    #     "title": "خوش سر زبون"
+    #     "uuid": "0ede5369-4db9-46c3-9d5f-51eae320f3f8",
+    #     "link": "https://storage.backtory.com/hamclassy/public/0ede5369-4db9-46c3-9d5f-51eae320f3f8.png",
+    #     "title": "کارراه بنداز"
     # },
     # {
-    #     "uuid": "2f0d4bad-aa3f-4ab5-b7bc-de71a13900d6",
-    #     "link": "https://storage.backtory.com/hamclassy/public/2f0d4bad-aa3f-4ab5-b7bc-de71a13900d6.png",
-    #     "title": "دوست"
+    #     "uuid": "e3d652d6-cf75-4238-8656-1db67ae2876c",
+    #     "link": "https://storage.backtory.com/hamclassy/public/e3d652d6-cf75-4238-8656-1db67ae2876c.png",
+    #     "title": "کاوشگر"
     # },
     # {
-    #     "uuid": "19eaf4a5-3fdf-4584-bf8f-d7b5c733d1ff",
-    #     "link": "https://storage.backtory.com/hamclassy/public/19eaf4a5-3fdf-4584-bf8f-d7b5c733d1ff.png",
-    #     "title": "درس خون"
+    #     "uuid": "a849f465-b0c3-4d55-9612-7f0fa9235cb4",
+    #     "link": "https://storage.backtory.com/hamclassy/public/a849f465-b0c3-4d55-9612-7f0fa9235cb4.png",
+    #     "title": "کمک‌کار"
     # },
     # {
-    #     "uuid": "96a832d1-73c4-46ab-a849-6399175273f3",
-    #     "link": "https://storage.backtory.com/hamclassy/public/96a832d1-73c4-46ab-a849-6399175273f3.png",
-    #     "title": "باهوش"
+    #     "uuid": "211398a0-a7e4-42ae-8899-e1f4aab83848",
+    #     "link": "https://storage.backtory.com/hamclassy/public/211398a0-a7e4-42ae-8899-e1f4aab83848.png",
+    #     "title": "مصمم"
     # },
+    # {
+    #     "uuid": "0b6c2340-ba6f-4cbc-b70c-e5b9b8235fbc",
+    #     "link": "https://storage.backtory.com/hamclassy/public/0b6c2340-ba6f-4cbc-b70c-e5b9b8235fbc.png",
+    #     "title": "همدل"
+    # },
+    # {
+    #     "uuid": "0805869a-4627-4bab-aac3-5cab995fe9fa",
+    #     "link": "https://storage.backtory.com/hamclassy/public/0805869a-4627-4bab-aac3-5cab995fe9fa.png",
+    #     "title": "وظیفه‌شناس"
+    # },
+    # {
+    #     "uuid": "12c448fd-7e1f-4bb6-b14c-3042f6c92a4a",
+    #     "link": "https://storage.backtory.com/hamclassy/public/12c448fd-7e1f-4bb6-b14c-3042f6c92a4a.png",
+    #     "title": "وقت‌شناس"
+    # },
+    #
+    #
+    #
+    #
+    # {
+    #     "uuid": "3c259761-5db5-4cfc-80a9-223dc1dcd4c7",
+    #     "link": "https://storage.backtory.com/hamclassy/public/3c259761-5db5-4cfc-80a9-223dc1dcd4c7.png",
+    # },
+    # {
+    #     "uuid": "d7178ce6-21f2-4410-9945-832becbb60c6",
+    #     "link": "https://storage.backtory.com/hamclassy/public/d7178ce6-21f2-4410-9945-832becbb60c6.png",
+    # },
+    # {
+    #     "uuid": "5974af3c-02d5-4011-9853-be878ef23e98",
+    #     "link": "https://storage.backtory.com/hamclassy/public/5974af3c-02d5-4011-9853-be878ef23e98.png",
+    # },
+    # {
+    #     "uuid": "c064cbdf-0302-4347-80d9-3ca810552bd3",
+    #     "link": "https://storage.backtory.com/hamclassy/public/c064cbdf-0302-4347-80d9-3ca810552bd3.png",
+    # },
+    # {
+    #     "uuid": "085fb4df-46af-495e-9255-722cbcd5a465",
+    #     "link": "https://storage.backtory.com/hamclassy/public/085fb4df-46af-495e-9255-722cbcd5a465.png",
+    # },
+    # {
+    #     "uuid": "6441648e-f9ae-4310-9d91-9eb2b0bd33d9",
+    #     "link": "https://storage.backtory.com/hamclassy/public/6441648e-f9ae-4310-9d91-9eb2b0bd33d9.png",
+    # },
+
+    {
+        "uuid": "92a3b500-2470-4e5d-8e3c-bc4750a42f37",
+        "link": "https://storage.backtory.com/hamclassy/public/92a3b500-2470-4e5d-8e3c-bc4750a42f37.png",
+        "title": "تر تمیز"
+    },
+    {
+        "uuid": "f048b42c-f110-434b-b384-57328d10f593",
+        "link": "https://storage.backtory.com/hamclassy/public/f048b42c-f110-434b-b384-57328d10f593.png",
+        "title": "کار بلد"
+    },
+    {
+        "uuid": "af583677-07be-4ad4-8cb6-c2de4c2e6962",
+        "link": "https://storage.backtory.com/hamclassy/public/af583677-07be-4ad4-8cb6-c2de4c2e6962.png",
+        "title": "خوش سر زبون"
+    },
+    {
+        "uuid": "2f0d4bad-aa3f-4ab5-b7bc-de71a13900d6",
+        "link": "https://storage.backtory.com/hamclassy/public/2f0d4bad-aa3f-4ab5-b7bc-de71a13900d6.png",
+        "title": "دوست"
+    },
+    {
+        "uuid": "19eaf4a5-3fdf-4584-bf8f-d7b5c733d1ff",
+        "link": "https://storage.backtory.com/hamclassy/public/19eaf4a5-3fdf-4584-bf8f-d7b5c733d1ff.png",
+        "title": "درس خون"
+    },
+    {
+        "uuid": "96a832d1-73c4-46ab-a849-6399175273f3",
+        "link": "https://storage.backtory.com/hamclassy/public/96a832d1-73c4-46ab-a849-6399175273f3.png",
+        "title": "باهوش"
+    },
 ]
 
 removed_images = [
