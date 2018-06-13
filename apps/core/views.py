@@ -131,7 +131,7 @@ def web_logout(request):
     device_id = request.GET.get('device_id', None)
 
     if token and AccessToken.objects.filter(token=token).exists():
-        token_object = AccessToken.get(token=token)
+        token_object = AccessToken.objects.get(token=token)
         if token_object.is_valid():
             if device_id:
                 delete_device_by_id(token_object.user, device_id)
