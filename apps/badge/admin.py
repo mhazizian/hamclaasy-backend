@@ -8,6 +8,7 @@ from .models import Badge, UserBadge, GroupBadge
 
 class BadgeAdmin(admin.ModelAdmin):
     list_display = ('title', 'klass', 'creator', 'count_of_assignment', 'create_date')
+    search_fields = ['creator__username',]
 
     readonly_fields = ('count_of_assignment',)
 
@@ -17,10 +18,12 @@ class BadgeAdmin(admin.ModelAdmin):
 
 class UserBadgeAdmin(admin.ModelAdmin):
     list_display = ('user', 'badge', 'klass', 'group', 'assign_date')
+    search_fields = ['creator__username', ]
 
 
 class GroupBadgeAdmin(admin.ModelAdmin):
     list_display = ('badge', 'group', 'assign_date')
+    search_fields = ['creator__username', ]
 
 
 admin_site.register(Badge, BadgeAdmin)
