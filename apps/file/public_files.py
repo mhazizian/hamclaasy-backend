@@ -229,7 +229,7 @@ badge_images = [
     # {
     #     "uuid": "aa85e6dd-714f-4dca-b367-de71929a35bf",
     #     "link": "https://storage.backtory.com/hamclassy/public/ aa85e6dd-714f-4dca-b367-de71929a35bf.png",
-    #     "title": "دوست‌دار محیط زیست"
+    #     "title": "دوست زمین"
     # },
     # {
     #     "uuid": "be3961c9-7097-4222-ac9e-c8d882ed5a63",
@@ -239,12 +239,12 @@ badge_images = [
     # {
     #     "uuid": "61d99bcf-7166-4a9d-aa4a-2d3b364f524a",
     #     "link": "https://storage.backtory.com/hamclassy/public/61d99bcf-7166-4a9d-aa4a-2d3b364f524a.png",
-    #     "title": "کار بلد"
+    #     "title": "کاربلد"
     # },
     # {
     #     "uuid": "0ede5369-4db9-46c3-9d5f-51eae320f3f8",
     #     "link": "https://storage.backtory.com/hamclassy/public/0ede5369-4db9-46c3-9d5f-51eae320f3f8.png",
-    #     "title": "کارراه بنداز"
+    #     "title": "مشکل‌گشا"
     # },
     # {
     #     "uuid": "e3d652d6-cf75-4238-8656-1db67ae2876c",

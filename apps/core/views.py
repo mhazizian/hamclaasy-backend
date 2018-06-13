@@ -125,43 +125,20 @@ class LogoutView(APIView):
         # return self.get(request, *args, **kwargs)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    def get(self, request, *args, **kwargs):
-        device_id = self.request.query_params.get('device_id', None)
-        if device_id:
-            delete_device_by_id(request.user, device_id)
 
-        user, token = OAuth2Authentication().authenticate(request)
-        AccessToken.objects.filter(token=token).delete()
+def web_logout(request):
+    token = request.GET.get('token', None)
+    device_id = request.GET.get('device_id', None)
 
-        logout(request)
-        return HttpResponseRedirect(LOGOUT_REDIRECT_URL)
+    if token and AccessToken.objects.filter(token=token).exists():
+        token_object = AccessToken.get(token=token)
+        if token_object.is_valid():
+            if device_id:
+                delete_device_by_id(token_object.user, device_id)
+            token_object.revoke()
 
-
-@api_view(['GET', 'POST'])
-@csrf_exempt
-@deprecate_current_app
-def logout(request, next_page=None,
-           template_name='registration/logged_out.html',
-           redirect_field_name=REDIRECT_FIELD_NAME,
-           extra_context=None):
-    r = OAuth2Authentication().authenticate(request)
-    if r and request.user:
-        user, token = r
-        AccessToken.objects.filter(token=token).delete()
-
-    if request.method == 'POST' and request.user:
-        device_id = request.POST.get('device_id', None)
-        if device_id:
-            delete_device_by_id(request.user, device_id)
-
-        return HttpResponse(status=204, content_type='application/json')
-
-    return LogoutView.as_view(
-        next_page=next_page,
-        template_name=template_name,
-        redirect_field_name=redirect_field_name,
-        extra_context=extra_context,
-    )(request)
+    logout(request)
+    return HttpResponseRedirect(LOGOUT_REDIRECT_URL)
 
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -300,7 +277,4 @@ def backtory_download_webhook(request):
 
 def faq_view(request):
     serialized_faqs = FAQSerializer(instance=FAQ.objects.order_by('order'), many=True).data
-
-    print(serialized_faqs)
-
     return render(request, 'faq.html', context={"faq_data": serialized_faqs})
