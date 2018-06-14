@@ -1,3 +1,18 @@
+class_test_info = {
+    'school_name': None,
+    'title': "مشاهیر (آزمایشی)",
+    'grade': 'SE',
+    'gender': 'B',
+    'is_test_class': True,
+}
+
+class_test_image = [
+    {
+        "uuid": "fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4",
+        "link": "https://storage.backtory.com/hamclassy/public/fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4.png"
+    },
+]
+
 class_test_parents = [
     {
         'username': 'testClass_parent1',
@@ -89,17 +104,83 @@ class_test_students = [
     },
 ]
 
-class_test_info = {
-    'school_name': None,
-    'title': "مشاهیر (آزمایشی)",
-    'grade': 'SE',
-    'gender': 'B',
-    'is_test_class': True,
-}
-
-class_test_image = [
+class_test_groups = [
     {
-        "uuid": "fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4",
-        "link": "https://storage.backtory.com/hamclassy/public/fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4.png"
+        'title': "هنرمندان",
+        'members_username': [
+            'testClass_student1', 'testClass_student3', 'testClass_student4'
+        ]
+    },
+    {
+        'title': "دانشمندان",
+        'members_username': [
+            'testClass_student2', 'testClass_student5'
+        ]
+    },
+]
+
+class_test_posts = [
+    {
+        'type': 'S',
+        'description': '''امروز در کلاس درباره‌ ی زمین صحبت کردیم. کلی چیز یاد گرفتیم. 
+کمال نقاشی ای از زمین برای کلاس کشید. پروین و محمدتقی شعری برای زمین سرودند. محمود و مریم هم اطلاعات علمی زیادی درباره ی زمین برای بچه ‌ها توضیح دادند.''',
+        'files': ['ea4fa0f2-8c36-4b21-8716-e49581fca04f', ]
+    },
+    {
+        'type': 'A',
+        'description': '''دانش‌آموزان عزیز وارد لینک زیر شوید و سفری کوچک در سیاره‌ی مریخ داشته باشید. بعد از این که به مریخ سر زدید به کتاب خانه یا اینترنت مراجعه کنید و درباره‌ی مریخ اطلاعات بیشتری کسب کنید. روز سه شنبه بیشتر درباره‌ی مریخ صحبت می‌کنیم.
+
+yon.ir/9IIdM''',
+        'files': []
+    },
+]
+
+class_test_messages = [
+    {
+        'type': 'group_message',
+        'parents_username': [
+            'testClass_parent1', 'testClass_parent2',
+            'testClass_parent3', 'testClass_parent4', 'testClass_parent5',
+        ],
+        'text': '''والدین گرامی سلام
+
+جشن تکالیف آزاد
+برای روز پنج شنبه و جمعه شما مسئول تعیین تکالیف فرزندان خود هستید. درباره‌ی تعداد و شکل تکالیف با دانش‌آموزتان صحبت کنید. بعد از اینکه تکالیف مشخص شد در این جا به من اطلاع دهید. 
+مسئول تصحیح تکالیف خود دانش‌آموزان هستند.''',
+    },
+    
+    {
+        'type': 'teacher_message',
+        'parent_username': 'testClass_parent1',
+        'text': '''ولی گرامی سلام
+به شما تبریک می‌گوییم. پروین مقام اول را در مسابقه شعرسرایی مدرسه بدست آورد. مثل همیشه از او حمایت کنیم تا در مسابقه منطقه نیز موفق شود.''',
+    },
+
+    {
+        'type': 'parent_message',
+        'parent_username': 'testClass_parent3',
+        'text': '''سلام خسته نباشید.
+ما در خانه هر چند روز یک بار دورهمی‌ای برای شعرخوانی داریم. محمد تقی از این دورهمی‌ها لذت می برد. دوست دارم برای سایر بچه‌های کلاس نیز همچین دورهمی‌هایی گذاشته شود تا در کنار هم یاد بگیرند. خود من داوطلب هستم تا جلسات را مدیریت کنم. نظر شما چیست؟'''
+    },
+
+    {
+        'type': 'teacher_message',
+        'parent_username': 'testClass_student4',
+        'text': '''ولی گرامی سلام
+نقاشی کمال توجه تمام مسئولان مدرسه را به خود جلب کرده‌است. می‌خواهیم اگر شما موافق باشید او برای دانش‌آموزان کوچک‌تر کلاس‌های فوق برنامه برگزار کند.'''
+    },
+
+    {
+        'type': 'parent_message',
+        'parent_username': 'testClass_parent2',
+        'text': '''سلام خسته نباشید.
+آیا امکان دارد محمود پس از پایان ساعت اصلی مدرسه در مدرسه بماند و از کتاب‌خانه و آزمایشگاه مدرسه استفاده کند؟''',
+    },
+
+    {
+        'type': 'teacher_message',
+        'parent_username': 'testClass_parent5',
+        'text': '''ولی گرامی سلام
+مریم درباره‌ی نوابغ و دانشمندان اطلاعات بسیاری دارد و بنظر می‌رسد درباره‌‌ی آن‌ها مطالعه می‌کند. اگر شما موافقت کنید می‌خواهیم از او دعوت کنیم تا در جشن مدرسه خلاصه‌ای از آنچه می‌داند را برای هم‌کلاسی‌هایش توضیح دهد.''',
     },
 ]

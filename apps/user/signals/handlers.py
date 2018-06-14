@@ -4,15 +4,9 @@ from ..signals import new_user
 from django.dispatch import receiver
 
 from apps.group.models import Group
-from apps.klass.models import ClassStudentMembership
 from apps.user.models import User, UserInvitations
-from apps.klass.models import ClassJoinMethod
-from apps.conversation.models import Message
 from apps.klass.models import Class
 from apps.klass.class_test_info import class_test_students, class_test_info, class_test_image
-from apps.file.models import File
-from django.utils import timezone
-from apps.badge.models import Badge
 
 
 @receiver(new_user)
