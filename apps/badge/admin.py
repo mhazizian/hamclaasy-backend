@@ -20,13 +20,13 @@ class BadgeAdmin(admin.ModelAdmin):
 class UserBadgeAdmin(admin.ModelAdmin):
     list_display = ('user', 'badge', 'klass', 'group', 'assign_date')
     search_fields = ['creator__username', ]
-    raw_id_fields = ('creator', 'klass')
+    raw_id_fields = ('badge', 'klass', 'group')
 
 
 class GroupBadgeAdmin(admin.ModelAdmin):
     list_display = ('badge', 'group', 'assign_date')
     search_fields = ['creator__username', ]
-    raw_id_fields = ('creator', 'klass')
+    raw_id_fields = ('badge', 'group')
 
 
 admin_site.register(Badge, BadgeAdmin)

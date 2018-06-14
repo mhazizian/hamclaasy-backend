@@ -96,3 +96,10 @@ class_test_info = {
     'gender': 'B',
     'is_test_class': True,
 }
+
+class_test_image = [
+    {
+        "uuid": "fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4",
+        "link": "https://storage.backtory.com/hamclassy/public/fcdf2c4c-0cf4-462b-91ae-bd2acabcd9d4.png"
+    },
+]

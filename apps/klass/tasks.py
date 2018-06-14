@@ -35,10 +35,7 @@ def inc_student_parent_unread_count(klass, student):
         return
 
     for child in parent.childes.all():
-        if child.id == student.id:
-            continue
-
-        if child.joined_classes.filter(id=klass.id).exists():
+        if child.id != student.id and child.joined_classes.filter(id=klass.id).exists():
             return
 
     with transaction.atomic():

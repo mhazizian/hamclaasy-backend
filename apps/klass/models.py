@@ -145,24 +145,34 @@ class Class(models.Model):
         student.update_joined_classes_list()
         self.update_parents_list()
 
-    def accept_student(self, student):
-        try:
-            request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
-        except ClassStudentMembershipRequest.DoesNotExist:
-            raise exc.StudentIsNotInClassException
+    def accept_student(self, student, check_for_join_class_request=True, send_first_message_notification=True,
+                       announce_posts_to_new_student=True):
+        join_method = ClassJoinMethod.BY_PARENT.value
+        request_date = timezone.now()
+
+        if check_for_join_class_request:
+            try:
+                request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
+            except ClassStudentMembershipRequest.DoesNotExist:
+                raise exc.StudentIsNotInClassException
+
+            join_method = request_obj.join_method
+            request_date = request_obj.request_date
+
+            request_obj.delete()
 
         ClassStudentMembership.create(
             student=student,
             klass=self,
-            join_method=request_obj.join_method,
-            request_date=request_obj.request_date,
+            join_method=join_method,
+            request_date=request_date,
         )
-        request_obj.delete()
 
         student.update_joined_classes_list()
         self.update_parents_list()
 
-        announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
+        if announce_posts_to_new_student:
+            announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
 
         Message.create_first_message(
             text=self.welcome_message,
@@ -170,6 +180,7 @@ class Class(models.Model):
             teacher_id=self.owner_id,
             sender=self.owner,
             force_first_message=True,
+            send_notification=send_first_message_notification,
         )
 
     def decline_student(self, student):

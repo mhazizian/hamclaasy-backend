@@ -6,11 +6,10 @@ from django.dispatch import receiver
 from apps.group.models import Group
 from apps.klass.models import ClassStudentMembership
 from apps.user.models import User, UserInvitations
-from apps.file.public_files import class_test_image
 from apps.klass.models import ClassJoinMethod
 from apps.conversation.models import Message
 from apps.klass.models import Class
-from apps.klass.class_test_info import class_test_students, class_test_info
+from apps.klass.class_test_info import class_test_students, class_test_info, class_test_image
 from apps.file.models import File
 from django.utils import timezone
 from apps.badge.models import Badge
@@ -24,33 +23,21 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
     if is_created and UserInvitations.objects.filter(invited_mobile=user.mobile).exists():
         UserInvitations.objects.get(invited_mobile=user.mobile).apply_score()
 
-    if user.is_teacher:
-        image_uuid = random.choice([obj['uuid'] for obj in class_test_image])
-        klass = Class(
+    if user.is_teacher and (not user.owned_classes.filter(is_test_class=True).exists()):
+
+        klass = Class.objects.create(
             owner=user,
-            invite_code=Class.objects.generate_invite_code(),
-            image=File.objects.get(uuid=image_uuid),
-            **class_test_info,
+            image_uuid=random.choice([obj['uuid'] for obj in class_test_image]),
+            **class_test_info
         )
-        klass.save()
 
         for student_info in class_test_students:
             student = User.objects.get(username=student_info['username'])
-
-            ClassStudentMembership.create(
+            klass.accept_student(
                 student=student,
-                klass=klass,
-                join_method=ClassJoinMethod.BY_PARENT.value,
-                request_date=timezone.now(),
-            )
-
-            Message.create_first_message(
-                text=klass.welcome_message,
-                parent_id=student._parent_id,
-                teacher_id=klass.owner_id,
-                sender=klass.owner,
-                force_first_message=True,
-                send_notification=False
+                check_for_join_class_request=False,
+                send_first_message_notification=False,
+                announce_posts_to_new_student=False
             )
 
         students = klass.students.all().order_by('username')
@@ -63,5 +50,3 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
         group1.add_member(students[1])
         group1.add_member(students[4])
 
-        klass.update_parents_list()
-        Badge.init_klass(klass)
