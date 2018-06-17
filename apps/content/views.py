@@ -18,14 +18,7 @@ class ContentList(generics.ListAPIView):
     serializer_class = ContentSerializer
 
     def get_queryset(self):
-        query = Q(audience='A')
-
-        if self.request.user.is_teacher:
-            query.add(Q(audience='T'), Q.OR)
-        if self.request.user.is_parent:
-            query.add(Q(audience='P'), Q.OR)
-
-        return Content.objects.filter(query).order_by('-create_date')
+        return Content.get_users_contents(self.request.user)
 
 
 class ContentDetail(generics.RetrieveAPIView):

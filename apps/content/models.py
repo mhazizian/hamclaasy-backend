@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.db import models
+from django.db.models import Q
 from django.utils.translation import ugettext_lazy as _
 from django.utils import timezone
 
@@ -163,6 +164,17 @@ class Content(models.Model):
             announce_new_content_to_users(content_id=self.id)
 
         super(Content, self).save(*args, **kwargs)
+
+    @classmethod
+    def get_users_contents(cls, user):
+        query = Q(audience='A')
+
+        if user.is_teacher:
+            query.add(Q(audience='T'), Q.OR)
+        if user.is_parent:
+            query.add(Q(audience='P'), Q.OR)
+
+        return Content.objects.filter(query)
 
     class Meta:
         ordering = ['-create_date']
