@@ -103,22 +103,13 @@ class GroupMessage(generics.CreateAPIView):
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        teacher = request.user
 
-        for parent_id in serializer.validated_data['parents_id']:
-            try:
-                conversation = Conversation.objects.get(parent_id=int(parent_id), teacher_id=teacher.id)
-
-                Message.objects.create(
-                    sender=teacher,
-                    conversation=conversation,
-                    text=serializer.validated_data['text'],
-                    file_uuid=serializer.validated_data['file_uuid'],
-                )
-            except Conversation.DoesNotExist:
-                pass
-            except ValueError:
-                raise exc.ParametersIsNotValidException
+        Conversation.send_group_messages(
+            parents_id=serializer.validated_data['parents_id'],
+            teacher=request.user,
+            text=serializer.validated_data['text'],
+            file_uuid=serializer.validated_data['file_uuid'],
+        )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 

@@ -119,6 +119,23 @@ class Conversation(models.Model):
             teacher_id=self.teacher_id,
             parent_id=self.parent_id)
 
+    @classmethod
+    def send_group_messages(cls, teacher, parents_id, text, file_uuid=None):
+        for parent_id in parents_id:
+            try:
+                conversation = cls.objects.get(parent_id=int(parent_id), teacher_id=teacher.id)
+
+                Message.objects.create(
+                    sender=teacher,
+                    conversation=conversation,
+                    text=text,
+                    file_uuid=file_uuid,
+                )
+            except Conversation.DoesNotExist:
+                pass
+            except ValueError:
+                raise exc.ParametersIsNotValidException
+
 
 class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
