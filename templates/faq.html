@@ -3,43 +3,10 @@
 {% block page_title %}سوالات متداول{% endblock %}
 
 {% block content %}
-    <script>
-        for (i = 0; i < document.getElementsByClassName("toggle").length; i++) {
-
-            (function (index) {
-
-                var itemHeight = document.getElementsByClassName("question")[i].nextElementSibling.clientHeight;
-
-                document.getElementsByClassName("question")[index].onclick = function () {
-
-                    var toggledItem = this.nextElementSibling;
-                    toggledItem.heightValue = itemHeight;
-
-                    if (parseInt(toggledItem.style.marginTop, 10) < 0) {
-                        toggledItem.style.display = "block";
-
-                        setTimeout(function () {
-                            toggledItem.style.marginTop = "0";
-                        }, 10)
-
-                    } else {
-                        toggledItem.style.marginTop = "-" + toggledItem.heightValue + "px";
-
-                        setTimeout(function () {
-                            toggledItem.style.display = "none";
-                        }, 500)
-                    }
-                };
-
-            })(i);
-
-        }
-
-    </script>
     <div id="faq-container">
         <div class="hamclassy-faq-container">
             {% for faq in faq_data %}
-                <div class="hamclassy-faq">
+                <div class="hamclassy-faq" onclick="$(this).find('.answer').slideToggle('fast')">
                     <div class="question">
                         {#                        <i class="icon question circle large"></i>#}
                         <div class="text">
