@@ -165,7 +165,7 @@ class_test_messages = [
 
     {
         'type': 'teacher_message',
-        'parent_username': 'testClass_student4',
+        'parent_username': 'testClass_parent4',
         'text': '''ولی گرامی سلام
 نقاشی کمال توجه تمام مسئولان مدرسه را به خود جلب کرده‌است. می‌خواهیم اگر شما موافق باشید او برای دانش‌آموزان کوچک‌تر کلاس‌های فوق برنامه برگزار کند.'''
     },
