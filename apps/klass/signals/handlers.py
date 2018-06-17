@@ -39,7 +39,6 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
         # Create groups in test class
         for group_data in class_test_groups:
             group = Group.create(group_data['title'], klass, user)
-            print("group created name {}".format(group_data['title']))
             students = User.objects.filter(username__in=group_data['members_username'])
             for student in students:
                 group.add_member(student)
