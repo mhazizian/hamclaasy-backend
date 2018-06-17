@@ -150,7 +150,6 @@ class NotificationSender:
             )
 
             android_notification_content = dict(
-                client_type='android',
                 click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
@@ -159,7 +158,6 @@ class NotificationSender:
             )
 
             web_notification_content = dict(
-                client_type='web',
                 click_action=self.WEB_CLICK_ACTION,
                 icon=self.WEB_ICON,
                 data=notification_data,
@@ -193,7 +191,6 @@ class NotificationSender:
             )
 
             android_notification_content = dict(
-                client_type='android',
                 click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
@@ -202,7 +199,6 @@ class NotificationSender:
             )
 
             web_notification_content = dict(
-                client_type='web',
                 click_action=self.WEB_CLICK_ACTION,
                 icon=self.WEB_ICON,
                 data=notification_data,
