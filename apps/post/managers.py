@@ -8,7 +8,7 @@ from .tasks import announce_new_post_to_audience
 class PostManager(models.Manager):
     use_in_migrations = False
 
-    def _create_post(self, title, description, type, files, **extra_fields):
+    def _create_post(self, title, description, type, files, announce_to_audience=True, **extra_fields):
         post = self.model(
             title=title,
             description=description,
@@ -20,10 +20,12 @@ class PostManager(models.Manager):
         for file in files:
             post.files.add(file)
         post.save()
-        announce_new_post_to_audience(post.id)
+
+        if announce_to_audience:
+            announce_new_post_to_audience(post.id)
         return post
 
-    def create(self, type, files_uuid, title='', description='', **extra_fields):
+    def create(self, type, files_uuid, title='', description='', announce_to_audience=True, **extra_fields):
         files = []
         try:
             for file_uuid in files_uuid:
@@ -34,5 +36,5 @@ class PostManager(models.Manager):
         if files == [] and (description == '' or description is None):
             raise exc.CreatePostNoDataException
 
-        post = self._create_post(title, description, type, files, **extra_fields)
+        post = self._create_post(title, description, type, files, announce_to_audience, **extra_fields)
         return post
