@@ -22,16 +22,21 @@ class FCMDeviceAuthorizedViewSet(AuthorizedMixin, FCMDeviceViewSet):
 
         device_id = serializer.validated_data.get('device_id', None),
 
+        # TODO: remove the following line:
+        if not device_id or device_id == '0' or device_id == '':
+            device_id = "invalid_{}".format(self.request.user.username)
+
         query_context = dict(
             device_id=device_id,
             type=serializer.validated_data['type'],
         )
-        # TODO : change following line to below:
-        # if FCMDevice.objects.filter(**query_context).exists():
-        if device_id and FCMDevice.objects.filter(**query_context).exists():
+
+        if device_id and FCMDevice.objects.filter(user=self.request.user, **query_context).exists():
+
             # update devices with new given registration_id
             FCMDevice.objects.filter(user=self.request.user, **query_context).update(
                 registration_id=serializer.validated_data['registration_id'],
+                name=serializer.validated_data['name'],
                 active=True,
             )
 
