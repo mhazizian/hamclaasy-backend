@@ -33,8 +33,16 @@
     src: url('/static/fonts/IRANSans/woff/IRANSansWeb.woff') format('woff');   /* All Major Browsers */
 }
 
+@font-face {
+  font-family: 'Icons';
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+    src: url("/static/fonts/icons/icons.woff2") format('woff2');   /* All Major Browsers */
+}
+
 body {
-    font-family: IRANSans;
+    font-family: IRANSans !important;
 }
 .hamclassy-input {
     padding: 8px;
