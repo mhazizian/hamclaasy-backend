@@ -19,9 +19,12 @@ def pull(*args):
         run('git pull origin master')
 
 
+def celery():
+    sudo('systemctl restart celery.service')
+
+
 def reset():
     run('touch {}/reload'.format(env.project_root))
-    sudo('systemctl restart celery.service')
 
 
 def deploy():
