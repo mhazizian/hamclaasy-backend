@@ -12,6 +12,7 @@ from django.utils.safestring import mark_safe
 from oauth2_provider.admin import ApplicationAdmin, GrantAdmin, RefreshTokenAdmin, AccessTokenAdmin
 
 from apps.klass.models import Class, ClassStudentMembership, GRADE_CHOICES, GENDER_CHOICES
+from apps.my_admin.forms import MyAdminAuthenticationForm
 from apps.post.models import Post
 from apps.user.models import User
 from apps.notification.models import MulticastNotification
@@ -33,6 +34,8 @@ last_month = timezone.now() - timedelta(days=30)
 class MyAdminSite(AdminSite):
     site_title = "مدیریت هم‌کلاسی"
     site_header = "مدیریت وبگاه هم‌کلاسی"
+    login_form = MyAdminAuthenticationForm
+    login_template = 'my_admin/login.html'
 
     def get_urls(self):
         urls = super(MyAdminSite, self).get_urls()

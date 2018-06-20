@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'fcm_django',
     'ckeditor',
     'corsheaders',
+    'captcha',
 
     # internal apps
     'apps.core',
