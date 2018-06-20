@@ -279,6 +279,8 @@ class MyAccessTokenAdmin(AccessTokenAdmin):
 
 class MyFCMDeviceAdmin(FCMDeviceAdmin):
     date_hierarchy = 'date_created'
+    list_filter = FCMDeviceAdmin.list_filter + ('type', 'date_created')
+
 
 
 admin_site.register(Application, ApplicationAdmin)
