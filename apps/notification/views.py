@@ -49,7 +49,7 @@ class FCMDeviceAuthorizedViewSet(AuthorizedMixin, FCMDeviceViewSet):
             devices = FCMDevice.objects.filter(**query_context)
 
             first_device = devices.first()
-            first_device.update(
+            FCMDevice.objects.filter(id=first_device.id).update(
                 registration_id=serializer.validated_data['registration_id'],
                 name=serializer.validated_data['name'],
                 user=self.request.user,
