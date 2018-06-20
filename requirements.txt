@@ -13,4 +13,5 @@ redis==2.10.6
 django-extensions==1.9.9
 bpython==0.17.1
 django-ckeditor==5.4.0
+django-simple-captcha==0.5.8
 
