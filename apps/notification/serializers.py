@@ -1,4 +1,4 @@
-from fcm_django.api.rest_framework import DeviceSerializerMixin, UniqueRegistrationSerializerMixin
+from fcm_django.api.rest_framework import DeviceSerializerMixin
 from fcm_django.models import FCMDevice
 from rest_framework import serializers
 
