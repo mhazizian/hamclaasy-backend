@@ -33,7 +33,7 @@ class FCMDeviceAuthorizedViewSet(AuthorizedMixin, FCMDeviceViewSet):
         if FCMDevice.objects.filter(user=request.user).count() > FCM_MAX_DEVICE_PER_USER:
             raise exc.TooManyDevicesException
 
-        device_id = serializer.validated_data.get('device_id', None),
+        device_id = serializer.validated_data.get('device_id', None)
         # TODO: remove the following line:
         if (not device_id) or device_id == '0' or device_id == '':
             device_id = "invalid_{}".format(self.request.user.username)
