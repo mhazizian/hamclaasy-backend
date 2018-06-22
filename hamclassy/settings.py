@@ -27,6 +27,7 @@ SMS_SERVER_USERNAME = os.environ.get('HAMCLASSY_SMS_USERNAME')
 SMS_SERVER_PASS = os.environ.get('HAMCLASSY_SMS_PASS')
 
 # SECURITY WARNING: don't run with debug turned on in production!
+# DEBUG = False
 DEBUG = False
 
 ALLOWED_HOSTS = ['195.201.13.227',
@@ -57,6 +58,7 @@ INSTALLED_APPS = [
     'fcm_django',
     'ckeditor',
     'corsheaders',
+    'captcha',
 
     # internal apps
     'apps.core',
@@ -246,3 +248,5 @@ CKEDITOR_CONFIGS = {
         ]),
     }
 }
+
+FCM_MAX_DEVICE_PER_USER = 15

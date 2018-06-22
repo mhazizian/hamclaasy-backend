@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from apps.file import public_files
 from apps.file.models import File
 from apps.user.models import User
+from apps.klass import class_test_info
 from apps.klass.class_test_info import class_test_parents, class_test_students
 
 
@@ -21,7 +22,7 @@ class Command(BaseCommand):
             public_files.class_images_female,
             public_files.badge_images,
             public_files.removed_images,
-            public_files.class_test_image,
+            class_test_info.class_test_image,
         ]
         for image_list in image_lists:
             for item in image_list:
@@ -65,11 +66,13 @@ class Command(BaseCommand):
             group_permission = Group(name="content_permission", )
             group_permission.save()
 
-        content_perm = Permission.objects.get(codename="change_content")
+        change_content_perm = Permission.objects.get(codename="change_content")
+        add_content_perm = Permission.objects.get(codename="add_content")
         faq_perm = Permission.objects.get(codename="change_faq")
         upload_file_perm = Permission.objects.get(codename="add_file")
 
-        group_permission.permissions.add(content_perm)
+        group_permission.permissions.add(change_content_perm)
+        group_permission.permissions.add(add_content_perm)
         group_permission.permissions.add(faq_perm)
         group_permission.permissions.add(upload_file_perm)
 

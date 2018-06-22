@@ -59,5 +59,9 @@ $ sudo docker start elk
 $ sudo /etc/init.d/filebeat start
 ```
 
+### Captcha
+for captcha we used django-simple-captcha:
+https://github.com/mbi/django-simple-captcha
+
 ###### Django CKEditor Document
 https://github.com/django-ckeditor/django-ckeditor

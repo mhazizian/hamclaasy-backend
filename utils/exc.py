@@ -240,3 +240,9 @@ class MessageTooLongException(AppException):
     code = 1048
     message = "طول پیام از میزان مجاز بیشتر است."
     status = 400
+
+
+class TooManyDevicesException(AppException):
+    code = 1049
+    message = "تعداد دستگاه های ثبت شده برای شما از مقدار مجاز بیشتر است."
+    status = 403

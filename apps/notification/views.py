@@ -1,3 +1,4 @@
+from django.utils import timezone
 from fcm_django.api.rest_framework import DeviceViewSetMixin, AuthorizedMixin
 from fcm_django.models import FCMDevice
 from rest_framework import permissions, status
@@ -6,6 +7,8 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 from apps.notification.models import delete_device_by_id
+from hamclassy.settings import FCM_MAX_DEVICE_PER_USER
+from utils import exc
 from .serializers import FCMDeviceSerializer, DeviceIDSerializer
 
 
@@ -17,13 +20,22 @@ class FCMDeviceViewSet(DeviceViewSetMixin, ModelViewSet):
 class FCMDeviceAuthorizedViewSet(AuthorizedMixin, FCMDeviceViewSet):
 
     def create(self, request, *args, **kwargs):
+        """
+        API for registering fcm devices on server,
+        we assume that on each mobile phone, only one person is registered at a time
+        and will not allow multi client for a single device
+
+        this decision is made so even attempting 'clear data' on android would not have much effects.
+        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        device_id = serializer.validated_data.get('device_id', None),
+        if FCMDevice.objects.filter(user=request.user).count() > FCM_MAX_DEVICE_PER_USER:
+            raise exc.TooManyDevicesException
 
+        device_id = serializer.validated_data.get('device_id', None)
         # TODO: remove the following line:
-        if not device_id or device_id == '0' or device_id == '':
+        if (not device_id) or device_id == '0' or device_id == '':
             device_id = "invalid_{}".format(self.request.user.username)
 
         query_context = dict(
@@ -31,22 +43,32 @@ class FCMDeviceAuthorizedViewSet(AuthorizedMixin, FCMDeviceViewSet):
             type=serializer.validated_data['type'],
         )
 
-        if device_id and FCMDevice.objects.filter(user=self.request.user, **query_context).exists():
+        if FCMDevice.objects.filter(**query_context).exists():
 
             # update devices with new given registration_id
-            FCMDevice.objects.filter(user=self.request.user, **query_context).update(
+            devices = FCMDevice.objects.filter(**query_context)
+
+            first_device = devices.first()
+            FCMDevice.objects.filter(id=first_device.id).update(
                 registration_id=serializer.validated_data['registration_id'],
                 name=serializer.validated_data['name'],
+                user=self.request.user,
                 active=True,
+                date_created=timezone.now()
             )
+            devices.exclude(id=first_device.id).delete()
 
         else:
-            # TODO : change following line to below:
+            # TODO : change following line to below: (also check for applying new device_id)
             # perform_create(serializer)
-            serializer.save(user=self.request.user, active=True)
+            serializer.save(
+                user=self.request.user,
+                active=True,
+                device_id=device_id,
+            )
 
         headers = self.get_success_headers(serializer.data)
-        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        return Response(serializer.data, status=status.HTTP_200_OK, headers=headers)
 
 
 class UnregisterDeviceView(APIView):
