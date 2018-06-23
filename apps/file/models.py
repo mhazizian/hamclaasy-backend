@@ -38,6 +38,8 @@ class File(models.Model):
 
     def delete(self, **kwargs):
         # TODO: delete file from backtory
+        if self.is_public:
+            return
         super(File, self).delete()
 
     def __str__(self):
