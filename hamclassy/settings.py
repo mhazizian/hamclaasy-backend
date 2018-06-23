@@ -37,7 +37,7 @@ ALLOWED_HOSTS = ['195.201.13.227',
                  'backend.hamclassy.ir']
 
 CORS_ORIGIN_WHITELIST = (
-    'hamclassy.ir',
+    'web.hamclassy.ir',
     'localhost',
 )
 
