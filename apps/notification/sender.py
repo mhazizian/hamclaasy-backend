@@ -12,8 +12,8 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
-        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, receiver_id, message_text, message_file, message_create_date, sender, conversation_id):
             file_data = None
@@ -76,8 +76,8 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
-        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, receiver_id, klass, student):
             notification_data = {
@@ -137,8 +137,8 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
-        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, title, body, query_filter):
             notification_data = dict(
@@ -177,8 +177,8 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://hamclassy.ir/#!/"
-        WEB_ICON = "https://hamclassy.ir/assets/images/logo.png"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, content_id, title, body, audience_type):
             notification_data = dict(
