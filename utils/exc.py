@@ -246,3 +246,9 @@ class TooManyDevicesException(AppException):
     code = 1049
     message = "تعداد دستگاه های ثبت شده برای شما از مقدار مجاز بیشتر است."
     status = 403
+
+
+class UpdateInProgressException(AppException):
+    code = 1050
+    message = "هم‌کلاسی در حال بروزرسانی میباشد، لطفا چند دقیقه دیگر مجددا تلاش کنید."
+    status = 503
