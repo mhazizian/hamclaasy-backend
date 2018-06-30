@@ -248,7 +248,8 @@ class ParentChildPermission(permissions.BasePermission):
 
     @classmethod
     def has_perm(cls, user, child):
-        return user.id == child._parent_id
+        return (child.mother and (user.id == child.mother_id))\
+               or (child.father and (user.id == child.father_id))
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)

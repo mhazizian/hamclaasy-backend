@@ -1,4 +1,3 @@
-from os.path import basename
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -22,7 +21,12 @@ class Command(BaseCommand):
                 user.new_teacher_message_count = 0
 
                 user.new_story_count = 0
+                user.new_story_count_for_father = 0
+                user.new_story_count_for_mother = 0
+
                 user.new_announcement_count = 0
+                user.new_announcement_count_for_father = 0
+                user.new_announcement_count_for_mother = 0
 
                 user.new_content_count = 0
 
@@ -42,15 +46,25 @@ class Command(BaseCommand):
             # reset unread-counts for students new posts
             for klass in Class.objects.all():
                 for student in klass.students.all():
-                    parent = student.parent
+                    mother = student.mother
+                    if mother:
+                        for post in klass.posts.all():
+                            if not PostUserActivity.objects.filter(post=post, user=mother).exists():
+                                if post.type == 'S':
+                                    student.new_story_count_for_mother += 1
+                                if post.type == 'A':
+                                    student.new_announcement_count_for_mother += 1
+                        student.save()
 
-                    for post in klass.posts.all():
-                        if (not parent) or (not PostUserActivity.objects.filter(post=post, user=parent).exists()):
-                            if post.type == 'S':
-                                student.new_story_count += 1
-                            if post.type == 'A':
-                                student.new_announcement_count += 1
-                    student.save()
+                    father = student.father
+                    if father:
+                        for post in klass.posts.all():
+                            if not PostUserActivity.objects.filter(post=post, user=father).exists():
+                                if post.type == 'S':
+                                    student.new_story_count_for_father += 1
+                                if post.type == 'A':
+                                    student.new_announcement_count_for_father += 1
+                        student.save()
             print("- Reset unread-counts for student's new posts")
 
             # reset unread-counts for parents

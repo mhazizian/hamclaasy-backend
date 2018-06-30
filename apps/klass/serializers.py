@@ -22,6 +22,8 @@ class ClassBasicInfoSerializer(serializers.ModelSerializer):
 
 
 class TeacherClassSerializer(serializers.ModelSerializer):
+
+    # TODO : check whether we can delete 'owner' field or not.
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
 

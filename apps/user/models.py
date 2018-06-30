@@ -69,6 +69,8 @@ class User(PermissionsMixin, AbstractBaseUser):
         null=True
     )
     has_new_password = models.BooleanField(default=True)
+
+    # TODO : remove null=True for gender field
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
     __original_gender = None
 
@@ -98,12 +100,20 @@ class User(PermissionsMixin, AbstractBaseUser):
     )
     create_date = models.DateTimeField(_('create date'), default=timezone.now)
 
-    _parent = models.ForeignKey(
+    mother = models.ForeignKey(
         "User",
-        related_name="childes",
+        related_name="childes_as_mother",
         blank=True,
         null=True,
     )
+
+    father = models.ForeignKey(
+        "User",
+        related_name="childes_as_father",
+        blank=True,
+        null=True,
+    )
+
     image = models.ForeignKey(File, null=True)
     score = models.PositiveIntegerField(default=0)
 
@@ -114,9 +124,16 @@ class User(PermissionsMixin, AbstractBaseUser):
     is_busy = models.BooleanField(default=False)
 
     new_story_count = models.PositiveSmallIntegerField(default=0)
+    new_story_count_for_mother = models.PositiveSmallIntegerField(default=0)
+    new_story_count_for_father = models.PositiveSmallIntegerField(default=0)
+
     new_announcement_count = models.PositiveSmallIntegerField(default=0)
+    new_announcement_count_for_mother = models.PositiveSmallIntegerField(default=0)
+    new_announcement_count_for_father = models.PositiveSmallIntegerField(default=0)
+
     new_parent_message_count = models.PositiveSmallIntegerField(default=0)
     new_teacher_message_count = models.PositiveSmallIntegerField(default=0)
+
     new_content_count = models.PositiveSmallIntegerField(default=0)
 
     user_guide_seen_state = JSONField(default=get_default_user_guide_state)
@@ -135,10 +152,11 @@ class User(PermissionsMixin, AbstractBaseUser):
         return self.username
 
     @property
-    def parent(self):
-        if self.is_student:
-            return self._parent
-        raise exc.UserShouldBeStudentException(False)
+    def childes(self):
+        if self.gender == 'M':
+            return self.childes_as_father
+        if self.gender == 'F':
+            return self.childes_as_mother
 
     @property
     def new_items_count(self):
@@ -306,6 +324,8 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.__original_gender = self.gender
 
     def save(self, force_update=False, *args, **kwargs):
+
+        # on updating student profile, avoid changes in gender if user is already registered in some classes:
         if self.id and self.is_student and not force_update:
             if self.joined_classes.count() > 0 and self.gender != self.__original_gender:
                 raise exc.UpdateStudentInfoDeniedPermission

@@ -4,7 +4,6 @@ from django.db import transaction
 from apps.user.models import User
 
 
-
 @shared_task
 def announce_new_post_to_audience(post_id):
     from apps.post.models import Post
@@ -19,8 +18,11 @@ def announce_new_post_to_parents(post):
 
     parents = []
     for student in klass.students.all():
-        if student.parent and not (student.parent in parents):
-            parents.append(student.parent)
+        if student.mother and not (student.mother in parents):
+            parents.append(student.mother)
+
+        if student.father and not (student.father in parents):
+            parents.append(student.father)
 
     for parent in parents:
         with transaction.atomic():
@@ -41,9 +43,11 @@ def announce_new_post_to_students(post):
         with transaction.atomic():
             locked_student = User.objects.select_for_update().get(id=student.id)
             if post.type == 'S':
-                locked_student.new_story_count += 1
+                locked_student.new_story_count_for_mother += 1
+                locked_student.new_story_count_for_father += 1
             if post.type == 'A':
-                locked_student.new_announcement_count += 1
+                locked_student.new_announcement_count_for_mother += 1
+                locked_student.new_announcement_count_for_father += 1
 
             locked_student.save()
 
@@ -58,7 +62,7 @@ def reduce_post_unread_count(post_id, user_id):
     klass_id = post.klass_id
 
     with transaction.atomic():
-        locked_user = User.objects.select_for_update().get(id=user.id)
+        locked_user = User.objects.select_for_update().get(id=user_id)
         if post.type == 'S':
             locked_user.new_story_count -= 1
         if post.type == 'A':
@@ -69,10 +73,15 @@ def reduce_post_unread_count(post_id, user_id):
         if child.joined_classes.filter(id=klass_id).exists():
             with transaction.atomic():
                 locked_child = User.objects.select_for_update().get(id=child.id)
+                is_his_mother = locked_child.mother_id == user_id
+
                 if post.type == 'S':
-                    locked_child.new_story_count -= 1
+                    locked_child.new_story_count_for_mother -= 1 if is_his_mother else 0
+                    locked_child.new_story_count_for_father -= 1 if (not is_his_mother) else 0
                 if post.type == 'A':
-                    locked_child.new_announcement_count -= 1
+                    locked_child.new_announcement_count_for_mother -= 1 if is_his_mother else 0
+                    locked_child.new_announcement_count_for_father -= 1 if (not is_his_mother) else 0
+
                 locked_child.save()
 
 
@@ -80,7 +89,6 @@ def reduce_post_unread_count(post_id, user_id):
 def see_posts(post_ids, user_id):
     user = User.objects.get(id=user_id)
 
-    # TODO : log result of task
     from apps.post.models import Post
     from apps.user.permissions import SeePostPermission
 

@@ -35,7 +35,7 @@ class UserAdmin(admin.ModelAdmin):
                     'is_student', 'new_items_count', 'create_date', 'last_login')
 
     list_filter = ('is_parent', 'is_teacher', 'is_student', 'last_login', 'create_date')
-    raw_id_fields = ('_parent',)
+    raw_id_fields = ('mother', 'father')
 
     fieldsets = (
         (None, {
@@ -57,23 +57,27 @@ class UserAdmin(admin.ModelAdmin):
         }),
         ('Student', {
             'classes': ('collapse',),
-            'fields': ('joined_classes', 'parent'),
+            'fields': ('joined_classes', 'mother', 'father'),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان دانش‌آموز</h3>',
         }),
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
                 'id', 'is_active', 'is_staff', 'is_superuser',
-                'has_new_password', 'password', 'groups', 'image', '_parent', 'user_permissions', 'email',
-                'is_busy', 'last_login', 'new_story_count', 'new_announcement_count',
-                'new_parent_message_count', 'new_teacher_message_count', 'user_guide_seen_state',
-                'new_content_count',
+                'has_new_password', 'password', 'groups', 'image', 'user_permissions', 'email', 'mother',
+                'father', 'is_busy', 'last_login',
+                'new_story_count', 'new_story_count_for_mother', 'new_story_count_for_father',
+                'new_announcement_count',
+                'new_announcement_count_for_mother', 'new_announcement_count_for_father',
+                'new_parent_message_count', 'new_teacher_message_count', 'new_content_count',
+                'user_guide_seen_state',
+
             ),
         }),
     )
     readonly_fields = (
         'image_view', 'childes_info', 'id', 'created_classes',
-        'joined_classes', 'parent', 'teacher_conversation', 'parent_conversation',
+        'joined_classes', 'teacher_conversation', 'parent_conversation',
         'create_date', 'last_login'
     )
 
@@ -150,20 +154,6 @@ class UserAdmin(admin.ModelAdmin):
 
     def joined_classes(self, obj):
         return klass_list_to_html(obj.joined_classes.all())
-
-    def parent(self, obj):
-        if not obj._parent:
-            return "بدون والدین"
-
-        parent = obj._parent
-        print(parent.first_name)
-
-        return format_html(
-            '<a href="/admin/user/user/{}/change/">{}</a>'.format(
-                parent.id,
-                parent.username,
-            )
-        )
 
     def detail_link(self, obj):
         return format_html(u'<a href="/admin/user/user/%s/change/">مشاهده جزئیات</a>' % obj.id)
