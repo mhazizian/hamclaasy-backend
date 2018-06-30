@@ -64,7 +64,8 @@ class_test_students = [
         'last_name': 'اعتصامی',
         'gender': 'F',
         'is_student': True,
-        '_parent': 'testClass_parent1'
+        'father': 'testClass_parent1',
+        'mother': None,
     },
     {
         'username': 'testClass_student2',
@@ -73,7 +74,8 @@ class_test_students = [
         'last_name': 'حسابی',
         'gender': 'M',
         'is_student': True,
-        '_parent': 'testClass_parent2'
+        'mother': 'testClass_parent2',
+        'father': None,
     },
     {
         'username': 'testClass_student3',
@@ -82,7 +84,8 @@ class_test_students = [
         'last_name': 'بهار',
         'gender': 'M',
         'is_student': True,
-        '_parent': 'testClass_parent3'
+        'mother': 'testClass_parent3',
+        'father': None,
     },
     {
         'username': 'testClass_student4',
@@ -91,7 +94,8 @@ class_test_students = [
         'last_name': 'بهزاد',
         'gender': 'M',
         'is_student': True,
-        '_parent': 'testClass_parent4'
+        'father': 'testClass_parent4',
+        'mother': None,
     },
     {
         'username': 'testClass_student5',
@@ -100,7 +104,8 @@ class_test_students = [
         'last_name': 'میرزاخانی',
         'gender': 'F',
         'is_student': True,
-        '_parent': 'testClass_parent5'
+        'father': 'testClass_parent5',
+        'mother': None,
     },
 ]
 
@@ -188,7 +193,6 @@ class_test_messages = [
         'text': '''سلام بر شما. خیلی خوب است. اول باید با مدیر مدرسه هماهنگ کنیم. در صورت موافقت ایشان ان‌شاءالله جلسه را تشکیل خواهیم داد.
 '''
     },
-
 
     # پدر پروین اعتصامی
     {
