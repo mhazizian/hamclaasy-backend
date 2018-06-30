@@ -44,7 +44,7 @@ class ClassBadgeList(generics.ListCreateAPIView):
 
     def get_queryset(self):
         klass = self.get_klass()
-        return klass.badges.all()
+        return klass.badges.all().order_by('-create_date')
 
     def perform_create(self, serializer):
         klass = self.get_klass_as_admin()
