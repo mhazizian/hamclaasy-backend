@@ -16,7 +16,7 @@ def virtualenv():
 
 def pull(*args):
     with cd(env.project_root):
-        run('git pull origin master')
+        run('git pull')
 
 
 def celery():
@@ -28,7 +28,7 @@ def reset():
 
 
 def deploy():
-    local("git push origin master")
+    local("git push")
     pull()
     reset()
 
@@ -43,3 +43,4 @@ def test():
     env.user = 'hamclassy'
     env.hosts = ['hamclassy@82.102.12.207']
     env.project_root = '/home/hamclassy/www/hamclaasy-backend'
+    env.activate = 'source /home/hamclassy/www/env/bin/activate'
