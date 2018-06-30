@@ -3,6 +3,7 @@ from celery import shared_task
 from fcm_django.models import FCMDevice
 
 from apps.user.models import User
+from hamclassy.settings import ANDROID_LATEST_VER
 from utils.notification import get_user_query_list
 
 
@@ -15,11 +16,6 @@ def send_message_to_user(user_id, client_type=None, **kwargs):
         query_context['type'] = client_type
 
     FCMDevice.objects.filter(**query_context).send_message(**kwargs)
-
-    # devices = FCMDevice.objects.filter(**query_context)
-    #
-    # for device in devices:
-    #     device.send_message(**kwargs)
 
 
 @shared_task
@@ -34,17 +30,6 @@ def send_multicast_notification_using_query_filter(query_filter, android_notific
 
     FCMDevice.objects.filter(user__in=user_list, type='android').send_message(**android_notification_content)
     FCMDevice.objects.filter(user__in=user_list, type='web').send_message(**web_notification_content)
-
-    # for user in user_list:
-    #     send_message_to_user(
-    #         user_id=user.id,
-    #         **android_notification_content
-    #     )
-    #
-    #     send_message_to_user(
-    #         user_id=user.id,
-    #         **web_notification_content
-    #     )
 
 
 @shared_task
@@ -61,16 +46,11 @@ def send_multicast_notification_using_user_type(user_type, android_notification_
 
     user_list = User.objects.filter(**filter_context)
 
+    # inOrder to avoid sending notification for user which has updated to latest android version user the code below"
+    #
+    # FCMDevice.objects.filter(user__in=user_list, type='android')\
+    #     .exclude(name__regex=r'^' + ANDROID_LATEST_VER + r'')\
+    #     .send_message(**android_notification_content)
+
     FCMDevice.objects.filter(user__in=user_list, type='android').send_message(**android_notification_content)
     FCMDevice.objects.filter(user__in=user_list, type='web').send_message(**web_notification_content)
-
-    # for user in user_list:
-    #     send_message_to_user(
-    #         user_id=user.id,
-    #         **android_notification_content
-    #     )
-    #
-    #     send_message_to_user(
-    #         user_id=user.id,
-    #         **web_notification_content
-    #     )
