@@ -176,7 +176,8 @@ class Class(models.Model):
 
         Message.create_first_message(
             text=self.welcome_message,
-            parent_id=student._parent_id,
+            # TODO : change following line after redevelopment of conversation app
+            parent_id=(student.mother_id if student.mother else student.father_id),
             teacher_id=self.owner_id,
             sender=self.owner,
             force_first_message=True,
