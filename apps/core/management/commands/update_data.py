@@ -117,10 +117,24 @@ class Command(BaseCommand):
 
         print('- Load class_test users')
 
+    def create_superuser(self):
+        if not User.objects.filter(username="admin").exists():
+            user = User.objects.create_user(
+                username="admin",
+                password="password",
+                is_active=True,
+                is_staff=True,
+                is_superuser=True,
+                gender='M'
+            )
+
+        print('- Load admin user')
+
     def handle(self, *args, **options):
         self.update_public_files()
         self.create_report_permission()
         self.create_content_permission()
+        self.create_superuser()
         self.create_report_user()
         self.create_content_provider_user()
         self.create_class_test_users()
