@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand
 
 from apps.file import public_files
 from apps.file.models import File
+from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code, Class, gen_class_invite_code
 from apps.user.models import User
 from apps.klass import class_test_info
 from apps.klass.class_test_info import class_test_parents, class_test_students
@@ -136,6 +137,17 @@ class Command(BaseCommand):
 
         print('- Load admin user')
 
+    def fix_invalid_invite_code(self):
+        for membership in ClassStudentMembership.objects.filter(invite_code=None):
+            membership.invite_code = gen_class_membership_invite_code()
+            membership.save()
+
+        for klass in Class.objects.filter(invite_code=None):
+            klass.invite_code = gen_class_invite_code()
+            klass.save()
+
+        print('- All invalid inviteCodes were fixed.')
+
     def handle(self, *args, **options):
         self.update_public_files()
         self.create_report_permission()
@@ -144,3 +156,4 @@ class Command(BaseCommand):
         self.create_report_user()
         self.create_content_provider_user()
         self.create_class_test_users()
+        self.fix_invalid_invite_code()

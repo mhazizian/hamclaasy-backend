@@ -42,6 +42,7 @@ def announce_class_posts_to_new_student(klass_id, student_id):
             locked_student.save()
 
 
+@shared_task
 def inc_student_parent_unread_count(klass, parent, student):
     if not parent:
         return

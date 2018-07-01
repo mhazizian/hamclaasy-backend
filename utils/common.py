@@ -17,6 +17,14 @@ from utils import exc
 from utils.optimizer import image_optimizer
 
 
+def represents_int(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
+
+
 def get_random_5_digit():
     random_number = random.randint(10000, 99999)
     return random_number
@@ -274,3 +282,20 @@ def clean_html_tags(raw_html, add_enter_instead_br=True):
 def fix_extra_enter_ckeditor(data):
     temp = data.replace('\n', '')
     return temp.replace('\r', '')
+
+
+def normalize_mobile(mobile):
+    """
+    Normalize the mobile number.
+    """
+    if not represents_int(mobile):
+        raise exc.MobileInvalidException
+
+    if len(mobile) == 11 and mobile[0] == '0':
+        mobile = '98' + mobile[1:]
+    if len(mobile) == 10 and mobile[0] == '9':
+        mobile = '98' + mobile[:]
+    if len(mobile) != 12 or (not mobile[:2] == '98'):
+        raise exc.MobileInvalidException
+    return mobile
+

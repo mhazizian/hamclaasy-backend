@@ -1,8 +1,10 @@
 from django.db import models
 from apps.badge.models import Badge
 from apps.file.models import File
+from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.user.models import User
 from utils import exc
+from utils.common import normalize_mobile
 
 
 class ClassManager(models.Manager):
@@ -32,3 +34,56 @@ class ClassManager(models.Manager):
             raise exc.FileNotFoundException
 
         return self._create_class(school_name, title, owner, gender, image, description, **extra_fields)
+
+
+class ClassStudentMembershipManager(models.Manager):
+    use_in_migrations = False
+
+    def create(self, klass, student, join_method, joined_date, mother_mobile=None, father_mobile=None,
+               announce_posts_to_new_student=True, **extra_fields):
+        if mother_mobile:
+            mother_mobile = normalize_mobile(mother_mobile)
+
+        if father_mobile:
+            father_mobile = normalize_mobile(father_mobile)
+
+        membership = self.model(
+            klass=klass,
+            student=student,
+            first_name=student.first_name,
+            last_name=student.last_name,
+            mother_mobile=mother_mobile,
+            father_mobile=father_mobile,
+            join_method=join_method,
+            joined_date=joined_date,
+            **extra_fields,
+        )
+        membership.save(using=self._db)
+
+        student.update_joined_classes_list()
+        self.update_parents_list()
+
+        if announce_posts_to_new_student:
+            announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
+
+        if mother_mobile or father_mobile:
+            pass
+            # TODO : send class invite code through sms to given parents mobiles
+
+        return membership
+
+    def create_student(self, klass, first_name, last_name, join_method, gender=None, mother_mobile=None,
+                       father_mobile=None):
+        if klass.gender == 'B' and gender is None:
+            raise exc.StudentGenderIsRequiredForMixedClassesException
+
+        student = User.objects.create_user(
+            username=None,
+            password='',
+            first_name=first_name,
+            last_name=last_name,
+            gender=(klass.gender if klass.gender != 'B' else gender),
+            image=File.objects.get(uuid=''),  # a grayScale avatar
+            is_student=True
+        )
+        return self.create(klass, student, join_method, mother_mobile, father_mobile)

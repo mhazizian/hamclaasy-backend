@@ -13,36 +13,13 @@ from apps.file.models import File
 from apps.file import public_files
 from apps.user.signals import new_user
 from utils import exc
-
-
-def represents_int(s):
-    try:
-        int(s)
-        return True
-    except ValueError:
-        return False
+from utils.common import normalize_mobile
 
 
 def hash_password(created_date, password):
     salt = os.environ.get('HAMCLASSY_PUB_SALT') + str(time.mktime(created_date.timetuple()))[:-2]
     res = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
     return binascii.hexlify(res)
-
-
-def normalize_mobile(mobile):
-    """
-    Normalize the mobile number.
-    """
-    if not represents_int(mobile):
-        raise exc.MobileInvalidException
-
-    if len(mobile) == 11 and mobile[0] == '0':
-        mobile = '98' + mobile[1:]
-    if len(mobile) == 10 and mobile[0] == '9':
-        mobile = '98' + mobile[:]
-    if len(mobile) != 12 or (not mobile[:2] == '98'):
-        raise exc.MobileInvalidException
-    return mobile
 
 
 def normalize_email(email):

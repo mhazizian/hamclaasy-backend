@@ -2,19 +2,17 @@ from enum import Enum
 
 from django.db import models
 from django.utils import timezone
-from django.utils.crypto import get_random_string as _get_random_string
 from django.utils.translation import ugettext_lazy as _
 from django.db import connection
 from django.core import validators
 
 from apps.conversation.models import Message
 from apps.file.models import File
-from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
 from utils import exc
-from utils.common import dict_fetchall
-from .managers import ClassManager
+from utils.common import dict_fetchall, gen_random_string
+from .managers import ClassManager, ClassStudentMembershipManager
 from .raw_queries import get_student_info_raw_query
 
 
@@ -56,7 +54,6 @@ GRADE_CHOICES = (
 GRADE_CHOICES_CAPTION = {}
 for grade in GRADE_CHOICES:
     GRADE_CHOICES_CAPTION[grade[0]] = grade[1]
-
 
 
 def gen_class_invite_code():
@@ -163,35 +160,29 @@ class Class(models.Model):
         student.update_joined_classes_list()
         self.update_parents_list()
 
-    def accept_student(self, student, check_for_join_class_request=True, send_first_message_notification=True,
+    def accept_student(self, student, send_first_message_notification=True,
                        announce_posts_to_new_student=True):
-        join_method = ClassJoinMethod.BY_PARENT.value
-        request_date = timezone.now()
 
-        if check_for_join_class_request:
-            try:
-                request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
-            except ClassStudentMembershipRequest.DoesNotExist:
-                raise exc.StudentIsNotInClassException
+        try:
+            request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
+        except ClassStudentMembershipRequest.DoesNotExist:
+            raise exc.StudentIsNotInClassException
 
-            join_method = request_obj.join_method
-            request_date = request_obj.request_date
+        join_method = request_obj.join_method
+        request_date = request_obj.request_date
 
-            request_obj.delete()
+        request_obj.delete()
 
-        ClassStudentMembership.create(
+        ClassStudentMembership.objects.create(
             student=student,
             klass=self,
             join_method=join_method,
-            request_date=request_date,
+            joined_date=request_date,
+            announce_posts_to_new_student=announce_posts_to_new_student,
         )
 
-        student.update_joined_classes_list()
-        self.update_parents_list()
-
-        if announce_posts_to_new_student:
-            announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
-
+        # TODO : can be overwritten using signals
+        # TODO : in new scenario for handling conversation, this part need to be overwritten:
         Message.create_first_message(
             text=self.welcome_message,
             # TODO : change following line after redevelopment of conversation app
@@ -265,24 +256,53 @@ class ClassStudentMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
 
+    # user nickname for combination of first_name and last name or user separate fields?
+    # nickname = models.CharField(max_length=60, null=True, blank=True)
+
+    first_name = models.CharField(max_length=60, null=True, blank=True)
+    last_name = models.CharField(max_length=60, null=True, blank=True)
+
+    # Does it have it's independent avatar?
+    # image = models.ForeignKey(File, null=True)
+
+    invite_code = models.CharField(
+        _('invite code for Class Membership'),
+        max_length=6,
+        unique=False,
+        null=True,
+        # TODO : after migration in production database run update_data command.
+        # TODO : and filed settings to following lines:
+        # unique=True,
+        # null=False,
+        # default=gen_class_membership_invite_code,
+    )
+
+    mother_mobile = models.CharField(
+        max_length=12,
+        validators=[validators.MinLengthValidator(12)],
+        null=True,
+        blank=True
+    )
+    father_mobile = models.CharField(
+        max_length=12,
+        validators=[validators.MinLengthValidator(12)],
+        null=True,
+        blank=True
+    )
+
+    # use as date that get connected to his parents?
     joined_date = models.DateTimeField(default=timezone.now)
+    # create_date = models.DateTimeField(default=timezone.now)
+
+    # delete join_method?
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
 
-    @classmethod
-    def create(cls, student, klass, join_method, request_date):
-        class_student = ClassStudentMembership(
-            klass=klass,
-            student=student,
-            join_method=join_method,
-            joined_date=request_date,
-        )
-        class_student.save()
+    objects = ClassStudentMembershipManager()
 
     class Meta:
         db_table = 'klass_class_student_membership'
         unique_together = ("klass", "student")
-        # ordering = ['-joined_date']
-        # student's should be sorted by their last_name
+        ordering = ['last_name']
 
 
 class ClassStudentMembershipRequest(models.Model):

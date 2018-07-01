@@ -252,3 +252,9 @@ class UpdateInProgressException(AppException):
     code = 1050
     message = "هم‌کلاسی در حال بروزرسانی میباشد، لطفا چند دقیقه دیگر مجددا تلاش کنید."
     status = 503
+
+
+class StudentGenderIsRequiredForMixedClassesException(AppException):
+    code = 1051
+    message = "برای افزودن دانش‌آموز در کلاس های مختلط، انتخاب جنیست دانش‌آموز ضروری هست."
+    status = 400
