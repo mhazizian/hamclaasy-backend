@@ -67,7 +67,7 @@ def normalize_email(email):
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
-    def _create_user(self, username, password, mobile=None, email=None, **extra_fields):
+    def _create_user(self, username, password, mobile=None, email=None, image=None, **extra_fields):
         """
         Creates and saves a User with the given password, mobile and email.
         """
@@ -77,10 +77,11 @@ class UserManager(BaseUserManager):
             mobile = normalize_mobile(mobile)
         if email:
             email = normalize_email(email)
-        image = self.get_rnd_image(
-            extra_fields.get('gender', "F"),
-            is_student=extra_fields.get('is_student', False)
-        )
+        if not image:
+            image = self.get_rnd_image(
+                extra_fields.get('gender', "F"),
+                is_student=extra_fields.get('is_student', False)
+            )
         now = timezone.now()
         user = self.model(username=username,
                           password=hash_password(now, password),
