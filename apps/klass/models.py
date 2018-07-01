@@ -2,8 +2,10 @@ from enum import Enum
 
 from django.db import models
 from django.utils import timezone
+from django.utils.crypto import get_random_string as _get_random_string
 from django.utils.translation import ugettext_lazy as _
 from django.db import connection
+from django.core import validators
 
 from apps.conversation.models import Message
 from apps.file.models import File
@@ -56,6 +58,21 @@ for grade in GRADE_CHOICES:
     GRADE_CHOICES_CAPTION[grade[0]] = grade[1]
 
 
+
+def gen_class_invite_code():
+    while True:
+        invite_code = gen_random_string(length=5)
+        if not Class.objects.filter(invite_code=invite_code).exists():
+            return invite_code
+
+
+def gen_class_membership_invite_code():
+    while True:
+        invite_code = gen_random_string(length=5)
+        if not ClassStudentMembership.objects.filter(invite_code=invite_code).exists():
+            return invite_code
+
+
 class Class(models.Model):
     school_name = models.CharField(max_length=100, null=True, default=None)
     title = models.CharField(max_length=100, null=True, default=None)
@@ -93,6 +110,7 @@ class Class(models.Model):
         _('invite code for Class'),
         max_length=10,
         unique=True,
+        default=gen_class_invite_code,
     )
 
     is_test_class = models.BooleanField(default=False)

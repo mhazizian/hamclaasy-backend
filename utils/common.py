@@ -10,7 +10,7 @@ from os.path import splitext, basename, join
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
-from django.utils.crypto import get_random_string
+from django.utils.crypto import get_random_string as _get_random_string
 
 from apps.file.models import File
 from utils import exc
@@ -23,9 +23,18 @@ def get_random_5_digit():
 
 
 def get_random_32_digit_string():
-    random_string = get_random_string(
-        length=32, allowed_chars='abcdefghijklmnopqrstuvwxyz0123456789')
+    random_string = _get_random_string(
+        length=32,
+        allowed_chars='abcdefghijklmnopqrstuvwxyz0123456789',
+    )
     return random_string
+
+
+def gen_random_string(length=5):
+    return _get_random_string(
+        length=length,
+        allowed_chars='123456789QWERTYUPASDFGHJKLZXCVBNM',
+    )
 
 
 def get_md5sum(directory_name):
