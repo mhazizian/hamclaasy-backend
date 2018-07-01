@@ -100,16 +100,24 @@ class User(PermissionsMixin, AbstractBaseUser):
     )
     create_date = models.DateTimeField(_('create date'), default=timezone.now)
 
+    # TODO : remove following field on migrating in production database
+    _parent = models.ForeignKey(
+        "User",
+        related_name="childes",
+        blank=True,
+        null=True,
+    )
+
     mother = models.ForeignKey(
         "User",
-        related_name="childes_as_mother",
+        related_name="childes_of_mother",
         blank=True,
         null=True,
     )
 
     father = models.ForeignKey(
         "User",
-        related_name="childes_as_father",
+        related_name="childes_of_father",
         blank=True,
         null=True,
     )
@@ -153,10 +161,7 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     @property
     def childes(self):
-        if self.gender == 'M':
-            return self.childes_as_father
-        if self.gender == 'F':
-            return self.childes_as_mother
+        return self.childes_of_father if self.gender == 'M' else self.childes_of_mother
 
     @property
     def new_items_count(self):
