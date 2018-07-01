@@ -52,7 +52,7 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
         instance.delete()
 
 
-class ClassStudentMembership(GenericAPIView):
+class ClassMembershipRequestView(GenericAPIView):
     """
     Accept student or Decline them
     """
@@ -85,6 +85,10 @@ class ClassStudentMembership(GenericAPIView):
 
 
 class StudentProfile(GenericAPIView):
+    """
+    View Student profile inside given class
+    profile include student's badges and groups which he is a member of them
+    """
     permission_classes = (TeacherPermission,)
     queryset = Class.objects.all()
     lookup_field = 'id'

@@ -5,16 +5,16 @@ from . import views
 urlpatterns = [
     url(r'^teacher/$', views.TeacherClassList.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/$', views.TeacherClassDetail.as_view()),
-    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassStudentMembership.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassMembershipRequestView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/profile/$', views.StudentProfile.as_view()),
 
     url(r'^student/$', views.StudentClassList.as_view()),
     url(r'^student/(?P<class_id>[0-9]+)/$', views.StudentClassDetail.as_view()),
-    url(r'^student/join/$', views.StudentJoinClass.as_view()),
+    url(r'^student/join/$', views.StudentJoinClassRequest.as_view()),
 
     url(r'^parent/childes/(?P<child_id>[0-9]+)/$', views.ParentClassList.as_view()),
     url(r'^parent/(?P<class_id>[0-9]+)/$', views.ParentClassDetail.as_view()),
-    url(r'^parent/childes/(?P<child_id>[0-9]+)/join/$', views.ParentJoinClass.as_view()),
+    url(r'^parent/childes/(?P<child_id>[0-9]+)/join/$', views.ParentJoinClassRequest.as_view()),
 
     url(r'^(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassDetailPerStudent.as_view()),
 

@@ -10,7 +10,7 @@ from ..models import Class, ClassJoinMethod
 
 class ParentClassList(generics.ListAPIView):
     """
-    List all of user's classes, or create a new class.
+    List all of given child's classes
     """
     permission_classes = (ParentPermission,)
     serializer_class = StudentClassSerializer
@@ -26,7 +26,7 @@ class ParentClassList(generics.ListAPIView):
 
 class ParentClassDetail(generics.RetrieveAPIView):
     """
-    Retrieve a class instance.
+    Retrieve a class instance for parents
     """
     permission_classes = (ParentPermission, ClassParentPermission)
     serializer_class = StudentClassSerializer
@@ -35,7 +35,10 @@ class ParentClassDetail(generics.RetrieveAPIView):
     lookup_url_kwarg = 'class_id'
 
 
-class ParentJoinClass(GenericAPIView):
+class ParentJoinClassRequest(GenericAPIView):
+    """
+    submit JoinClassRequest for given child.
+    """
     permission_classes = (ParentPermission,)
     serializer_class = JoinClassSerializer
     lookup_field = 'id'

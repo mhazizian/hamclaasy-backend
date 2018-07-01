@@ -19,6 +19,8 @@ class ClassDetailPerStudent(GenericAPIView):
     """
     Remove Student from class,
     return nothing on destroy
+
+    available to class owner(Teacher) and parents
     """
     permission_classes = (permissions.IsAuthenticated, TeacherStudentPermission)
 
