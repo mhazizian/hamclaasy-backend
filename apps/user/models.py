@@ -104,7 +104,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     # TODO : remove following field on migrating in production database
     _parent = models.ForeignKey(
         "User",
-        related_name="childes",
+        related_name="prev_childes",
         blank=True,
         null=True,
     )
