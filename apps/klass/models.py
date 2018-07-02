@@ -90,6 +90,7 @@ class Class(models.Model):
     students = models.ManyToManyField(
         User,
         through='ClassStudentMembership',
+        through_fields=('klass', 'student'),
         related_name="joined_classes",
         related_query_name='joined_class',
         blank=True,
@@ -115,10 +116,12 @@ class Class(models.Model):
 
     @property
     def students_count(self):
+        # TODO : if necessary, user an integer field for it
         return self.students.count()
 
     @property
     def pending_students_count(self):
+        # TODO : if necessary, user an integer field for it
         return self.pending_students.count()
 
     @property
@@ -259,8 +262,14 @@ class ClassStudentMembership(models.Model):
     first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
     last_name = models.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, null=True, blank=True)
 
-    # Does it have it's independent avatar?
-    # image = models.ForeignKey(File, null=True)
+    mother = models.ForeignKey(
+        User, null=True, default=None, blank=True, related_name="+",
+    )
+    father = models.ForeignKey(
+        User, null=True, default=None, blank=True, related_name='+',
+    )
+    # TODO : check whether it's better to use ForeignKey or CharField for saving student's avatar
+    image = models.ForeignKey(File, null=True)
 
     invite_code = models.CharField(
         _('invite code for Class Membership'),

@@ -156,6 +156,13 @@ class Command(BaseCommand):
 
             membership.save()
 
+        for membership in ClassStudentMembership.objects.all():
+            membership.image = membership.student.image
+            membership.mother = membership.student.mother
+            membership.father = membership.student.father
+
+            membership.save()
+
         print('- All invalid student name in side classes were fixed.')
 
     def handle(self, *args, **options):

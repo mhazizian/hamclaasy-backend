@@ -50,8 +50,13 @@ class ClassStudentMembershipManager(models.Manager):
         membership = self.model(
             klass=klass,
             student=student,
+
             first_name=student.first_name,
             last_name=student.last_name,
+            mother=student.mother,
+            father=student.father,
+            image=student.image,
+
             mother_mobile=mother_mobile,
             father_mobile=father_mobile,
             join_method=join_method,
