@@ -7,7 +7,7 @@ from apps.file.models import File
 from apps.user.models import GENDER_CHOICES
 from utils import exc
 from .models import Class, ClassStudentMembership
-from apps.user.serializers import StudentSerializer, BaseUserSerializer
+from apps.user.serializers import BaseUserSerializer
 
 
 class ClassBasicInfoSerializer(serializers.ModelSerializer):
@@ -38,7 +38,6 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
     students = serializers.SerializerMethodField(read_only=True)
-    pending_students = StudentSerializer(many=True, read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
 
@@ -73,7 +72,7 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
         model = Class
         fields = (
             'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'invite_code', 'gender',
-            'owner', 'students', 'pending_students', 'image_link', 'image_uuid', 'grade_caption'
+            'owner', 'students', 'image_link', 'image_uuid', 'grade_caption'
         )
 
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code', 'grade_caption')
