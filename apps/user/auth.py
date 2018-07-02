@@ -4,7 +4,8 @@ from django.contrib.auth.models import AnonymousUser
 
 from utils import exc
 from .models import User
-from .managers import hash_password, represents_int, normalize_mobile
+from .managers import hash_password
+from utils.common import represents_int, normalize_mobile
 
 
 class AuthBackend(object):
