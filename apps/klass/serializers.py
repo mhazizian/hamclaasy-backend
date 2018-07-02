@@ -1,10 +1,12 @@
 from rest_framework import serializers
+from django.conf import settings
 from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
 from apps.file.models import File
+from apps.user.models import GENDER_CHOICES
 from utils import exc
-from .models import Class
+from .models import Class, ClassStudentMembership
 from apps.user.serializers import StudentSerializer, BaseUserSerializer
 
 
@@ -22,7 +24,6 @@ class ClassBasicInfoSerializer(serializers.ModelSerializer):
 
 
 class TeacherClassSerializer(serializers.ModelSerializer):
-
     # TODO : check whether we can delete 'owner' field or not.
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
@@ -110,3 +111,28 @@ class JoinClassSerializer(serializers.Serializer):
 
 class ClassStudentSerializer(serializers.Serializer):
     pass
+
+
+class CreateStudentSerializer(serializers.Serializer):
+    first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
+    last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
+
+    gender = serializers.ChoiceField(choices=GENDER_CHOICES, allow_blank=True, required=False, default=None)
+    mother_mobile = serializers.CharField(
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        required=False,
+        default=None,
+        allow_blank=True,
+    )
+    father_mobile = serializers.CharField(
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        required=False,
+        default=None,
+        allow_blank=True,
+    )
+
+    def create(self, validated_data):
+        return ClassStudentMembership.objects.create_student(**validated_data)
+
+    def update(self, instance, validated_data):
+        pass

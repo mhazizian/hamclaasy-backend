@@ -7,10 +7,10 @@ from apps.badge.serializers import BadgeCountsForStudentSerializer
 from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
-from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer,\
-    ClassStudentSerializer
+from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
+    ClassStudentSerializer, CreateStudentSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission
-from ..models import Class
+from ..models import Class, ClassJoinMethod
 
 
 class TeacherClassList(generics.ListCreateAPIView):
@@ -118,4 +118,22 @@ class StudentProfile(GenericAPIView):
                 "badges_by_count": BadgeCountsForStudentSerializer(badges, many=True).data,
                 "groups": GroupListSerializer(groups, many=True).data
             }
+        )
+
+
+class CreateStudentView(generics.CreateAPIView):
+    """
+    for creating new student inside of class
+    only accepts POST.
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = CreateStudentSerializer
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def perform_create(self, serializer):
+        serializer.save(
+            klass=self.get_object(),
+            join_method=ClassJoinMethod.BY_TEACHER.value
         )
