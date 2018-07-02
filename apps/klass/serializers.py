@@ -24,14 +24,12 @@ class ClassBasicInfoSerializer(serializers.ModelSerializer):
 
 
 class TeacherClassSerializer(serializers.ModelSerializer):
-    # TODO : check whether we can delete 'owner' field or not.
-    owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
 
     class Meta:
         model = Class
         fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'invite_code',
-                  'gender', 'owner', 'students_count', 'pending_students_count',
+                  'gender', 'students_count', 'pending_students_count',
                   'image_link', 'image_uuid', 'grade_caption')
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code',
                             'students_count', 'pending_students_count',
