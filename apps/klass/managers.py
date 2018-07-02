@@ -63,7 +63,7 @@ class ClassStudentMembershipManager(models.Manager):
         klass.update_parents_list()
 
         if announce_posts_to_new_student:
-            announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
+            announce_class_posts_to_new_student(klass_id=klass.id, student_id=student.id)
 
         if mother_mobile or father_mobile:
             pass
@@ -82,7 +82,8 @@ class ClassStudentMembershipManager(models.Manager):
             first_name=first_name,
             last_name=last_name,
             gender=(klass.gender if klass.gender != 'B' else gender),
-            image=File.objects.get(uuid=''),  # a grayScale avatar
+            # TODO : change following uuid to a grayScale avatar:
+            image=File.objects.get(uuid='fa5fbf76-01cb-4a96-b86b-8bde83c66bf4'),
             is_student=True
         )
         return self.create(klass, student, join_method, mother_mobile, father_mobile)

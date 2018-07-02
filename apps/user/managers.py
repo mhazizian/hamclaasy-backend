@@ -48,7 +48,8 @@ class UserManager(BaseUserManager):
         """
         Creates and saves a User with the given password, mobile and email.
         """
-        username = self.model.normalize_username(username)
+        if not (username is None):
+            username = self.model.normalize_username(username)
 
         if mobile:
             mobile = normalize_mobile(mobile)
