@@ -1,5 +1,5 @@
 from enum import Enum
-
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
@@ -256,8 +256,8 @@ class ClassStudentMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
 
-    first_name = models.CharField(max_length=60, null=True, blank=True)
-    last_name = models.CharField(max_length=60, null=True, blank=True)
+    first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
+    last_name = models.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, null=True, blank=True)
 
     # Does it have it's independent avatar?
     # image = models.ForeignKey(File, null=True)
@@ -275,14 +275,14 @@ class ClassStudentMembership(models.Model):
     )
 
     mother_mobile = models.CharField(
-        max_length=12,
-        validators=[validators.MinLengthValidator(12)],
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        validators=[validators.MinLengthValidator(settings.USER_MOBILE_MAX_LENGTH)],
         null=True,
         blank=True
     )
     father_mobile = models.CharField(
-        max_length=12,
-        validators=[validators.MinLengthValidator(12)],
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        validators=[validators.MinLengthValidator(settings.USER_MOBILE_MAX_LENGTH)],
         null=True,
         blank=True
     )

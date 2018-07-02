@@ -14,6 +14,7 @@ from utils.common import get_random_5_digit
 from .managers import UserManager, hash_password, normalize_mobile
 from utils.sms import sms_send
 from utils import exc
+from django.conf import settings
 
 GENDER_CHOICES = (
     ('M', 'Male'),
@@ -78,13 +79,13 @@ class User(PermissionsMixin, AbstractBaseUser):
     mobile = models.CharField(
         unique=True,
         db_index=True,
-        max_length=12,
-        validators=[validators.MinLengthValidator(12)],
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        validators=[validators.MinLengthValidator(settings.USER_MOBILE_MAX_LENGTH)],
         null=True,
         blank=True
     )
-    first_name = models.CharField(max_length=60, null=True, blank=True)
-    last_name = models.CharField(max_length=60, null=True, blank=True)
+    first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
+    last_name = models.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, null=True, blank=True)
     is_staff = models.BooleanField(
         'staff status',
         default=False,
