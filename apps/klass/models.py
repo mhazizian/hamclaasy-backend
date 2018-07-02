@@ -256,9 +256,6 @@ class ClassStudentMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
 
-    # user nickname for combination of first_name and last name or user separate fields?
-    # nickname = models.CharField(max_length=60, null=True, blank=True)
-
     first_name = models.CharField(max_length=60, null=True, blank=True)
     last_name = models.CharField(max_length=60, null=True, blank=True)
 
@@ -290,9 +287,15 @@ class ClassStudentMembership(models.Model):
         blank=True
     )
 
-    # use as date that get connected to his parents?
-    joined_date = models.DateTimeField(default=timezone.now)
-    # create_date = models.DateTimeField(default=timezone.now)
+    joined_date = models.DateTimeField(
+        verbose_name='زمان متصل شدن دانش‌آموز به اولیا خود',
+        null=True,
+        blank=True,
+    )
+    create_date = models.DateTimeField(
+        verbose_name='زمان ایجاد دانش آموز در کلاس',
+        default=timezone.now,
+    )
 
     # delete join_method?
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)

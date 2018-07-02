@@ -39,7 +39,7 @@ class ClassManager(models.Manager):
 class ClassStudentMembershipManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, klass, student, join_method, joined_date, mother_mobile=None, father_mobile=None,
+    def create(self, klass, student, join_method, mother_mobile=None, father_mobile=None,
                announce_posts_to_new_student=True, **extra_fields):
         if mother_mobile:
             mother_mobile = normalize_mobile(mother_mobile)
@@ -55,7 +55,6 @@ class ClassStudentMembershipManager(models.Manager):
             mother_mobile=mother_mobile,
             father_mobile=father_mobile,
             join_method=join_method,
-            joined_date=joined_date,
             **extra_fields,
         )
         membership.save(using=self._db)
