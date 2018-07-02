@@ -2,10 +2,10 @@ import hashlib
 import binascii
 import random
 import time
-import os
 
 import re
 from django.db import models
+from django.conf import settings
 from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
 
@@ -17,7 +17,7 @@ from utils.common import normalize_mobile
 
 
 def hash_password(created_date, password):
-    salt = os.environ.get('HAMCLASSY_PUB_SALT') + str(time.mktime(created_date.timetuple()))[:-2]
+    salt = settings.PUB_SALT + str(time.mktime(created_date.timetuple()))[:-2]
     res = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
     return binascii.hexlify(res)
 
