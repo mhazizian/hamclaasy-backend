@@ -60,7 +60,7 @@ class ClassStudentMembershipManager(models.Manager):
         membership.save(using=self._db)
 
         student.update_joined_classes_list()
-        self.update_parents_list()
+        klass.update_parents_list()
 
         if announce_posts_to_new_student:
             announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
