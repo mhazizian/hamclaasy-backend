@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.conversation.models import Conversation, Message
 from apps.user.serializers import BaseUserSerializer, BaseUserSerializerWithBusyStatus
-from hamclassy import settings
+from django.conf import settings
 
 
 class ConversationSerializer(serializers.ModelSerializer):
