@@ -47,7 +47,6 @@ class Group(models.Model):
     def taken_badges_count(self):
         return GroupBadge.objects.filter(group_id=self.id).count()
 
-
     @classmethod
     def create(cls, title, klass, creator, new_members=None):
         group = cls(
@@ -67,11 +66,11 @@ class Group(models.Model):
         group_membership.delete()
 
     def add_member(self, user):
-        if not self.members.filter(id=user.id).exists():
-            GroupMembership.create(user, self)
-
         if not self.klass.students.filter(id=user.id).exists():
             raise exc.StudentIsNotInClassException
+
+        if not self.members.filter(id=user.id).exists():
+            GroupMembership.create(user, self)
 
     def __str__(self):
         return self.title
