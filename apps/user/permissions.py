@@ -248,7 +248,7 @@ class ParentChildPermission(permissions.BasePermission):
 
     @classmethod
     def has_perm(cls, user, child):
-        return (child.mother and (user.id == child.mother_id))\
+        return (child.mother and (user.id == child.mother_id)) \
                or (child.father and (user.id == child.father_id))
 
     def has_object_permission(self, request, view, obj):
@@ -283,6 +283,20 @@ class ViewContentPermission(permissions.BasePermission):
             return user.is_parent
 
         return False
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class ClassMembershipOwnerPermission(permissions.BasePermission):
+    """
+    Object-level permission to only allow owners of a class to edit his class's memberships
+    Assumes the model instance has a `klass` attribute which has an `owner` attribute.
+    """
+
+    @classmethod
+    def has_perm(cls, user, membership):
+        return membership.klass.owner_id == user.id
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)

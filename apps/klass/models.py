@@ -316,6 +316,13 @@ class ClassStudentMembership(models.Model):
         unique_together = ("klass", "student")
         ordering = ['last_name']
 
+    def delete(self, **kwargs):
+        self.student.update_joined_classes_list()
+        self.klass.update_parents_list()
+        # TODO : complete deleting a student from class
+
+        return super(ClassStudentMembership, self).delete(**kwargs)
+
 
 class ClassStudentMembershipRequest(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)

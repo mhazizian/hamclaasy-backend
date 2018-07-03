@@ -8,9 +8,9 @@ from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
-    ClassStudentSerializer, CreateStudentSerializer
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission
-from ..models import Class, ClassJoinMethod
+    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission
+from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
 
 class TeacherClassList(generics.ListCreateAPIView):
@@ -55,6 +55,8 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
 class ClassMembershipRequestView(GenericAPIView):
     """
     Accept student or Decline them
+
+    class_id and student_id should be presented in requested endpoint
     """
     permission_classes = (TeacherPermission, ClassOwnerPermission)
     queryset = Class.objects.all()
@@ -137,3 +139,31 @@ class CreateStudentView(generics.CreateAPIView):
             klass=self.get_object(),
             join_method=ClassJoinMethod.BY_TEACHER.value
         )
+
+
+class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Retrieve, Update or Delete a ClassStudentMembership object.
+    """
+    permission_classes = (TeacherPermission, ClassMembershipOwnerPermission)
+    serializer_class = StudentInfoSerializer
+
+    def get_object(self):
+        obj = get_object_or_404(
+            ClassStudentMembership.objects.all(),
+            klass_id=self.kwargs['class_id'],
+            student_id=self.kwargs['student_id'],
+        )
+
+        self.check_object_permissions(self.request, obj)
+        return obj
+
+    def perform_update(self, serializer):
+        obj = self.get_object()
+        if obj.mother and 'mother_mobile' in serializer.validated_data:
+            raise exc.ParametersIsNotValidException
+
+        if obj.father and 'father_mobile' in serializer.validated_data:
+            raise exc.ParametersIsNotValidException
+
+        serializer.save()
