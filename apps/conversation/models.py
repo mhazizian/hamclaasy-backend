@@ -125,7 +125,7 @@ class Conversation(models.Model):
             try:
                 conversation = cls.objects.get(parent_id=int(parent_id), teacher_id=teacher.id)
 
-                Message_old.objects.create(
+                Message.objects.create(
                     sender=teacher,
                     conversation=conversation,
                     text=text,
@@ -137,7 +137,7 @@ class Conversation(models.Model):
                 raise exc.ParametersIsNotValidException
 
 
-class Message_old(models.Model):
+class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
@@ -183,6 +183,24 @@ class Message_old(models.Model):
             sender=self.sender,
             conversation_id=self.conversation_id
         )
+
+        # notification.send_message_to_user(
+        #     user_id=audience.id,
+        #     title="پیام جدید از {}".format(str(self.sender)),
+        #     body=self.text,
+        #     data={
+        #         "key": "NewMessage",
+        #         "text": self.text,
+        #         "sender": {
+        #             "id": self.sender_id,
+        #             "first_name": self.sender.first_name,
+        #             "last_name": self.sender.last_name,
+        #             "link": self.sender.image_link
+        #         },
+        #         "file": file_data,
+        #         "conversation_id": self.conversation_id,
+        #     }
+        # )
 
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,

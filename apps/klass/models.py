@@ -6,7 +6,7 @@ from django.utils.translation import ugettext_lazy as _
 from django.db import connection
 from django.core import validators
 
-from apps.conversation.models import Message_old
+from apps.conversation.models import Message
 from apps.file.models import File
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
@@ -184,7 +184,7 @@ class Class(models.Model):
 
         # TODO : can be overwritten using signals
         # TODO : in new scenario for handling conversation, this part need to be overwritten:
-        Message_old.create_first_message(
+        Message.create_first_message(
             text=self.welcome_message,
             # TODO : change following line after redevelopment of conversation app
             parent_id=(student.mother_id if student.mother else student.father_id),
