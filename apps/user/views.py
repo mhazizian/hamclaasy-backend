@@ -158,9 +158,9 @@ class SelfView(generics.RetrieveAPIView):
         return user
 
 
-class ChildesView(generics.ListCreateAPIView):
+class ChildesView(generics.ListAPIView):
     """
-    API endpoint for creating new child.
+    API endpoint for getting list of childes.
     """
     permission_classes = (ParentPermission,)
     serializer_class = ChildSerializer
