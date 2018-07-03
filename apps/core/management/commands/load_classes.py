@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.utils.crypto import get_random_string
 
 from apps.badge.models import Badge
-from apps.conversation.models import Message
+from apps.conversation.models import Message_old
 from apps.file.models import File
 from apps.file.public_files import class_images_male
 from apps.klass.managers import ClassManager
@@ -88,7 +88,7 @@ class Command(BaseCommand):
                     request_date=get_time(klass_data['create_date']),
                 )
 
-                Message.create_first_message(
+                Message_old.create_first_message(
                     text=klass.welcome_message,
                     parent_id=student._parent_id,
                     teacher_id=klass.owner_id,

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.conversation.models import Conversation, Message
+from apps.conversation.models import Conversation, Message_old
 from apps.user.serializers import BaseUserSerializer, BaseUserSerializerWithBusyStatus
 from django.conf import settings
 
@@ -28,7 +28,7 @@ class MessageSerializer(serializers.ModelSerializer):
     file_uuid = serializers.CharField(write_only=True, allow_blank=True, default=None)
 
     class Meta:
-        model = Message
+        model = Message_old
         fields = ('id', 'text', 'file_data', 'create_date', 'file_uuid', 'is_mine')
         read_only_fields = ('file_data', 'create_date', 'is_mine')
 
@@ -39,7 +39,7 @@ class MessageSerializer(serializers.ModelSerializer):
 
 class FirstMessageGetSerializer(MessageSerializer):
     class Meta:
-        model = Message
+        model = Message_old
         fields = MessageSerializer.Meta.fields + ('conversation_id',)
         read_only_fields = MessageSerializer.Meta.read_only_fields + ('conversation_id',)
 

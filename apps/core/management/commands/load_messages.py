@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from django.utils import timezone
 from django.core.management.base import BaseCommand
 
-from apps.conversation.models import Message, Conversation
+from apps.conversation.models import Message_old, Conversation
 from apps.user.models import User
 import requests
 import pytz
@@ -37,7 +37,7 @@ class Command(BaseCommand):
             #     print("- Conversation members roll, doesn't match")
             #     continue
 
-            Message.create_first_message(
+            Message_old.create_first_message(
                 parent_id=message['parent_id'],
                 teacher_id=message['teacher_id'],
                 sender=sender,

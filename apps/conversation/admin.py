@@ -3,7 +3,7 @@ from django.forms import Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
-from .models import Conversation, Message
+from .models import Conversation, Message_old
 from django.contrib import admin
 
 
@@ -160,4 +160,4 @@ class MessageAdmin(admin.ModelAdmin):
 
 
 admin_site.register(Conversation, ConversationAdmin)
-admin_site.register(Message, MessageAdmin)
+admin_site.register(Message_old, MessageAdmin)

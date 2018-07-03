@@ -2,7 +2,7 @@ from rest_framework import generics, permissions, exceptions, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
-from apps.conversation.models import Conversation, Message
+from apps.conversation.models import Conversation, Message_old
 from apps.conversation.serializers import MessageSerializer, \
     FirstMessageCreateSerializer, FirstMessageGetSerializer, \
     ConversationSerializer, GroupMessageSerializer
@@ -63,7 +63,7 @@ class FirstMessage(generics.CreateAPIView):
         ):
             raise exceptions.PermissionDenied()
 
-        message = Message.create_first_message(
+        message = Message_old.create_first_message(
             text=serializer.validated_data['text'],
             file_uuid=serializer.validated_data['file_uuid'],
             teacher_id=serializer.validated_data['teacher_id'],

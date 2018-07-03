@@ -1,6 +1,6 @@
 import random
 
-from apps.conversation.models import Conversation, Message
+from apps.conversation.models import Conversation, Message_old
 from apps.post.models import Post
 from apps.user.signals import new_user
 from django.dispatch import receiver
@@ -69,7 +69,7 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                 conversation = Conversation.objects.get(parent__username=message_data['parent_username'],
                                                         teacher_id=user.id)
 
-                Message.objects.create(
+                Message_old.objects.create(
                     sender=user,
                     conversation=conversation,
                     text=message_data['text'],
@@ -80,7 +80,7 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                 parent = User.objects.get(username=message_data['parent_username'])
                 conversation = Conversation.objects.get(parent_id=parent.id, teacher_id=user.id)
 
-                Message.objects.create(
+                Message_old.objects.create(
                     sender=parent,
                     conversation=conversation,
                     text=message_data['text'],
