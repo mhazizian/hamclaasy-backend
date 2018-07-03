@@ -153,15 +153,13 @@ class Class(models.Model):
     def update_parents_list(self):
         pass
 
-    def student_remove(self, student):
+    def remove_student(self, student):
         try:
             membership = ClassStudentMembership.objects.get(klass=self, student=student)
         except ClassStudentMembership.DoesNotExist:
             raise exc.StudentIsNotInClassException()
 
         membership.delete()
-        student.update_joined_classes_list()
-        self.update_parents_list()
 
     def accept_student(self, student, send_first_message_notification=True,
                        announce_posts_to_new_student=True):

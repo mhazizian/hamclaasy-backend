@@ -42,7 +42,7 @@ class ClassDetailPerStudent(GenericAPIView):
         obj = self.get_object()
 
         klass = obj.klass
-        klass.student_remove(obj.student)
+        klass.remove_student(obj.student)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
