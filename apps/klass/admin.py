@@ -128,7 +128,7 @@ class ClassAdmin(admin.ModelAdmin):
 
 
 class ClassStudentMembershipAdmin(admin.ModelAdmin):
-    list_display = ('klass', 'student', 'joined_date', 'join_method')
+    list_display = ('klass', 'student', 'joined_date', 'join_method', 'first_name', 'last_name')
 
 
 class ClassStudentMembershipRequestAdmin(admin.ModelAdmin):
