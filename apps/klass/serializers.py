@@ -140,3 +140,13 @@ class StudentInfoSerializer(serializers.ModelSerializer):
         model = ClassStudentMembership
         fields = ('student_id', 'first_name', 'last_name', 'mother_id', 'father_id', 'mother_mobile', 'father_mobile')
         read_only_fields = ('student_id', 'mother_id', 'father_id')
+
+
+class ClassInviteCodeSerializer(serializers.ModelSerializer):
+    klass = ClassBasicInfoSerializer(many=False, read_only=True)
+    klass_owner = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = ClassStudentMembership
+        fields = ('first_name', 'last_name', 'gender', 'klass', 'klass_owner')
+        read_only_fields = fields

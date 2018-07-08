@@ -20,6 +20,7 @@ urlpatterns = [
     url(r'^(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassDetailPerStudent.as_view()),
 
     url(r'^grade-info/$', views.ClassGrades.as_view()),
+    url(r'^invite-code/(?P<invite_code>[0-9A-Za-z]+)/$', views.InviteCodeInfo.as_view()),
 
     # url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassMembershipRequestView.as_view()),
 ]

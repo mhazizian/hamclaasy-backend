@@ -3,9 +3,9 @@ from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
 from ..serializers import StudentClassSerializer, JoinClassSerializer, \
-    ParentClassSerializer
+    ParentClassSerializer, ClassInviteCodeSerializer
 from apps.user.permissions import ParentPermission, ClassParentPermission
-from ..models import Class, ClassJoinMethod
+from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
 
 class ParentClassList(generics.ListAPIView):
@@ -63,3 +63,18 @@ class ParentJoinClassRequest(GenericAPIView):
             ParentClassSerializer(instance=klass).data,
             status=status.HTTP_200_OK
         )
+
+
+class InviteCodeInfo(generics.RetrieveAPIView):
+    """
+    Retrieve information about given invite_code
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = ClassInviteCodeSerializer
+    queryset = ClassStudentMembership.objects.all()
+    lookup_field = 'invite_code'
+    lookup_url_kwarg = 'invite_code'
+
+    def get_object(self):
+        self.kwargs[self.lookup_url_kwarg] = self.kwargs[self.lookup_url_kwarg].upper()
+        return super(InviteCodeInfo, self).get_object()

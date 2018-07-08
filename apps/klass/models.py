@@ -318,6 +318,10 @@ class ClassStudentMembership(models.Model):
         unique_together = ("klass", "student")
         ordering = ['last_name']
 
+    @property
+    def klass_owner(self):
+        return self.klass.owner
+
     def delete(self, **kwargs):
         self.student.update_joined_classes_list()
         self.klass.update_parents_list()
