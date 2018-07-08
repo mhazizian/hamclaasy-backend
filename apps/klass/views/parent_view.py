@@ -80,7 +80,7 @@ class ParentJoinClassByChildInfo(APIView):
             parent=request.user,
             first_name=serializer.validated_data['first_name'],
             last_name=serializer.validated_data['last_name'],
-            gender=serializer.validated_data['gener'],
+            gender=serializer.validated_data['gender'],
             image_uuid=serializer.validated_data['image_uuid'],
         )
 
