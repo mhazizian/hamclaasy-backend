@@ -276,3 +276,9 @@ class ChildAlreadyHasMotherException(AppException):
     code = 1054
     message = "فرزند مورد نظر از قبل دارای پدر هست"
     status = 400
+
+
+class ChildNotFoundException(AppException):
+    code = 1055
+    message = "فرزند مورد نظر یافت نشد"
+    status = 404

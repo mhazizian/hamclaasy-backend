@@ -1,12 +1,14 @@
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
 from rest_framework import generics, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.user.merge_utility import merge_students
 from utils import exc
 from ..serializers import StudentClassSerializer, JoinClassSerializer, \
-    ParentClassSerializer, ClassInviteCodeSerializer, ParentJoinClassSerializer
+    ParentClassSerializer, ClassInviteCodeSerializer, ParentJoinClassSerializer, ParentJoinClassByIdSerializer
 from apps.user.permissions import ParentPermission, ClassParentPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
@@ -85,6 +87,33 @@ class ParentJoinClassByChildInfo(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class ParentJoinClassByChildId(APIView):
+    """
+    API endpoint for parents to join klass by using an existing child
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = ParentJoinClassByIdSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            membership = ClassStudentMembership.objects.get(invite_code=serializer.validated_data['invite_code'])
+        except ClassStudentMembership.DoesNotExist:
+            raise exc.InvalidInviteCodeException
+
+        try:
+            child = request.user.childes.get(id=serializer.validated_data['child_id'])
+        except ObjectDoesNotExist:
+            raise exc.ChildNotFoundException
+
+        merge_students(
+            main_student=child,
+            minor_student=membership.student
+        )
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # Views used for old API:

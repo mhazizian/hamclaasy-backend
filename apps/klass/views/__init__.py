@@ -1,5 +1,6 @@
 from .teacher_view import TeacherClassList, TeacherClassDetail, ClassMembershipRequestView, StudentProfile, \
     CreateStudentView, StudentDetail
 from .student_view import StudentClassList, StudentClassDetail, StudentJoinClassRequest
-from .parent_view import ParentClassList, ParentClassDetail, InviteCodeInfo, ParentJoinClassByChildInfo
+from .parent_view import ParentClassList, ParentClassDetail, InviteCodeInfo, ParentJoinClassByChildInfo, \
+    ParentJoinClassByChildId
 from .class_view import ClassDetailPerStudent, ClassGrades

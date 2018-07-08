@@ -49,7 +49,8 @@ def merge_students(main_student, minor_student):
             main_student.password = minor_student.password
 
         main_student.create_date = min(main_student.create_date, minor_student.create_data)
-        # main_student.gender = minor_student.gender
+        if not main_student.gender:
+            main_student.gender = minor_student.gender
 
         main_student.new_story_count += minor_student.new_story_count
         main_student.new_story_count_for_mother += minor_student.new_story_count_for_mother

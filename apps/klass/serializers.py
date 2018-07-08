@@ -153,6 +153,11 @@ class ParentJoinClassSerializer(serializers.Serializer):
     image_uuid = serializers.CharField(required=True)
 
 
+class ParentJoinClassByIdSerializer(serializers.Serializer):
+    invite_code = serializers.CharField(label='Invite code for Class', max_length=10)
+    child_id = serializers.IntegerField(required=True)
+
+
 # Serializers used for old API:
 
 class JoinClassSerializer(serializers.Serializer):
