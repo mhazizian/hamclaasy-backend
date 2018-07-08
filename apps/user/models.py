@@ -73,7 +73,6 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     # TODO : remove null=True for gender field
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
-    __original_gender = None
 
     email = models.EmailField(blank=True, null=True)
     mobile = models.CharField(
@@ -324,20 +323,6 @@ class User(PermissionsMixin, AbstractBaseUser):
         if self.first_name == '' and self.last_name == '':
             return self.username or ''
         return (self.first_name or '') + ' ' + (self.last_name or '')
-
-    def __init__(self, *args, **kwargs):
-        super(User, self).__init__(*args, **kwargs)
-        self.__original_gender = self.gender
-
-    def save(self, force_update=False, *args, **kwargs):
-
-        # on updating student profile, avoid changes in gender if user is already registered in some classes:
-        # if self.id and self.is_student and not force_update:
-        #     if self.joined_classes.count() > 0 and self.gender != self.__original_gender:
-        #         raise exc.UpdateStudentInfoDeniedPermission
-
-        super(User, self).save(*args, **kwargs)
-        # self.__original_gender = self.gender
 
     def add_parent(self, parent, first_name, last_name, gender, image_uuid):
         """
