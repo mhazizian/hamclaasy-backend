@@ -102,14 +102,6 @@ class ParentClassSerializer(serializers.ModelSerializer):
                             'owner', 'students_count', 'image_link', 'grade_caption')
 
 
-class JoinClassSerializer(serializers.Serializer):
-    invite_code = serializers.CharField(label='Invite code for Class', max_length=10)
-
-
-class ClassStudentSerializer(serializers.Serializer):
-    pass
-
-
 class CreateStudentSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
     last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
@@ -150,3 +142,13 @@ class ClassInviteCodeSerializer(serializers.ModelSerializer):
         model = ClassStudentMembership
         fields = ('first_name', 'last_name', 'gender', 'klass', 'klass_owner')
         read_only_fields = fields
+
+
+# Serializers used for old API:
+
+class JoinClassSerializer(serializers.Serializer):
+    invite_code = serializers.CharField(label='Invite code for Class', max_length=10)
+
+
+class ClassStudentSerializer(serializers.Serializer):
+    pass

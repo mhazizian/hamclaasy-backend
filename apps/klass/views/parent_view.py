@@ -35,6 +35,23 @@ class ParentClassDetail(generics.RetrieveAPIView):
     lookup_url_kwarg = 'class_id'
 
 
+class InviteCodeInfo(generics.RetrieveAPIView):
+    """
+    Retrieve information about given invite_code
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = ClassInviteCodeSerializer
+    queryset = ClassStudentMembership.objects.all()
+    lookup_field = 'invite_code'
+    lookup_url_kwarg = 'invite_code'
+
+    def get_object(self):
+        self.kwargs[self.lookup_url_kwarg] = self.kwargs[self.lookup_url_kwarg].upper()
+        return super(InviteCodeInfo, self).get_object()
+
+
+# Views used for old API:
+
 class ParentJoinClassRequest(GenericAPIView):
     """
     submit JoinClassRequest for given child.
@@ -63,18 +80,3 @@ class ParentJoinClassRequest(GenericAPIView):
             ParentClassSerializer(instance=klass).data,
             status=status.HTTP_200_OK
         )
-
-
-class InviteCodeInfo(generics.RetrieveAPIView):
-    """
-    Retrieve information about given invite_code
-    """
-    permission_classes = (ParentPermission,)
-    serializer_class = ClassInviteCodeSerializer
-    queryset = ClassStudentMembership.objects.all()
-    lookup_field = 'invite_code'
-    lookup_url_kwarg = 'invite_code'
-
-    def get_object(self):
-        self.kwargs[self.lookup_url_kwarg] = self.kwargs[self.lookup_url_kwarg].upper()
-        return super(InviteCodeInfo, self).get_object()
