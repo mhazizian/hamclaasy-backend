@@ -1,7 +1,6 @@
 from os.path import basename
 from django.contrib.auth.models import Permission, Group
 from django.core.management.base import BaseCommand
-from django.db.models import Q
 
 from apps.file import public_files
 from apps.file.models import File
@@ -149,12 +148,17 @@ class Command(BaseCommand):
 
         print('- All invalid inviteCodes were fixed.')
 
-    def fix_unset_student_name_inside_class(self):
+    def fix_unset_student_data_inside_class(self):
         for membership in ClassStudentMembership.objects.filter(first_name=None, last_name=None):
             membership.first_name = membership.student.first_name
             membership.last_name = membership.student.last_name
 
-            membership.save()
+            # membership.save()
+
+        for membership in ClassStudentMembership.objects.filter(gender=None):
+            membership.gender = membership.student.gender
+
+            # membership.save()
 
         for membership in ClassStudentMembership.objects.all():
             membership.image = membership.student.image
@@ -174,4 +178,4 @@ class Command(BaseCommand):
         self.create_content_provider_user()
         self.create_class_test_users()
         self.fix_invalid_invite_code()
-        self.fix_unset_student_name_inside_class()
+        self.fix_unset_student_data_inside_class()

@@ -53,6 +53,8 @@ class ClassStudentMembershipManager(models.Manager):
 
             first_name=student.first_name,
             last_name=student.last_name,
+            gender=student.gender,
+
             mother=student.mother,
             father=student.father,
             image=student.image,

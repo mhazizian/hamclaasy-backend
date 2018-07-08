@@ -257,16 +257,20 @@ class ClassStudentMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
 
+    # local information of student inside of class:
     first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
     last_name = models.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, null=True, blank=True)
+    # TODO : set null=False in production
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
 
+    # student global information, used for faster queries
     mother = models.ForeignKey(
         User, null=True, default=None, blank=True, related_name="+",
     )
     father = models.ForeignKey(
         User, null=True, default=None, blank=True, related_name='+',
     )
-    # TODO : check whether it's better to use ForeignKey or CharField for saving student's avatar
+    # TODO : change `image` to `image_link` for better performance
     image = models.ForeignKey(File, null=True)
 
     invite_code = models.CharField(
