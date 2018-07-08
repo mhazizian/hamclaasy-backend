@@ -4,14 +4,18 @@ def get_student_info_raw_query(klass_id):
           info.student_id AS "id",
           info.first_name,
           info.last_name,
+          info.gender,
           info.mother_id,
           info.father_id,
           info.image_link,
+          info.invite_code,
           COALESCE(badge.badge_count, 0) AS "badge_count"
         FROM
           (SELECT
              klass_class_student_membership.student_id,
              klass_class_student_membership.klass_id,
+             klass_class_student_membership.invite_code,
+             klass_class_student_membership.gender,
              klass_class_student_membership.first_name,
              klass_class_student_membership.last_name,
              klass_class_student_membership.mother_id,
