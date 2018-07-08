@@ -48,7 +48,7 @@ def merge_students(main_student, minor_student):
             main_student.username = minor_student.username
             main_student.password = minor_student.password
 
-        main_student.create_date = min(main_student.create_date, minor_student.create_data)
+        main_student.create_date = min(main_student.create_date, minor_student.create_date)
         if not main_student.gender:
             main_student.gender = minor_student.gender
 
@@ -63,7 +63,7 @@ def merge_students(main_student, minor_student):
         main_student.new_content_count += minor_student.new_content_count
         main_student.score += minor_student.score
 
-        for key, value in minor_student.user_guide_seen_state.item():
+        for key, value in minor_student.user_guide_seen_state.items():
             if not value:
                 continue
             main_student.user_guide_seen_state[key] = True
