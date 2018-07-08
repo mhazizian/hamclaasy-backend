@@ -258,3 +258,21 @@ class StudentGenderIsRequiredForMixedClassesException(AppException):
     code = 1051
     message = "برای افزودن دانش‌آموز در کلاس های مختلط، انتخاب جنیست دانش‌آموز ضروری هست."
     status = 400
+
+
+class InvalidInviteCodeException(AppException):
+    code = 1052
+    message = "کددعوت وارد شده جهت عضویت در کلاس معتبر نمی‌باشد"
+    status = 404
+
+
+class ChildAlreadyHasFatherException(AppException):
+    code = 1053
+    message = "فرزند مورد نظر از قبل دارای پدر هست"
+    status = 400
+
+
+class ChildAlreadyHasMotherException(AppException):
+    code = 1054
+    message = "فرزند مورد نظر از قبل دارای پدر هست"
+    status = 400

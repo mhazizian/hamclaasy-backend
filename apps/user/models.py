@@ -339,6 +339,35 @@ class User(PermissionsMixin, AbstractBaseUser):
         super(User, self).save(*args, **kwargs)
         self.__original_gender = self.gender
 
+    def add_parent(self, parent, first_name, last_name, gender, image_uuid):
+        """
+        for students to add a new parent
+        :return: None
+        """
+
+        if parent.gender == 'M' and self.father:
+            raise exc.ChildAlreadyHasFatherException
+
+        if parent.gender == 'F' and self.mother:
+            raise exc.ChildAlreadyHasMotherException
+
+        if parent.gender == 'M':
+            self.father = parent
+        else:
+            self.mother = parent
+
+        self.first_name = first_name
+        self.last_name = last_name
+        self.gender = gender
+
+        try:
+            image = File.objects.get(uuid=image_uuid)
+        except File.DoesNotExist:
+            raise exc.FileNotFoundException
+
+        self.image = image
+        self.save()
+
 
 class BaseVerificationCode(models.Model):
     """Base Verification Code"""

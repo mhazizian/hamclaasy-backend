@@ -144,6 +144,15 @@ class ClassInviteCodeSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class ParentJoinClassSerializer(serializers.Serializer):
+    invite_code = serializers.CharField(label='Invite code for Class', max_length=10)
+
+    first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
+    last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
+    gender = serializers.ChoiceField(choices=GENDER_CHOICES, required=True)
+    image_uuid = serializers.CharField(required=True)
+
+
 # Serializers used for old API:
 
 class JoinClassSerializer(serializers.Serializer):

@@ -1,9 +1,12 @@
+from django.http import Http404
 from rest_framework import generics, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from utils import exc
 from ..serializers import StudentClassSerializer, JoinClassSerializer, \
-    ParentClassSerializer, ClassInviteCodeSerializer
+    ParentClassSerializer, ClassInviteCodeSerializer, ParentJoinClassSerializer
 from apps.user.permissions import ParentPermission, ClassParentPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
@@ -47,7 +50,41 @@ class InviteCodeInfo(generics.RetrieveAPIView):
 
     def get_object(self):
         self.kwargs[self.lookup_url_kwarg] = self.kwargs[self.lookup_url_kwarg].upper()
-        return super(InviteCodeInfo, self).get_object()
+        try:
+            obj = super(InviteCodeInfo, self).get_object()
+        except Http404:
+            raise exc.InvalidInviteCodeException
+
+        return obj
+
+
+class ParentJoinClassByChildInfo(APIView):
+    """
+    API endpoint for parents to join klass and create new childes
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = ParentJoinClassSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            membership = ClassStudentMembership.objects.get(invite_code=serializer.validated_data['invite_code'])
+        except ClassStudentMembership.DoesNotExist:
+            raise exc.InvalidInviteCodeException
+
+        membership.student.add_parent(
+            parent=request.user,
+            first_name=serializer.validated_data['first_name'],
+            last_name=serializer.validated_data['last_name'],
+            gender=serializer.validated_data['gener'],
+            image_uuid=serializer.validated_data['image_uuid'],
+        )
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 
 
 # Views used for old API:
