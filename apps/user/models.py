@@ -332,12 +332,12 @@ class User(PermissionsMixin, AbstractBaseUser):
     def save(self, force_update=False, *args, **kwargs):
 
         # on updating student profile, avoid changes in gender if user is already registered in some classes:
-        if self.id and self.is_student and not force_update:
-            if self.joined_classes.count() > 0 and self.gender != self.__original_gender:
-                raise exc.UpdateStudentInfoDeniedPermission
+        # if self.id and self.is_student and not force_update:
+        #     if self.joined_classes.count() > 0 and self.gender != self.__original_gender:
+        #         raise exc.UpdateStudentInfoDeniedPermission
 
         super(User, self).save(*args, **kwargs)
-        self.__original_gender = self.gender
+        # self.__original_gender = self.gender
 
     def add_parent(self, parent, first_name, last_name, gender, image_uuid):
         """
