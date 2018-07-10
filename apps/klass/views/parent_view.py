@@ -71,11 +71,7 @@ class ParentJoinClassByChildInfo(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        try:
-            membership = ClassStudentMembership.objects.get(invite_code=serializer.validated_data['invite_code'])
-        except ClassStudentMembership.DoesNotExist:
-            raise exc.InvalidInviteCodeException
-
+        membership = ClassStudentMembership.get_by_invite_code(invite_code=serializer.validated_data['invite_code'])
         membership.student.add_parent(
             parent=request.user,
             first_name=serializer.validated_data['first_name'],
@@ -99,10 +95,7 @@ class ParentJoinClassByChildId(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        try:
-            membership = ClassStudentMembership.objects.get(invite_code=serializer.validated_data['invite_code'])
-        except ClassStudentMembership.DoesNotExist:
-            raise exc.InvalidInviteCodeException
+        membership = ClassStudentMembership.get_by_invite_code(invite_code=serializer.validated_data['invite_code'])
 
         try:
             child = request.user.childes.get(id=serializer.validated_data['child_id'])

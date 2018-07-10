@@ -332,6 +332,15 @@ class ClassStudentMembership(models.Model):
 
         return super(ClassStudentMembership, self).delete(**kwargs)
 
+    @classmethod
+    def get_by_invite_code(cls, invite_code):
+        try:
+            membership = cls.objects.get(invite_code=invite_code)
+        except cls.DoesNotExist:
+            raise exc.InvalidInviteCodeException
+
+        return membership
+
 
 class ClassStudentMembershipRequest(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
