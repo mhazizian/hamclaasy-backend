@@ -42,11 +42,24 @@ class MessageManager(models.Manager):
 
 
 class Conversation(models.Model):
-    teacher = models.ForeignKey(User, related_name='conversations_as_teacher')
-    parent = models.ForeignKey(User, related_name='conversations_as_parent')
+    # TODO : set null=False in production
+    klass = models.ForeignKey('klass.Class', related_name='conversations', db_index=True, null=True)
+    student = models.ForeignKey(User, related_name='conversations', db_index=True, null=True)
 
     last_message = JSONField(null=True)
     last_message_time = models.DateTimeField(null=True)
+
+    members = models.ManyToManyField(
+        User,
+        through='ConversationMembers',
+        through_fields=('conversation', 'user'),
+        related_name="conversations_of_parent",
+        blank=True,
+    )
+
+    # TODO : delete following fields
+    teacher = models.ForeignKey(User, related_name='conversations_as_teacher')
+    parent = models.ForeignKey(User, related_name='conversations_as_parent')
 
     teacher_last_seen_date = models.DateTimeField(null=True)
     parent_last_seen_date = models.DateTimeField(null=True)
@@ -55,7 +68,7 @@ class Conversation(models.Model):
     parent_unread_message_count = models.IntegerField(default=0)
 
     class Meta:
-        unique_together = ("teacher", "parent")
+        unique_together = ("klass", "student")
 
     def unread_count(self, user):
         if user.id == self.teacher_id:
@@ -140,6 +153,7 @@ class Conversation(models.Model):
 class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
+    is_edited = models.BooleanField(default=False)
 
     sender = models.ForeignKey(User)
     conversation = models.ForeignKey(
@@ -147,20 +161,8 @@ class Message(models.Model):
         related_name="messages",
         on_delete=models.CASCADE
     )
-    file = models.ForeignKey(File, null=True, default=None)
 
     objects = MessageManager()
-
-    @property
-    def file_data(self):
-        if self.file:
-            return {
-                'uuid': self.file.uuid,
-                'link': self.file.link,
-                'orig_name': self.file.orig_name,
-                'meta': self.file.meta,
-            }
-        return None
 
     def is_mine(self, user):
         if user.id == self.sender_id:
@@ -178,29 +180,10 @@ class Message(models.Model):
         NotificationSender.NewMessage(
             receiver_id=audience.id,
             message_text=self.text,
-            message_file=self.file,
             message_create_date=self.create_date,
             sender=self.sender,
             conversation_id=self.conversation_id
         )
-
-        # notification.send_message_to_user(
-        #     user_id=audience.id,
-        #     title="پیام جدید از {}".format(str(self.sender)),
-        #     body=self.text,
-        #     data={
-        #         "key": "NewMessage",
-        #         "text": self.text,
-        #         "sender": {
-        #             "id": self.sender_id,
-        #             "first_name": self.sender.first_name,
-        #             "last_name": self.sender.last_name,
-        #             "link": self.sender.image_link
-        #         },
-        #         "file": file_data,
-        #         "conversation_id": self.conversation_id,
-        #     }
-        # )
 
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,
@@ -238,3 +221,13 @@ class Message(models.Model):
             message.send_notification()
 
         return message
+
+
+class ConversationMembers(models.Model):
+    conversation = models.ForeignKey(Conversation)
+    user = models.ForeignKey(User)
+
+    unread_count = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        db_table = 'conversation_conversation_members'

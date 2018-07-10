@@ -15,7 +15,7 @@ class NotificationSender:
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, receiver_id, message_text, message_file, message_create_date, sender, conversation_id):
+        def __init__(self, receiver_id, message_text, message_create_date, sender, conversation_id, message_file=None):
             file_data = None
             if message_file:
                 file_data = {
