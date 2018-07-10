@@ -67,6 +67,8 @@ class UserSerializer(BaseUserSerializer):
 
     def update(self, instance, validated_data):
         # TODO : refactor this func.
+        common_data_with_classes_is_changed = False
+
         raise_errors_on_nested_writes('update', self, validated_data)
         info = model_meta.get_field_info(instance)
 
@@ -77,6 +79,7 @@ class UserSerializer(BaseUserSerializer):
                 except File.DoesNotExist:
                     raise exc.FileNotFoundException
                 instance.image = image
+                common_data_with_classes_is_changed = True
                 continue
 
             if attr in info.relations and info.relations[attr].to_many:
@@ -89,7 +92,7 @@ class UserSerializer(BaseUserSerializer):
             else:
                 setattr(instance, attr, value)
 
-        instance.save()
+        instance.save(common_data_with_classes_is_changed=common_data_with_classes_is_changed)
         return instance
 
     class Meta:
@@ -139,12 +142,13 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 
 class StudentSerializer(BaseUserSerializer):
-    parent = BaseUserSerializer(many=False)
+    father = BaseUserSerializer(many=False)
+    mother = BaseUserSerializer(many=False)
 
     class Meta:
         model = get_user_model()
-        fields = BaseUserSerializer.Meta.fields + ('parent',)
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('parent',)
+        fields = BaseUserSerializer.Meta.fields + ('mother', 'father')
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields +  ('mother', 'father')
 
 
 class UserUnreadCountSerializer(serializers.ModelSerializer):
