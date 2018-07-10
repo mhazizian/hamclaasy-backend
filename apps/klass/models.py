@@ -307,8 +307,6 @@ class ClassStudentMembership(models.Model):
         verbose_name='زمان ایجاد دانش آموز در کلاس',
         default=timezone.now,
     )
-
-    # delete join_method?
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
 
     objects = ClassStudentMembershipManager()
@@ -321,6 +319,11 @@ class ClassStudentMembership(models.Model):
     @property
     def klass_owner(self):
         return self.klass.owner
+
+    def update_join_date(self):
+        if not self.joined_date:
+            self.joined_date = timezone.now()
+            self.save()
 
     def delete(self, **kwargs):
         self.student.update_joined_classes_list()

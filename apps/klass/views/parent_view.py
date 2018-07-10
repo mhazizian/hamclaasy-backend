@@ -83,6 +83,7 @@ class ParentJoinClassByChildInfo(APIView):
             gender=serializer.validated_data['gender'],
             image_uuid=serializer.validated_data['image_uuid'],
         )
+        membership.update_join_date()
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -112,6 +113,7 @@ class ParentJoinClassByChildId(APIView):
             main_student=child,
             minor_student=membership.student
         )
+        membership.update_join_date()
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
