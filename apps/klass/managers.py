@@ -1,5 +1,6 @@
 from django.db import models
 from apps.badge.models import Badge
+from apps.conversation.models import Conversation
 from apps.file.models import File
 from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.user.models import User
@@ -75,6 +76,11 @@ class ClassStudentMembershipManager(models.Manager):
         if mother_mobile or father_mobile:
             pass
             # TODO : send class invite code through sms to given parents mobiles
+
+        Conversation.create(
+            klass=klass,
+            student=student
+        )
 
         return membership
 

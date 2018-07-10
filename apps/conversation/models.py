@@ -1,4 +1,5 @@
 from django.contrib.postgres.fields import JSONField
+from django.db.models import F
 from django.utils import timezone
 from django.db import models
 
@@ -15,8 +16,8 @@ def get_empty_dic():
 class MessageManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, sender, conversation, text=None, file_uuid=None, send_notification=True, **extra_fields):
-        if ((not text) or text == '') and (not file_uuid):
+    def create(self, sender, conversation, text=None, send_notification=True, **extra_fields):
+        if (not text) or text == '':
             raise exc.CreateMessageNoDataException
 
         message = self.model(
@@ -25,12 +26,6 @@ class MessageManager(models.Manager):
             sender=sender,
             **extra_fields,
         )
-        if file_uuid:
-            try:
-                file = File.objects.get(uuid=file_uuid)
-                message.file = file
-            except File.DoesNotExist:
-                raise exc.FileNotFoundException
 
         message.save(using=self._db)
         conversation.add_message(message=message)
@@ -43,14 +38,26 @@ class MessageManager(models.Manager):
 
 class Conversation(models.Model):
     # TODO : set null=False in production
-    klass = models.ForeignKey('klass.Class', related_name='conversations', db_index=True, null=True)
-    student = models.ForeignKey(User, related_name='conversations', db_index=True, null=True)
+    klass = models.ForeignKey(
+        'klass.Class',
+        related_name='conversations',
+        db_index=True,
+        null=True,
+        on_delete=models.CASCADE,
+    )
+    student = models.ForeignKey(
+        'user.User',
+        related_name='conversations',
+        db_index=True,
+        null=True,
+        on_delete=models.CASCADE,
+    )
 
     last_message = JSONField(null=True)
     last_message_time = models.DateTimeField(null=True)
 
     members = models.ManyToManyField(
-        User,
+        'user.User',
         through='ConversationMembers',
         through_fields=('conversation', 'user'),
         related_name="conversations_of_parent",
@@ -58,8 +65,8 @@ class Conversation(models.Model):
     )
 
     # TODO : delete following fields
-    teacher = models.ForeignKey(User, related_name='conversations_as_teacher')
-    parent = models.ForeignKey(User, related_name='conversations_as_parent')
+    teacher = models.ForeignKey(User, related_name='conversations_as_teacher', null=True)
+    parent = models.ForeignKey(User, related_name='conversations_as_parent', null=True)
 
     teacher_last_seen_date = models.DateTimeField(null=True)
     parent_last_seen_date = models.DateTimeField(null=True)
@@ -69,14 +76,15 @@ class Conversation(models.Model):
 
     class Meta:
         unique_together = ("klass", "student")
+        ordering = ['-last_message_time']
 
     def unread_count(self, user):
-        if user.id == self.teacher_id:
-            return self.teacher_unread_message_count
-        if user.id == self.parent_id:
-            return self.parent_unread_message_count
+        try:
+            participant_detail = ConversationMembers.objects.get(conversation=self, user=user)
+        except ConversationMembers.DoesNotExist:
+            raise exc.UserNotInConversationException
 
-        raise exc.UserNotInConversationException
+        return participant_detail.unread_count
 
     def add_message(self, message):
         self.last_message = {
@@ -86,76 +94,89 @@ class Conversation(models.Model):
         }
         self.last_message_time = message.create_date
 
-        if message.sender_id == self.teacher_id:
-            self.teacher_unread_message_count = 0
-            self.parent_unread_message_count += 1
-
-            self.parent.new_parent_message_count += 1
-            self.parent.save()
-
-            self.teacher_last_seen_date = message.create_date
-        else:
-            self.parent_unread_message_count = 0
-            self.teacher_unread_message_count += 1
-
-            self.teacher.new_teacher_message_count += 1
-            self.teacher.save()
-
-            self.parent_last_seen_date = message.create_date
+        ConversationMembers.objects \
+            .filter(conversation=self) \
+            .exclude(user_id=message.sender_id) \
+            .update(unread_count=F('unread_count') + 1)
 
         self.save()
+
+        # TODO : implement for decreasing unread_count
+
+        # if message.sender_id == self.teacher_id:
+        #     self.teacher_unread_message_count = 0
+        #     self.parent_unread_message_count += 1
+        #
+        #     self.parent.new_parent_message_count += 1
+        #     self.parent.save()
+        #
+        #     self.teacher_last_seen_date = message.create_date
 
     def update_last_seen(self, user):
-        if user.id != self.teacher_id and user.id != self.parent_id:
+        try:
+            participant_detail = ConversationMembers.objects.get(conversation=self, user=user)
+        except ConversationMembers.DoesNotExist:
             raise exc.UserNotInConversationException
 
-        if user.id == self.teacher_id:
-            self.teacher_last_seen_date = timezone.now()
+        # TODO : implement for decreasing unread_count
 
-            self.teacher.new_teacher_message_count -= self.teacher_unread_message_count
-            self.teacher.save()
+        participant_detail.unread_count = 0
+        participant_detail.last_seen_date = timezone.now()
+        participant_detail.save()
 
-            self.teacher_unread_message_count = 0
-
-        if user.id == self.parent_id:
-            self.parent_last_seen_date = timezone.now()
-
-            self.parent.new_parent_message_count -= self.parent_unread_message_count
-            self.parent.save()
-
-            self.parent_unread_message_count = 0
-        self.save()
+        # if user.id == self.teacher_id:
+        #     self.teacher_last_seen_date = timezone.now()
+        #
+        #     self.teacher.new_teacher_message_count -= self.teacher_unread_message_count
+        #     self.teacher.save()
+        #
+        #     self.teacher_unread_message_count = 0
 
     def __str__(self):
-        return 'conv_members: ({teacher_id}, {parent_id})'.format(
+        return 'conv_detail: (klass_id: {klass_id}, student: {student_id})'.format(
             conversation_id=self.id,
-            teacher_id=self.teacher_id,
-            parent_id=self.parent_id)
+            klass_id=self.klass_id,
+            student_id=self.student_id
+        )
 
     @classmethod
-    def send_group_messages(cls, teacher, parents_id, text, file_uuid=None):
-        for parent_id in parents_id:
+    def send_group_messages(cls, sender, klass_id, students_id, text):
+        for student_id in students_id:
             try:
-                conversation = cls.objects.get(parent_id=int(parent_id), teacher_id=teacher.id)
+                conversation = cls.objects.get(klass_id=klass_id, student_id=int(student_id))
 
                 Message.objects.create(
-                    sender=teacher,
+                    sender=sender,
                     conversation=conversation,
                     text=text,
-                    file_uuid=file_uuid,
                 )
             except Conversation.DoesNotExist:
                 pass
             except ValueError:
                 raise exc.ParametersIsNotValidException
 
+    @classmethod
+    def create(cls, student, klass):
+        conversation = cls.objects.create(student=student, klass=klass)
+
+        # Add members:
+        ConversationMembers.objects.create(conversation=conversation, user=klass.owner)
+        # ConversationMembers.objects.create(conversation=conversation, user=student)
+
+        # Create Welcome message:
+        Message.objects.create(
+            conversation=conversation,
+            text=klass.welcome_message,
+            sender=klass.owner,
+            send_notification=False
+        )
+
 
 class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
-    is_edited = models.BooleanField(default=False)
 
-    sender = models.ForeignKey(User)
+    sender = models.ForeignKey('user.User')
     conversation = models.ForeignKey(
         Conversation,
         related_name="messages",
@@ -163,6 +184,9 @@ class Message(models.Model):
     )
 
     objects = MessageManager()
+
+    class Meta:
+        ordering = ['-create_date']
 
     def is_mine(self, user):
         if user.id == self.sender_id:
@@ -225,8 +249,9 @@ class Message(models.Model):
 
 class ConversationMembers(models.Model):
     conversation = models.ForeignKey(Conversation)
-    user = models.ForeignKey(User)
+    user = models.ForeignKey('user.User')
 
+    last_seen_date = models.DateTimeField(null=True)
     unread_count = models.PositiveSmallIntegerField(default=0)
 
     class Meta:

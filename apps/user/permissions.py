@@ -1,5 +1,6 @@
 from rest_framework import permissions
 
+from apps.conversation.models import ConversationMembers
 from apps.user.models import User
 from utils import exc
 
@@ -217,7 +218,36 @@ class ConversationPermission(permissions.BasePermission):
 
     @classmethod
     def has_perm(cls, user, conversation):
-        return user.id == conversation.teacher_id or user.id == conversation.parent_id
+        return ConversationMembers.objects.filter(conversation=conversation, user=user).exists()
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class ParentConversationPermission(permissions.BasePermission):
+    """
+    Object-level permission for Conversations when user if parent
+    """
+
+    @classmethod
+    def has_perm(cls, user, conversation):
+        return ConversationPermission.has_perm(user=user, conversation=conversation)
+        # return (conversation.student.father_id == user.id) \
+        #        or (conversation.student.mother_id == user.id)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class TeacherConversationPermission(permissions.BasePermission):
+    """
+    Object-level permission for Conversations when user if Teacher
+    """
+
+    @classmethod
+    def has_perm(cls, user, conversation):
+        return ConversationPermission.has_perm(user=user, conversation=conversation)
+        # return conversation.klass.owner_id == user.id
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)

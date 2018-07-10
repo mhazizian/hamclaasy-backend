@@ -1,5 +1,8 @@
 from django.apps import AppConfig
 
 
-class ClassConfig(AppConfig):
-    name = 'conversation'
+class ConversationConfig(AppConfig):
+    name = 'apps.conversation'
+
+    def ready(self):
+        import apps.conversation.signals.handlers
