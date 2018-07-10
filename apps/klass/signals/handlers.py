@@ -1,6 +1,7 @@
 import random
 
 from apps.conversation.models import Conversation, Message
+from apps.klass.signals import student_info_updated
 from apps.post.models import Post
 from apps.user.signals import new_user
 from django.dispatch import receiver
@@ -86,3 +87,17 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                     text=message_data['text'],
                     send_notification=False,
                 )
+
+
+@receiver(student_info_updated)
+def update_student_info_inside_classes(sender, student=None, **kwargs):
+    if not student:
+        return
+
+    new_info = dict(
+        image=student.image,
+        mother_id=student.mother_id,
+        father_id=student.father_id
+    )
+
+    ClassStudentMembership.objects.filter(student=student).update(**new_info)

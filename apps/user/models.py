@@ -10,6 +10,7 @@ from django.contrib.postgres.fields import JSONField
 
 from apps.file import public_files
 from apps.file.models import File
+from apps.klass.signals import student_info_updated
 from utils.common import get_random_5_digit
 from .managers import UserManager, hash_password, normalize_mobile
 from utils.sms import sms_send
@@ -207,6 +208,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         # TODO: Implement redis cashing for klass_list
         pass
 
+    # TODO : remove create_child func because it's been deprecated
     def create_child(self, first_name, last_name, gender, image_uuid, *args, **kwargs):
         uuid_found = False
         if gender == 'M':
@@ -351,7 +353,13 @@ class User(PermissionsMixin, AbstractBaseUser):
             raise exc.FileNotFoundException
 
         self.image = image
-        self.save()
+        self.save(common_data_with_classes_is_changed=True)
+
+    def save(self, common_data_with_classes_is_changed=False, *args, **kwargs):
+        if common_data_with_classes_is_changed and self.is_student:
+            student_info_updated.send(sender=self.__class__, student=self)
+
+        return super(User, self).save(*args, **kwargs)
 
 
 class BaseVerificationCode(models.Model):
