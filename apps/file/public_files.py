@@ -204,7 +204,7 @@ badge_images = [
     {
         "uuid": "fa5fbf76-01cb-4a96-b86b-8bde83c66bf4",
         "link": "https://storage.backtory.com/hamclassy/public/fa5fbf76-01cb-4a96-b86b-8bde83c66bf4.png",
-        "title": "آچار به‌دست"
+        "title": "فنی"
     },
     {
         "uuid": "a541d922-a034-4c47-95d5-4127ef0b4f0d",
