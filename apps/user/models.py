@@ -346,13 +346,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.first_name = first_name
         self.last_name = last_name
         self.gender = gender
-
-        try:
-            image = File.objects.get(uuid=image_uuid)
-        except File.DoesNotExist:
-            raise exc.FileNotFoundException
-
-        self.image = image
+        self.image = File.get_by_uuid(uuid=image_uuid)
         self.save(common_data_with_classes_is_changed=True)
 
     def save(self, common_data_with_classes_is_changed=False, *args, **kwargs):

@@ -44,14 +44,8 @@ class ChildSerializer(BaseUserSerializer):
         info = model_meta.get_field_info(instance)
 
         for attr, value in validated_data.items():
-            if attr == 'image_uuid':
-                if not validated_data['image_uuid']:
-                    continue
-                try:
-                    image = File.objects.get(uuid=validated_data['image_uuid'])
-                except File.DoesNotExist:
-                    raise exc.FileNotFoundException
-                instance.image = image
+            if attr == 'image_uuid' and validated_data['image_uuid']:
+                instance.image = File.get_by_uuid(uuid=validated_data['image_uuid'])
                 common_data_with_classes_is_changed = False
                 continue
 
@@ -76,12 +70,8 @@ class UserSerializer(BaseUserSerializer):
         info = model_meta.get_field_info(instance)
 
         for attr, value in validated_data.items():
-            if attr == 'image_uuid':
-                try:
-                    image = File.objects.get(uuid=validated_data['image_uuid'])
-                except File.DoesNotExist:
-                    raise exc.FileNotFoundException
-                instance.image = image
+            if attr == 'image_uuid' and validated_data['image_uuid']:
+                instance.image = File.get_by_uuid(uuid=validated_data['image_uuid'])
                 common_data_with_classes_is_changed = True
                 continue
 

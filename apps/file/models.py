@@ -3,6 +3,8 @@ from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.contrib.postgres.fields import JSONField
 
+from utils import exc
+
 
 class File(models.Model):
     orig_name = models.CharField(_('Original Name'), max_length=255)
@@ -47,6 +49,15 @@ class File(models.Model):
 
     def __unicode__(self):
         return self.link
+
+    @classmethod
+    def get_by_uuid(cls, uuid):
+        try:
+            file = File.objects.get(uuid=uuid)
+        except File.DoesNotExist:
+            raise exc.FileNotFoundException
+
+        return file
 
     class Meta:
         ordering = ['-create_date']
