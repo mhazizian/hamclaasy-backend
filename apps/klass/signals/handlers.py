@@ -58,17 +58,18 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
         # Create Conversations and their messages for test class
         for message_data in class_test_messages:
             if message_data['type'] == 'group_message':
-                parents_id = [parent.id for parent in
-                              User.objects.filter(username__in=message_data['parents_username'])]
+                students_id = [student.id for student in
+                               User.objects.filter(username__in=message_data['students_username'])]
                 Conversation.send_group_messages(
+                    sender=klass.owner,
                     text=message_data['text'],
-                    teacher=user,
-                    parents_id=parents_id
+                    klass_id=klass.id,
+                    students_id=students_id
                 )
 
             if message_data['type'] == 'teacher_message':
-                conversation = Conversation.objects.get(parent__username=message_data['parent_username'],
-                                                        teacher_id=user.id)
+                conversation = Conversation.objects.get(student__username=message_data['student_username'],
+                                                        klass=klass)
 
                 Message.objects.create(
                     sender=user,
@@ -78,11 +79,11 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                 )
 
             if message_data['type'] == 'parent_message':
-                parent = User.objects.get(username=message_data['parent_username'])
-                conversation = Conversation.objects.get(parent_id=parent.id, teacher_id=user.id)
+                sender = User.objects.get(username=message_data['sender_username'])
+                conversation = Conversation.objects.get(student__username=message_data['student_username'], klass=klass)
 
                 Message.objects.create(
-                    sender=parent,
+                    sender=sender,
                     conversation=conversation,
                     text=message_data['text'],
                     send_notification=False,

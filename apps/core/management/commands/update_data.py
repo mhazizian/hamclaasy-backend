@@ -115,11 +115,9 @@ class Command(BaseCommand):
                 mother_username = student_info['mother']
                 father_username = student_info['father']
 
-                if mother_username:
-                    student_info['mother'] = User.objects.get(username=mother_username)
+                student_info['mother'] = User.objects.get(username=mother_username)
+                student_info['father'] = User.objects.get(username=father_username)
 
-                if father_username:
-                    student_info['father'] = User.objects.get(username=father_username)
                 User.objects._create_user(**student_info)
 
         print('- Load class_test users')
