@@ -5,6 +5,7 @@ from apps.badge.models import UserBadge
 from apps.file.models import File
 from apps.group.models import GroupMembership
 from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code
+from apps.klass.signals import parent_joined_classes
 from apps.post.models import PostUserActivity
 from apps.user.models import User
 from utils import exc
@@ -18,11 +19,18 @@ def merge_students(main_student, minor_student):
 
     :return: None
     """
+
     if main_student.mother and minor_student.mother:
         raise exc.ChildAlreadyHasMotherException
 
     if main_student.father and minor_student.father:
         raise exc.ChildAlreadyHasFatherException
+
+    new_klass_ids = [klass.id for klass in minor_student.klasses.all()]
+    if main_student.mother:
+        parent = main_student.mother
+    elif main_student.father:
+        parent = main_student.father
 
     with transaction.atomic():
         minor_student = User.objects.select_for_update().get(id=minor_student.id)
@@ -82,6 +90,8 @@ def merge_students(main_student, minor_student):
     # TODO : apply merge to Conversation
     # TODO : apply merge to Content
 
+    parent_joined_classes.send(sender=None, klass_ids=new_klass_ids, parent=parent, student=main_student)
+
     minor_student.delete()
 
 
@@ -119,3 +129,5 @@ def split_student_by_class(student, klass):
 
     UserBadge.objects.filter(klass_id=klass.id).update(user=new_student)
     File.objects.filter(creator_id=student.id, klass_id=klass.id).update(creator=new_student)
+
+

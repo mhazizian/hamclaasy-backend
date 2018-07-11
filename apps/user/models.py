@@ -10,7 +10,7 @@ from django.contrib.postgres.fields import JSONField
 
 from apps.file import public_files
 from apps.file.models import File
-from apps.klass.signals import student_info_updated
+from apps.klass.signals import student_info_updated, parent_joined_classes
 from utils.common import get_random_5_digit
 from .managers import UserManager, hash_password, normalize_mobile
 from utils.sms import sms_send
@@ -348,6 +348,8 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.gender = gender
         self.image = File.get_by_uuid(uuid=image_uuid)
         self.save(common_data_with_classes_is_changed=True)
+
+        parent_joined_classes.send(sender=None, klass_ids=self.klasses.all(), parent=parent, student=self)
 
     def save(self, common_data_with_classes_is_changed=False, *args, **kwargs):
         if common_data_with_classes_is_changed and self.is_student:

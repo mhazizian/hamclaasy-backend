@@ -11,9 +11,9 @@ def update_klass_conversation(sender, klass_ids, parent, student, **kwargs):
 
     for klass_id in klass_ids:
         conversation = Conversation.objects.get(klass_id=klass_id, student_id=student.id)
-
-        ConversationMembers.objects.create(
-            conversation=conversation,
-            user=parent,
-            unread_count=conversation.messages.count()
-        )
+        if not conversation.members.filter(user=parent).exists():
+            ConversationMembers.objects.create(
+                conversation=conversation,
+                user=parent,
+                unread_count=conversation.messages.count()
+            )
