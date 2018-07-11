@@ -7,8 +7,8 @@ from rest_framework.views import APIView
 
 from apps.user.merge_utility import merge_students
 from utils import exc
-from ..serializers import StudentClassSerializer, JoinClassSerializer, \
-    ParentClassSerializer, ClassInviteCodeSerializer, ParentJoinClassSerializer, ParentJoinClassByIdSerializer
+from ..serializers import JoinClassSerializer, ParentClassSerializer, ClassInviteCodeSerializer, \
+    ParentJoinClassSerializer, ParentJoinClassByIdSerializer
 from apps.user.permissions import ParentPermission, ClassParentPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
@@ -18,7 +18,7 @@ class ParentClassList(generics.ListAPIView):
     List all of given child's classes
     """
     permission_classes = (ParentPermission,)
-    serializer_class = StudentClassSerializer
+    serializer_class = ParentClassSerializer
     lookup_url_kwarg = 'child_id'
 
     def get_queryset(self):
@@ -34,7 +34,7 @@ class ParentClassDetail(generics.RetrieveAPIView):
     Retrieve a class instance for parents
     """
     permission_classes = (ParentPermission, ClassParentPermission)
-    serializer_class = StudentClassSerializer
+    serializer_class = ParentClassSerializer
     queryset = Class.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
