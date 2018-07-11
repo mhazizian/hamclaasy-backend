@@ -194,15 +194,8 @@ class Message(models.Model):
         return False
 
     def send_notification(self):
-        audience = self.conversation.teacher
-        if self.conversation.teacher_id == self.sender_id:
-            audience = self.conversation.parent
-
-        if self.conversation.teacher_id == self.conversation.parent_id:
-            return
-
         NotificationSender.NewMessage(
-            receiver_id=audience.id,
+            receivers=self.conversation.members.all().exclude(id=self.sender_id),
             message_text=self.text,
             message_create_date=self.create_date,
             sender=self.sender,

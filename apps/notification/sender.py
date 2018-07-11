@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.notification.tasks import send_message_to_user, send_multicast_notification_using_query_filter, \
-    send_multicast_notification_using_user_type
+    send_multicast_notification_using_user_type, send_message_to_users
 
 
 class NotificationSender:
@@ -15,7 +15,7 @@ class NotificationSender:
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, receiver_id, message_text, message_create_date, sender, conversation_id, message_file=None):
+        def __init__(self, receivers, message_text, message_create_date, sender, conversation_id, message_file=None):
             file_data = None
             if message_file:
                 file_data = {
@@ -40,16 +40,17 @@ class NotificationSender:
             )
 
             notification_dict = dict(
+                # TODO : when sender is father or mother, show appropriate message related to student info
                 title="پیام جدید از {}".format(str(sender)),
                 body=message_text,
             )
 
-            self.send_new_message_android(receiver_id, notification_data, notification_dict)
-            self.send_new_message_web(receiver_id, notification_data, notification_dict)
+            self.send_new_message_android(receivers, notification_data, notification_dict)
+            self.send_new_message_web(receivers, notification_data, notification_dict)
 
-        def send_new_message_android(self, receiver_id, notification_data, notification_dict):
-            send_message_to_user(
-                user_id=receiver_id,
+        def send_new_message_android(self, receivers, notification_data, notification_dict):
+            send_message_to_users(
+                users=receivers,
                 client_type='android',
                 click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
@@ -59,9 +60,9 @@ class NotificationSender:
                 **notification_dict
             )
 
-        def send_new_message_web(self, receiver_id, notification_data, notification_dict):
-            send_message_to_user(
-                user_id=receiver_id,
+        def send_new_message_web(self, receivers, notification_data, notification_dict):
+            send_message_to_users(
+                users=receivers,
                 client_type='web',
                 click_action=self.WEB_CLICK_ACTION,
                 icon=self.WEB_ICON,

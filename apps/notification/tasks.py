@@ -19,8 +19,14 @@ def send_message_to_user(user_id, client_type=None, **kwargs):
 
 
 @shared_task
-def send_message_to_users(users_id, **kwargs):
-    FCMDevice.objects.filter(user_id__in=users_id).send_message(**kwargs)
+def send_message_to_users(users, client_type=None, **kwargs):
+    query_context = dict(
+        user__in=users,
+    )
+    if client_type:
+        query_context['type'] = client_type
+
+    FCMDevice.objects.filter(**query_context).send_message(**kwargs)
 
 
 @shared_task
