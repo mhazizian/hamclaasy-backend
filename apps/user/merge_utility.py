@@ -18,22 +18,6 @@ def merge_students(main_student, minor_student):
     :return: None
     """
 
-    for membership in ClassStudentMembership.objects.filter(student_id=minor_student.id):
-        membership.student = main_student
-        membership.image = main_student.image
-
-        if main_student.mother:
-            membership.mother = main_student.mother
-        if main_student.father:
-            membership.father = main_student.father
-
-        membership.save()
-
-    GroupMembership.objects.filter(user_id=minor_student.id).update(user=main_student)
-    PostUserActivity.objects.filter(user_id=minor_student.id).update(user=main_student)
-    UserBadge.objects.filter(user_id=minor_student.id).update(user=main_student)
-    File.objects.filter(creator_id=minor_student).update(creator=main_student)
-
     with transaction.atomic():
         minor_student = User.objects.select_for_update().get(id=minor_student.id)
         main_student = User.objects.select_for_update().get(id=main_student.id)
@@ -69,6 +53,18 @@ def merge_students(main_student, minor_student):
             main_student.user_guide_seen_state[key] = True
 
         main_student.save()
+
+    ClassStudentMembership.objects.filter(student_id=minor_student.id).update(
+        student=main_student,
+        image=main_student.image,
+        mother=main_student.mother,
+        father=main_student.father
+    )
+    GroupMembership.objects.filter(user_id=minor_student.id).update(user=main_student)
+    UserBadge.objects.filter(user_id=minor_student.id).update(user=main_student)
+
+    PostUserActivity.objects.filter(user_id=minor_student.id).update(user=main_student)
+    File.objects.filter(creator_id=minor_student).update(creator=main_student)
 
     # Third party apps:
     AccessToken.objects.filter(user_id=minor_student.id).update(user=main_student)

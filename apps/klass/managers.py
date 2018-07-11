@@ -52,6 +52,7 @@ class ClassStudentMembershipManager(models.Manager):
             klass=klass,
             student=student,
 
+            # student local information
             first_name=student.first_name,
             last_name=student.last_name,
             gender=student.gender,
@@ -73,9 +74,7 @@ class ClassStudentMembershipManager(models.Manager):
         if announce_posts_to_new_student:
             announce_class_posts_to_new_student(klass_id=klass.id, student_id=student.id)
 
-        if mother_mobile or father_mobile:
-            pass
-            # TODO : send class invite code through sms to given parents mobiles
+        # TODO : send class invite code through sms to given parents mobiles
 
         Conversation.create(
             klass=klass,
