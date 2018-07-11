@@ -282,3 +282,9 @@ class ChildNotFoundException(AppException):
     code = 1055
     message = "فرزند مورد نظر یافت نشد"
     status = 404
+
+
+class InviteCodeExpiredException(AppException):
+    code = 1056
+    message = "این کد دعوت به کلاس، منقضی شده‌است و دیگر اعتبار ندارد."
+    status = 400
