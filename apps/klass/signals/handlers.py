@@ -36,6 +36,9 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                 join_method=ClassJoinMethod.BY_TEACHER.value,
                 announce_posts_to_new_student=False
             )
+            conversation = Conversation.objects.get(klass=klass, student=student)
+            conversation.members.add(student.mother)
+            conversation.members.add(student.father)
 
         # Create groups in test class
         for group_data in class_test_groups:
