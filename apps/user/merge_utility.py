@@ -7,6 +7,7 @@ from apps.group.models import GroupMembership
 from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code
 from apps.post.models import PostUserActivity
 from apps.user.models import User
+from utils import exc
 
 
 def merge_students(main_student, minor_student):
@@ -17,6 +18,11 @@ def merge_students(main_student, minor_student):
 
     :return: None
     """
+    if main_student.mother and minor_student.mother:
+        raise exc.ChildAlreadyHasMotherException
+
+    if main_student.father and minor_student.father:
+        raise exc.ChildAlreadyHasFatherException
 
     with transaction.atomic():
         minor_student = User.objects.select_for_update().get(id=minor_student.id)
@@ -44,8 +50,10 @@ def merge_students(main_student, minor_student):
         main_student.new_announcement_count_for_mother += minor_student.new_announcement_count_for_mother
         main_student.new_announcement_count_for_father += minor_student.new_announcement_count_for_father
 
-        main_student.new_content_count += minor_student.new_content_count
         main_student.score += minor_student.score
+
+        # TODO : check content unread_count later.
+        main_student.new_content_count += minor_student.new_content_count
 
         for key, value in minor_student.user_guide_seen_state.items():
             if not value:
@@ -70,11 +78,11 @@ def merge_students(main_student, minor_student):
     AccessToken.objects.filter(user_id=minor_student.id).update(user=main_student)
     RefreshToken.objects.filter(user_id=minor_student.id).update(user=main_student)
 
-    minor_student.delete()
-
     # TODO : apply merge to fcmDevices
     # TODO : apply merge to Conversation
     # TODO : apply merge to Content
+
+    minor_student.delete()
 
 
 def split_student_by_class(student, klass):
