@@ -349,7 +349,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         self.image = File.get_by_uuid(uuid=image_uuid)
         self.save(common_data_with_classes_is_changed=True)
 
-        parent_joined_classes.send(sender=None, klass_ids=self.klasses.all(), parent=parent, student=self)
+        parent_joined_classes.send(sender=None, klass_ids=self.joined_classes.all(), parent=parent, student=self)
 
     def save(self, common_data_with_classes_is_changed=False, *args, **kwargs):
         if common_data_with_classes_is_changed and self.is_student:
