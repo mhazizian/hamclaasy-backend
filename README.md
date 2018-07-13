@@ -13,9 +13,22 @@ backend.hamclassy.ir
 ```
 
 ## Install os requirements
+based on Ubuntu operation-system:
+project main requirements:
 ```bash
+$ sudo apt-get install python3.6
 $ sudo apt-get install imagemagick
 $ sudo apt-get install exiftool
+```
+for PostgresQL
+```bash
+$ sudo apt-get install postgresql
+```
+for django-simple-captcha:
+```bash
+$ sudo apt-get install libz
+$ sudo apt-get install libjpeg
+$ sudo apt-get install libfreetype6
 ```
 
 ## Install python requirements
@@ -59,7 +72,7 @@ $ sudo docker start elk
 $ sudo /etc/init.d/filebeat start
 ```
 
-### Captcha
+######Captcha
 for captcha we used django-simple-captcha:
 https://github.com/mbi/django-simple-captcha
 
