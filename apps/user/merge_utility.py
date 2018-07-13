@@ -50,7 +50,7 @@ def merge_students(main_student, minor_student):
         if not main_student.gender:
             main_student.gender = minor_student.gender
 
-        main_student.new_story_count += minor_student.new_story_count
+        # main_student.new_story_count += minor_student.new_story_count
         main_student.new_story_count_for_mother += minor_student.new_story_count_for_mother
         main_student.new_story_count_for_father += minor_student.new_story_count_for_father
 

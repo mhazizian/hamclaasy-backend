@@ -28,8 +28,16 @@ class ChildSerializer(BaseUserSerializer):
 
     class Meta:
         model = get_user_model()
-        fields = BaseUserSerializer.Meta.fields + ('image_uuid', 'new_story_count', 'new_announcement_count',)
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('new_story_count', 'new_announcement_count',)
+        fields = BaseUserSerializer.Meta.fields + (
+            'image_uuid', 'new_story_count_for_mother', 'new_story_count_for_father',
+            'new_announcement_count_for_mother',
+            'new_announcement_count_for_father',
+        )
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + (
+            'image_uuid', 'new_story_count_for_mother', 'new_story_count_for_father',
+            'new_announcement_count_for_mother',
+            'new_announcement_count_for_father',
+        )
 
     def create(self, validated_data):
         parent = validated_data['parent']

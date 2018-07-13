@@ -132,16 +132,20 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     is_busy = models.BooleanField(default=False)
 
+    # TODO : delete following field from user table
     new_story_count = models.PositiveSmallIntegerField(default=0)
+    new_announcement_count = models.PositiveSmallIntegerField(default=0)
+
     new_story_count_for_mother = models.PositiveSmallIntegerField(default=0)
     new_story_count_for_father = models.PositiveSmallIntegerField(default=0)
 
-    new_announcement_count = models.PositiveSmallIntegerField(default=0)
     new_announcement_count_for_mother = models.PositiveSmallIntegerField(default=0)
     new_announcement_count_for_father = models.PositiveSmallIntegerField(default=0)
 
     new_parent_message_count = models.PositiveSmallIntegerField(default=0)
     new_teacher_message_count = models.PositiveSmallIntegerField(default=0)
+    # new_message_count_for_mother = models.PositiveSmallIntegerField(default=0)
+    # new_message_count_for_father = models.PositiveSmallIntegerField(default=0)
 
     new_content_count = models.PositiveSmallIntegerField(default=0)
 
@@ -164,11 +168,11 @@ class User(PermissionsMixin, AbstractBaseUser):
     def childes(self):
         return self.childes_of_father if self.gender == 'M' else self.childes_of_mother
 
-    @property
-    def new_items_count(self):
-        return self.new_announcement_count + self.new_story_count + \
-               self.new_parent_message_count + self.new_teacher_message_count + \
-               self.new_content_count
+    # @property
+    # def new_items_count(self):
+    #     return self.new_announcement_count + self.new_story_count + \
+    #            self.new_parent_message_count + self.new_teacher_message_count + \
+    #            self.new_content_count
 
     @property
     def roles(self):

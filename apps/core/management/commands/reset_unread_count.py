@@ -20,11 +20,11 @@ class Command(BaseCommand):
                 user.new_parent_message_count = 0
                 user.new_teacher_message_count = 0
 
-                user.new_story_count = 0
+                # user.new_story_count = 0
                 user.new_story_count_for_father = 0
                 user.new_story_count_for_mother = 0
 
-                user.new_announcement_count = 0
+                # user.new_announcement_count = 0
                 user.new_announcement_count_for_father = 0
                 user.new_announcement_count_for_mother = 0
 
@@ -68,23 +68,23 @@ class Command(BaseCommand):
             print("- Reset unread-counts for student's new posts")
 
             # reset unread-counts for parents
-            for parent in User.objects.select_for_update().filter(is_parent=True):
-                classes = []
-                for child in parent.childes.all():
-                    for klass in child.joined_classes.all():
-                        if not (klass in classes):
-                            classes.append(klass)
-
-                for klass in classes:
-                    for post in klass.posts.all():
-                        if not PostUserActivity.objects.filter(post=post, user=parent).exists():
-                            if post.type == 'S':
-                                parent.new_story_count += 1
-                            if post.type == 'A':
-                                parent.new_announcement_count += 1
-
-                    parent.save()
-            print('- Reset unread-counts for parent\'s new posts')
+            # for parent in User.objects.select_for_update().filter(is_parent=True):
+            #     classes = []
+            #     for child in parent.childes.all():
+            #         for klass in child.joined_classes.all():
+            #             if not (klass in classes):
+            #                 classes.append(klass)
+            #
+            #     for klass in classes:
+            #         for post in klass.posts.all():
+            #             if not PostUserActivity.objects.filter(post=post, user=parent).exists():
+            #                 if post.type == 'S':
+            #                     parent.new_story_count += 1
+            #                 if post.type == 'A':
+            #                     parent.new_announcement_count += 1
+            #
+            #         parent.save()
+            # print('- Reset unread-counts for parent\'s new posts')
 
             # reset unread-counts for contents
             for user in User.objects.filter(is_student=False):
