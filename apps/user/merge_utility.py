@@ -20,10 +20,10 @@ def merge_students(main_student, minor_student):
     :return: None
     """
 
-    if main_student.mother and minor_student.mother:
+    if main_student.mother and minor_student.mother and main_student.mother_id != minor_student.mother_id:
         raise exc.ChildAlreadyHasMotherException
 
-    if main_student.father and minor_student.father:
+    if main_student.father and minor_student.father and main_student.father_id != minor_student.father_id:
         raise exc.ChildAlreadyHasFatherException
 
     new_klass_ids = [klass.id for klass in minor_student.klasses.all()]
@@ -129,5 +129,3 @@ def split_student_by_class(student, klass):
 
     UserBadge.objects.filter(klass_id=klass.id).update(user=new_student)
     File.objects.filter(creator_id=student.id, klass_id=klass.id).update(creator=new_student)
-
-
