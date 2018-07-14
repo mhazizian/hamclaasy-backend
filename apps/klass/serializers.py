@@ -135,7 +135,8 @@ class CreateStudentSerializer(serializers.Serializer):
 class StudentInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClassStudentMembership
-        fields = ('student_id', 'first_name', 'last_name', 'mother_id', 'father_id', 'mother_mobile', 'father_mobile')
+        fields = (
+        'student_id', 'first_name', 'last_name', 'gender', 'mother_id', 'father_id', 'mother_mobile', 'father_mobile')
         read_only_fields = ('student_id', 'mother_id', 'father_id')
 
 
