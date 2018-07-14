@@ -20,23 +20,28 @@ class ChildSerializer(BaseUserSerializer):
     image_uuid = serializers.CharField(write_only=True, default=None)
     new_story_count = serializers.SerializerMethodField(read_only=True)
     new_announcement_count = serializers.SerializerMethodField(read_only=True)
+    new_message_count = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
-            'image_uuid', 'new_story_count', 'new_announcement_count',
+            'image_uuid', 'new_story_count', 'new_announcement_count', 'new_message_count'
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + (
-            'image_uuid', 'new_story_count', 'new_announcement_count',
+            'image_uuid', 'new_story_count', 'new_announcement_count', 'new_message_count'
         )
 
-    def get_new_story_count(self, childe):
+    def get_new_story_count(self, child):
         user = self.context['request'].user
-        return childe.new_story_count_for_parent(user)
+        return child.new_story_count_for_parent(user)
 
-    def get_new_announcement_count(self, childe):
+    def get_new_announcement_count(self, child):
         user = self.context['request'].user
-        return childe.new_announcement_count_for_parent(user)
+        return child.new_announcement_count_for_parent(user)
+
+    def get_new_message_count(self, child):
+        user = self.context['request'].user
+        return child.new_message_count_for_parent(user)
 
     def create(self, validated_data):
         parent = validated_data['parent']
@@ -155,15 +160,30 @@ class UserUnreadCountSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = (
-            'new_story_count', 'new_announcement_count', 'new_teacher_message_count',
-            'new_parent_message_count', 'new_content_count',
+            'new_content_count',
         )
 
 
 class ChildUnreadCountSerializer(serializers.ModelSerializer):
+    new_story_count = serializers.SerializerMethodField(read_only=True)
+    new_announcement_count = serializers.SerializerMethodField(read_only=True)
+    new_message_count = serializers.SerializerMethodField(read_only=True)
+
     class Meta:
         model = User
-        fields = ('new_story_count', 'new_announcement_count',)
+        fields = ('new_story_count', 'new_announcement_count', 'new_message_count')
+
+    def get_new_story_count(self, child):
+        user = self.context['request'].user
+        return child.new_story_count_for_parent(user)
+
+    def get_new_announcement_count(self, child):
+        user = self.context['request'].user
+        return child.new_announcement_count_for_parent(user)
+
+    def get_new_message_count(self, child):
+        user = self.context['request'].user
+        return child.new_message_count_for_parent(user)
 
 
 class UserGuideStateSerializer(serializers.Serializer):

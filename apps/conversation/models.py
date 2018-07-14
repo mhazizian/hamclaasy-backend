@@ -3,6 +3,7 @@ from django.db.models import F
 from django.utils import timezone
 from django.db import models
 
+from apps.conversation.tasks import announce_new_message_to_members, see_conversation
 from apps.file.models import File
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
@@ -32,6 +33,8 @@ class MessageManager(models.Manager):
 
         if send_notification:
             message.send_notification()
+
+        announce_new_message_to_members(conversation_id=conversation.id, sender_id=sender.id)
 
         return message
 
@@ -120,44 +123,10 @@ class Conversation(models.Model):
             'sender_id': message.sender_id,
         }
         self.last_message_time = message.create_date
-
-        ConversationMembers.objects \
-            .filter(conversation=self) \
-            .exclude(user_id=message.sender_id) \
-            .update(unread_count=F('unread_count') + 1)
-
         self.save()
 
-        # TODO : implement for decreasing unread_count
-
-        # if message.sender_id == self.teacher_id:
-        #     self.teacher_unread_message_count = 0
-        #     self.parent_unread_message_count += 1
-        #
-        #     self.parent.new_parent_message_count += 1
-        #     self.parent.save()
-        #
-        #     self.teacher_last_seen_date = message.create_date
-
     def update_last_seen(self, user):
-        try:
-            participant_detail = ConversationMembers.objects.get(conversation=self, user=user)
-        except ConversationMembers.DoesNotExist:
-            raise exc.UserNotInConversationException
-
-        # TODO : implement for decreasing unread_count
-
-        participant_detail.unread_count = 0
-        participant_detail.last_seen_date = timezone.now()
-        participant_detail.save()
-
-        # if user.id == self.teacher_id:
-        #     self.teacher_last_seen_date = timezone.now()
-        #
-        #     self.teacher.new_teacher_message_count -= self.teacher_unread_message_count
-        #     self.teacher.save()
-        #
-        #     self.teacher_unread_message_count = 0
+        see_conversation(conversaition_id=self.id, user_id=user.id)
 
     def __str__(self):
         return 'conv_detail: (klass_id: {klass_id}, student: {student_id})'.format(
