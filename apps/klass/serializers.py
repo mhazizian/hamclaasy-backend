@@ -100,6 +100,9 @@ class ParentClassSerializer(serializers.ModelSerializer):
 
 class CreateStudentSerializer(serializers.Serializer):
     image_link = serializers.CharField(read_only=True)
+    invite_code = serializers.CharField(read_only=True)
+    id = serializers.IntegerField(read_only=True, source='student_id')
+
     first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
     last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
 
