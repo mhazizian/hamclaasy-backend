@@ -193,3 +193,8 @@ class UserGuideStateSerializer(serializers.Serializer):
 
 class UserIdSerializer(serializers.Serializer):
     ids = serializers.ListField(write_only=True)
+
+
+class ValidateMobileActivationCodeSerializer(serializers.Serializer):
+    mobile = serializers.CharField(write_only=True)
+    activation_code = serializers.CharField(write_only=True)

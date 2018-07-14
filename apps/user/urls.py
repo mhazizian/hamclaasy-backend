@@ -6,11 +6,16 @@ urlpatterns = [
     # Registration
     url(r'^already-registered/mobile/(?P<mobile>[1-9]{1}[0-9]{3,14})/$',
         views.AlreadyRegisteredView.as_view()),
+
     url(r'^activation-code/mobile/(?P<mobile>[1-9]{1}[0-9]{3,14})/$',
         views.MobileActivationCodeView.as_view()),
+
+    url(r'^validate-activation-code/$', views.ValidateMobileActivationCodeView.as_view()),
+
     url(r'^signup/$', views.SignUpView.as_view()),
     url(r'^reset-password/mobile/(?P<mobile>[1-9]{1}[0-9]{3,14})/$',
         views.MobileResetPasswordCodeView.as_view()),
+
     url(r'^reset-password/mobile/$', views.MobileResetPasswordView.as_view()),
     url(r'^change-password/$', views.ChangePasswordView.as_view()),
 

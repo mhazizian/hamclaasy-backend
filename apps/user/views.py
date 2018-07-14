@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.models import update_last_login
 
 from rest_framework import permissions, status, generics
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,7 +12,8 @@ from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
-    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer
+    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer, \
+    ValidateMobileActivationCodeSerializer
 from .models import User, ActivationCode, MobileResetCode
 
 from utils import exc
@@ -56,6 +58,28 @@ class MobileActivationCodeView(APIView):
         }
 
         activation_code.send_via_sms()
+        return Response(data=response, status=status.HTTP_200_OK)
+
+
+class ValidateMobileActivationCodeView(GenericAPIView):
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = ValidateMobileActivationCodeSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response = dict(is_valid=False)
+
+        # TODO : implement security this API
+        activation_code = ActivationCode.get_valid_code(
+            identity=serializer.validated_data['mobile'],
+            code=serializer.validated_data['activation_code'],
+            raise_exception=False
+        )
+        if activation_code:
+            response['is_valid'] = True
+
         return Response(data=response, status=status.HTTP_200_OK)
 
 

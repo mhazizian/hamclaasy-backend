@@ -261,7 +261,7 @@ class User(PermissionsMixin, AbstractBaseUser):
                gender=None, is_teacher=False, is_parent=False, is_busy=False):
 
         normalized_mobile = normalize_mobile(mobile)
-        activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code)
+        activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code, raise_exception=True)
 
         user = cls.objects.create_user(
             username=normalized_mobile,
@@ -286,7 +286,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     def reset_password(cls, mobile, password, code):
         normalized_mobile = normalize_mobile(mobile)
 
-        mobile_reset_code = MobileResetCode.get_valid_code(identity=normalized_mobile, code=code)
+        mobile_reset_code = MobileResetCode.get_valid_code(identity=normalized_mobile, code=code, raise_exception=True)
         try:
             user = cls.objects.get(mobile=normalized_mobile)
         except cls.DoesNotExist:
@@ -424,17 +424,23 @@ class BaseVerificationCode(models.Model):
         sms_send(self.identity, self.code)
 
     @classmethod
-    def get_valid_code(cls, identity, code):
+    def get_valid_code(cls, identity, code, raise_exception=True):
         try:
             verification_code = cls.objects.get(identity=identity, _code=code)
         except cls.DoesNotExist:
-            raise exc.VerificationCodeIsNotValidException
+            if raise_exception:
+                raise exc.VerificationCodeIsNotValidException
+            return False
 
         if verification_code.is_used:
-            raise exc.VerificationCodeAlreadyUsedException
+            if raise_exception:
+                raise exc.VerificationCodeAlreadyUsedException
+            return False
 
         if verification_code.is_expired():
-            raise exc.VerificationCodeIsExpiredException
+            if raise_exception:
+                raise exc.VerificationCodeIsExpiredException
+            return False
 
         return verification_code
 
