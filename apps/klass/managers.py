@@ -1,7 +1,10 @@
+import random
+
 from django.db import models
 from apps.badge.models import Badge
 from apps.conversation.models import Conversation
 from apps.file.models import File
+from apps.file.public_files import student_avatars_male_grayscale, student_avatars_female_grayscale
 from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.user.models import User
 from utils import exc
@@ -87,14 +90,19 @@ class ClassStudentMembershipManager(models.Manager):
         if klass.gender == 'B' and gender is None:
             raise exc.StudentGenderIsRequiredForMixedClassesException
 
+        gender = klass.gender if klass.gender != 'B' else gender
+        if gender == 'F':
+            image_uuid = random.choice([obj['uuid'] for obj in student_avatars_female_grayscale]),
+        else:
+            image_uuid = random.choice([obj['uuid'] for obj in student_avatars_male_grayscale]),
+
         student = User.objects.create_user(
             username=None,
             password='',
             first_name=first_name,
             last_name=last_name,
-            gender=(klass.gender if klass.gender != 'B' else gender),
-            # TODO : change following uuid to a grayScale avatar:
-            image=File.objects.get(uuid='fa5fbf76-01cb-4a96-b86b-8bde83c66bf4'),
+            gender=gender,
+            image=File.objects.get(uuid=image_uuid),
             is_student=True
         )
         return self.create(klass, student, join_method, mother_mobile, father_mobile)

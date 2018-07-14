@@ -46,6 +46,20 @@ student_avatars_male = [
      "link": "https://storage.backtory.com/hamclassy/public/8caa2737-ee1a-4631-9607-03c3371fe55f.png"}
 ]
 
+student_avatars_male_grayscale = [
+    {
+        "uuid": "7d0b86ec-046f-4ff9-a1b4-471d358ce155",
+        "link": "https://storage.backtory.com/hamclassy/public/7d0b86ec-046f-4ff9-a1b4-471d358ce155.png"
+    },
+]
+
+student_avatars_female_grayscale = [
+    {
+        "uuid": "3acfeecc-4e51-416a-b3b4-b9f7fa6ecf02",
+        "link": "https://storage.backtory.com/hamclassy/public/3acfeecc-4e51-416a-b3b4-b9f7fa6ecf02.png"
+    },
+]
+
 teacher_or_parents_avatars_female = [
     {"uuid": "7606dbfc-070d-4307-8491-674bbb446c24",
      "link": "https://storage.backtory.com/hamclassy/public/7606dbfc-070d-4307-8491-674bbb446c24.png"},
@@ -277,9 +291,6 @@ badge_images = [
         "title": "وقت‌شناس"
     },
 
-
-
-
     {
         "uuid": "3c259761-5db5-4cfc-80a9-223dc1dcd4c7",
         "link": "https://storage.backtory.com/hamclassy/public/3c259761-5db5-4cfc-80a9-223dc1dcd4c7.png",
@@ -347,5 +358,3 @@ removed_images = [
         "link": "https://storage.backtory.com/hamclassy/public/ca002928-230b-4a43-b5f5-844d9d00058b.png"
     },
 ]
-
-

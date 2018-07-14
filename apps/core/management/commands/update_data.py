@@ -23,6 +23,8 @@ class Command(BaseCommand):
             public_files.class_images_female,
             public_files.badge_images,
             public_files.removed_images,
+            public_files.student_avatars_male_grayscale,
+            public_files.student_avatars_female_grayscale,
             class_test_info.class_test_image,
         ]
         for image_list in image_lists:
