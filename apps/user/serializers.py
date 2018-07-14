@@ -16,28 +16,27 @@ class BaseUserSerializer(serializers.ModelSerializer):
         read_only_fields = ('image_link',)
 
 
-class BaseUserSerializerWithBusyStatus(BaseUserSerializer):
-    class Meta:
-        model = get_user_model()
-        fields = BaseUserSerializer.Meta.fields + ('is_busy',)
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('is_busy',)
-
-
 class ChildSerializer(BaseUserSerializer):
     image_uuid = serializers.CharField(write_only=True, default=None)
+    new_story_count = serializers.SerializerMethodField(read_only=True)
+    new_announcement_count = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
-            'image_uuid', 'new_story_count_for_mother', 'new_story_count_for_father',
-            'new_announcement_count_for_mother',
-            'new_announcement_count_for_father',
+            'image_uuid', 'new_story_count', 'new_announcement_count',
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + (
-            'image_uuid', 'new_story_count_for_mother', 'new_story_count_for_father',
-            'new_announcement_count_for_mother',
-            'new_announcement_count_for_father',
+            'image_uuid', 'new_story_count', 'new_announcement_count',
         )
+
+    def get_new_story_count(self, childe):
+        user = self.context['request'].user
+        return childe.new_story_count_for_parent(user)
+
+    def get_new_announcement_count(self, childe):
+        user = self.context['request'].user
+        return childe.new_announcement_count_for_parent(user)
 
     def create(self, validated_data):
         parent = validated_data['parent']

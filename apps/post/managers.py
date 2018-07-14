@@ -19,7 +19,6 @@ class PostManager(models.Manager):
 
         for file in files:
             post.files.add(file)
-        post.save()
 
         if announce_to_audience:
             announce_new_post_to_audience(post.id)

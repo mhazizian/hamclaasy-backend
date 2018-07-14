@@ -168,6 +168,12 @@ class User(PermissionsMixin, AbstractBaseUser):
     def childes(self):
         return self.childes_of_father if self.gender == 'M' else self.childes_of_mother
 
+    def new_story_count_for_parent(self, user):
+        return self.new_story_count_for_mother if user.id == self.mother_id else self.new_story_count_for_father
+
+    def new_announcement_count_for_parent(self, user):
+        return self.new_announcement_count_for_mother if user.id == self.mother_id else self.new_announcement_count_for_father
+
     # @property
     # def new_items_count(self):
     #     return self.new_announcement_count + self.new_story_count + \
