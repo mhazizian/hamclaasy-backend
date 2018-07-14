@@ -1,4 +1,5 @@
 from django.db import transaction
+from contextlib import contextmanager
 from oauth2_provider.models import AccessToken, RefreshToken
 
 from apps.badge.models import UserBadge
@@ -11,6 +12,28 @@ from apps.user.models import User
 from utils import exc
 
 
+def validate_merge_possibility(main_student, minor_student):
+    # TODO : raise exception on given students have at least one class in common.
+    if main_student.mother and minor_student.mother and main_student.mother_id != minor_student.mother_id:
+        raise exc.ChildAlreadyHasMotherException
+
+    if main_student.father and minor_student.father and main_student.father_id != minor_student.father_id:
+        raise exc.ChildAlreadyHasFatherException
+
+
+@contextmanager
+def call_parent_joined_classes_signal(main_student, minor_student):
+    new_klass_ids = [klass.id for klass in minor_student.klasses.all()]
+    if main_student.mother:
+        parent = main_student.mother
+    elif main_student.father:
+        parent = main_student.father
+
+    yield
+
+    parent_joined_classes.send(sender=None, klass_ids=new_klass_ids, parent=parent, student=main_student)
+
+
 def merge_students(main_student, minor_student):
     """
     given two student should be separated and don't have any class in common
@@ -19,79 +42,67 @@ def merge_students(main_student, minor_student):
 
     :return: None
     """
+    validate_merge_possibility(main_student, minor_student)
 
-    if main_student.mother and minor_student.mother and main_student.mother_id != minor_student.mother_id:
-        raise exc.ChildAlreadyHasMotherException
+    with call_parent_joined_classes_signal(main_student, minor_student):
+        with transaction.atomic():
+            minor_student = User.objects.select_for_update().get(id=minor_student.id)
+            main_student = User.objects.select_for_update().get(id=main_student.id)
 
-    if main_student.father and minor_student.father and main_student.father_id != minor_student.father_id:
-        raise exc.ChildAlreadyHasFatherException
+            if not main_student.mother:
+                main_student.mother = minor_student.mother
 
-    new_klass_ids = [klass.id for klass in minor_student.klasses.all()]
-    if main_student.mother:
-        parent = main_student.mother
-    elif main_student.father:
-        parent = main_student.father
+            if not main_student.father:
+                main_student.father = minor_student.father
 
-    with transaction.atomic():
-        minor_student = User.objects.select_for_update().get(id=minor_student.id)
-        main_student = User.objects.select_for_update().get(id=main_student.id)
+            if not main_student.username:
+                main_student.username = minor_student.username
+                main_student.password = minor_student.password
 
-        if not main_student.mother:
-            main_student.mother = minor_student.mother
+            main_student.create_date = min(main_student.create_date, minor_student.create_date)
+            if not main_student.gender:
+                main_student.gender = minor_student.gender
 
-        if not main_student.father:
-            main_student.father = minor_student.father
+            # main_student.new_story_count += minor_student.new_story_count
+            main_student.new_story_count_for_mother += minor_student.new_story_count_for_mother
+            main_student.new_story_count_for_father += minor_student.new_story_count_for_father
 
-        if not main_student.username:
-            main_student.username = minor_student.username
-            main_student.password = minor_student.password
+            main_student.new_announcement_count += minor_student.new_announcement_count
+            main_student.new_announcement_count_for_mother += minor_student.new_announcement_count_for_mother
+            main_student.new_announcement_count_for_father += minor_student.new_announcement_count_for_father
 
-        main_student.create_date = min(main_student.create_date, minor_student.create_date)
-        if not main_student.gender:
-            main_student.gender = minor_student.gender
+            main_student.score += minor_student.score
 
-        # main_student.new_story_count += minor_student.new_story_count
-        main_student.new_story_count_for_mother += minor_student.new_story_count_for_mother
-        main_student.new_story_count_for_father += minor_student.new_story_count_for_father
+            # TODO : check content unread_count later.
+            main_student.new_content_count += minor_student.new_content_count
 
-        main_student.new_announcement_count += minor_student.new_announcement_count
-        main_student.new_announcement_count_for_mother += minor_student.new_announcement_count_for_mother
-        main_student.new_announcement_count_for_father += minor_student.new_announcement_count_for_father
+            for key, value in minor_student.user_guide_seen_state.items():
+                if not value:
+                    continue
+                main_student.user_guide_seen_state[key] = True
 
-        main_student.score += minor_student.score
+            main_student.save()
 
-        # TODO : check content unread_count later.
-        main_student.new_content_count += minor_student.new_content_count
+        ClassStudentMembership.objects.filter(student_id=minor_student.id).update(
+            student=main_student,
+            image=main_student.image,
+            mother=main_student.mother,
+            father=main_student.father
+        )
+        GroupMembership.objects.filter(user_id=minor_student.id).update(user=main_student)
+        UserBadge.objects.filter(user_id=minor_student.id).update(user=main_student)
 
-        for key, value in minor_student.user_guide_seen_state.items():
-            if not value:
-                continue
-            main_student.user_guide_seen_state[key] = True
+        PostUserActivity.objects.filter(user_id=minor_student.id).update(user=main_student)
+        File.objects.filter(creator_id=minor_student).update(creator=main_student)
 
-        main_student.save()
+        # Third party apps:
+        AccessToken.objects.filter(user_id=minor_student.id).update(user=main_student)
+        RefreshToken.objects.filter(user_id=minor_student.id).update(user=main_student)
 
-    ClassStudentMembership.objects.filter(student_id=minor_student.id).update(
-        student=main_student,
-        image=main_student.image,
-        mother=main_student.mother,
-        father=main_student.father
-    )
-    GroupMembership.objects.filter(user_id=minor_student.id).update(user=main_student)
-    UserBadge.objects.filter(user_id=minor_student.id).update(user=main_student)
-
-    PostUserActivity.objects.filter(user_id=minor_student.id).update(user=main_student)
-    File.objects.filter(creator_id=minor_student).update(creator=main_student)
-
-    # Third party apps:
-    AccessToken.objects.filter(user_id=minor_student.id).update(user=main_student)
-    RefreshToken.objects.filter(user_id=minor_student.id).update(user=main_student)
-
-    # TODO : apply merge to fcmDevices
-    # TODO : apply merge to Conversation
-    # TODO : apply merge to Content
-
-    parent_joined_classes.send(sender=None, klass_ids=new_klass_ids, parent=parent, student=main_student)
-
+        # TODO : apply merge to fcmDevices
+        # TODO : apply merge to Conversation
+        # TODO : apply merge to Content
+        
     minor_student.delete()
 
 
