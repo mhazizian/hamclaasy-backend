@@ -99,6 +99,7 @@ class ParentClassSerializer(serializers.ModelSerializer):
 
 
 class CreateStudentSerializer(serializers.Serializer):
+    image_link = serializers.CharField(read_only=True)
     first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
     last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
 
@@ -121,6 +122,9 @@ class CreateStudentSerializer(serializers.Serializer):
 
     def update(self, instance, validated_data):
         pass
+
+    # def get_image_link(self, obj):
+    #     return obj.image.link
 
 
 class StudentInfoSerializer(serializers.ModelSerializer):
