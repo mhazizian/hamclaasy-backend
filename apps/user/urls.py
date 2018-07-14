@@ -4,10 +4,10 @@ from . import views
 
 urlpatterns = [
     # Registration
-    url(r'^already-registered/mobile/(?P<mobile>[1-9]{1}[0-9]{3,14})/$',
+    url(r'^already-registered/mobile/(?P<mobile>[1-9][0-9]{3,14})/$',
         views.AlreadyRegisteredView.as_view()),
 
-    url(r'^activation-code/mobile/(?P<mobile>[1-9]{1}[0-9]{3,14})/$',
+    url(r'^activation-code/mobile/(?P<mobile>[1-9][0-9]{3,14})/$',
         views.MobileActivationCodeView.as_view()),
 
     url(r'^validate-activation-code/$', views.ValidateMobileActivationCodeView.as_view()),
