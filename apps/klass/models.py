@@ -112,6 +112,8 @@ class Class(models.Model):
     )
 
     is_test_class = models.BooleanField(default=False)
+    # new_message_count = models.PositiveSmallIntegerField(default=0)
+
     objects = ClassManager()
 
     @property
@@ -316,6 +318,10 @@ class ClassStudentMembership(models.Model):
     @property
     def klass_owner(self):
         return self.klass.owner
+
+    @property
+    def image_link(self):
+        return self.image.link
 
     def update_join_date(self):
         if not self.joined_date:
