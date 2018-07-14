@@ -10,12 +10,26 @@ backend.hamclassy.ir
 - RabbitMQ: celery broker
 - PostgreSQL: file info and file storage database
 - Django CKEditor: rich text editor for django admin panel
+- Django-Simple-Captcha: captcha form validation for django
 ```
 
 ## Install os requirements
+based on Ubuntu operation-system:  
+project main requirements:
 ```bash
+$ sudo apt-get install python3.6
 $ sudo apt-get install imagemagick
 $ sudo apt-get install exiftool
+```
+for PostgresQL
+```bash
+$ sudo apt-get install postgresql
+```
+for django-simple-captcha:
+```bash
+$ sudo apt-get install libz
+$ sudo apt-get install libjpeg
+$ sudo apt-get install libfreetype6
 ```
 
 ## Install python requirements
@@ -48,7 +62,8 @@ Document: http://docs.celeryproject.org/en/latest/userguide/daemonizing.html
 ```
 
 ## Run sudo command with no password
-Document: https://askubuntu.com/a/443071/398553
+Document:  
+https://askubuntu.com/a/443071/398553
 
 
 ## ELK Document
@@ -59,8 +74,8 @@ $ sudo docker start elk
 $ sudo /etc/init.d/filebeat start
 ```
 
-### Captcha
-for captcha we used django-simple-captcha:
+###### Captcha
+for captcha we used django-simple-captcha:  
 https://github.com/mbi/django-simple-captcha
 
 ###### Django CKEditor Document
