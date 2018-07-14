@@ -36,6 +36,32 @@ class MessageManager(models.Manager):
         return message
 
 
+class ConversationManager(models.Manager):
+    use_in_migrations = False
+
+    def create(self, student, klass, **extra_fields):
+        conversation = self.model(
+            student=student,
+            klass=klass,
+            **extra_fields,
+        )
+        conversation.save(using=self._db)
+
+        # Add default members to conversation:
+        ConversationMembers.objects.create(conversation=conversation, user=klass.owner)
+        # ConversationMembers.objects.create(conversation=conversation, user=student)
+
+        # Create Welcome message:
+        Message.objects.create(
+            conversation=conversation,
+            text=klass.welcome_message,
+            sender=klass.owner,
+            send_notification=False
+        )
+
+        return conversation
+
+
 class Conversation(models.Model):
     # TODO : set null=False in production
     klass = models.ForeignKey(
@@ -73,6 +99,8 @@ class Conversation(models.Model):
 
     teacher_unread_message_count = models.IntegerField(default=0)
     parent_unread_message_count = models.IntegerField(default=0)
+
+    objects = ConversationManager()
 
     class Meta:
         unique_together = ("klass", "student")
@@ -153,22 +181,6 @@ class Conversation(models.Model):
                 pass
             except ValueError:
                 raise exc.ParametersIsNotValidException
-
-    @classmethod
-    def create(cls, student, klass):
-        conversation = cls.objects.create(student=student, klass=klass)
-
-        # Add members:
-        ConversationMembers.objects.create(conversation=conversation, user=klass.owner)
-        # ConversationMembers.objects.create(conversation=conversation, user=student)
-
-        # Create Welcome message:
-        Message.objects.create(
-            conversation=conversation,
-            text=klass.welcome_message,
-            sender=klass.owner,
-            send_notification=False
-        )
 
 
 class Message(models.Model):

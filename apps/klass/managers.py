@@ -69,14 +69,13 @@ class ClassStudentMembershipManager(models.Manager):
         membership.save(using=self._db)
 
         student.update_joined_classes_list()
-        klass.update_parents_list()
 
         if announce_posts_to_new_student:
             announce_class_posts_to_new_student(klass_id=klass.id, student_id=student.id)
 
         # TODO : send class invite code through sms to given parents mobiles
 
-        Conversation.create(
+        Conversation.objects.create(
             klass=klass,
             student=student
         )

@@ -150,9 +150,6 @@ class Class(models.Model):
             return (self.school_name or '') + " ، " + self.title
         return self.school_name + " ، " + self.grade_caption
 
-    def update_parents_list(self):
-        pass
-
     def remove_student(self, student):
         try:
             membership = ClassStudentMembership.objects.get(klass=self, student=student)
@@ -327,7 +324,6 @@ class ClassStudentMembership(models.Model):
 
     def delete(self, **kwargs):
         self.student.update_joined_classes_list()
-        self.klass.update_parents_list()
         # TODO : complete deleting a student from class
 
         return super(ClassStudentMembership, self).delete(**kwargs)
