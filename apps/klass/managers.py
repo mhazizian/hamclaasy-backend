@@ -92,9 +92,9 @@ class ClassStudentMembershipManager(models.Manager):
 
         gender = klass.gender if klass.gender != 'B' else gender
         if gender == 'F':
-            image_uuid = random.choice([obj['uuid'] for obj in student_avatars_female_grayscale]),
+            image_uuid = random.choice([obj['uuid'] for obj in student_avatars_female_grayscale])
         else:
-            image_uuid = random.choice([obj['uuid'] for obj in student_avatars_male_grayscale]),
+            image_uuid = random.choice([obj['uuid'] for obj in student_avatars_male_grayscale])
 
         student = User.objects.create_user(
             username=None,
