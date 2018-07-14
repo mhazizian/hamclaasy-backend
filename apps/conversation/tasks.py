@@ -11,8 +11,8 @@ def announce_new_message_to_members(conversation_id, sender_id):
         .exclude(user_id=sender_id) \
         .update(unread_count=F('unread_count') + 1)
 
-    sender_conversation_membership = ConversationMembers.objects.get(conversation_id=conversation_id, user_id=sender_id)
-    sender_unread_count = sender_conversation_membership.unread_count
+    sender_conversation_membership = ConversationMembers.objects.filter(conversation_id=conversation_id, user_id=sender_id)
+    sender_unread_count = sender_conversation_membership.first().unread_count
 
     sender_conversation_membership.update(unread_count=0, last_seen_date=timezone.now())
 
@@ -27,7 +27,10 @@ def announce_new_message_to_members(conversation_id, sender_id):
     else:
         conversation.student.new_message_count_for_father -= sender_unread_count
 
-    conversation.student.save()
+    # conversation.student.save()
+    #
+    # conversation.klass.new_message_count += 1
+    # conversation.klass.save()
 
     # TODO : announce new message to related klass
 
