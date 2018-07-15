@@ -37,10 +37,10 @@ class TeacherClassSerializer(serializers.ModelSerializer):
         model = Class
         fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'invite_code',
                   'gender', 'students_count', 'pending_students_count',
-                  'image_link', 'image_uuid', 'grade_caption')
+                  'image_link', 'image_uuid', 'grade_caption', 'new_message_count')
         read_only_fields = ('id', 'owner', 'create_date', 'invite_code',
                             'students_count', 'pending_students_count',
-                            'image_link', 'grade_caption')
+                            'image_link', 'grade_caption', 'new_message_count')
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
@@ -79,10 +79,10 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
         model = Class
         fields = (
             'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'invite_code', 'gender',
-            'owner', 'students', 'image_link', 'image_uuid', 'grade_caption'
+            'owner', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count'
         )
 
-        read_only_fields = ('id', 'owner', 'create_date', 'invite_code', 'grade_caption')
+        read_only_fields = ('id', 'owner', 'create_date', 'invite_code', 'grade_caption', 'new_message_count')
 
 
 class StudentClassSerializer(serializers.ModelSerializer):
