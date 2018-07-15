@@ -128,11 +128,12 @@ class ProfileSerializer(BaseUserSerializer):
 
 class SignUpSerializer(serializers.ModelSerializer):
     code = serializers.CharField(max_length=10, write_only=True)
+    image_uuid = serializers.CharField(write_only=True)
 
     class Meta:
         model = get_user_model()
         fields = ('id', 'mobile', 'password', 'first_name', 'last_name',
-                  'gender', 'is_teacher', 'is_parent', 'code', 'image_link', 'is_busy')
+                  'gender', 'is_teacher', 'is_parent', 'code', 'image_link', 'is_busy', 'image_uuid')
         read_only_fields = ('image_link',)
         extra_kwargs = {'password': {'write_only': True}}
 

@@ -257,7 +257,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         return cls.objects.filter(mobile=normalized_mobile).exists()
 
     @classmethod
-    def signup(cls, mobile, password, code, first_name=None, last_name=None,
+    def signup(cls, mobile, password, code, image_uuid, first_name=None, last_name=None,
                gender=None, is_teacher=False, is_parent=False, is_busy=False):
 
         normalized_mobile = normalize_mobile(mobile)
@@ -274,6 +274,7 @@ class User(PermissionsMixin, AbstractBaseUser):
             is_teacher=is_teacher,
             is_parent=is_parent,
             is_busy=is_busy,
+            image=File.get_by_uuid(image_uuid)
         )
 
         # Mark ActivationCode as used
