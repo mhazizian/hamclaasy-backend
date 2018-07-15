@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from apps.file import public_files
 from apps.file.models import File
 from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code, Class, gen_class_invite_code
-from apps.user.models import User
+from apps.user.models import User, get_default_user_guide_state
 from apps.klass import class_test_info
 from apps.klass.class_test_info import class_test_parents, class_test_students
 
@@ -92,7 +92,7 @@ class Command(BaseCommand):
             )
             user.groups.add(Group.objects.get(name="report_permission"))
 
-        print('- Load admin_report user')
+        print('- Load admin_report user Successful')
 
     def create_content_provider_user(self):
         if not User.objects.filter(username="admin_content").exists():
@@ -105,7 +105,7 @@ class Command(BaseCommand):
             )
             user.groups.add(Group.objects.get(name="content_permission"))
 
-        print('- Load admin_content user')
+        print('- Load admin_content user Successful')
 
     def create_class_test_users(self):
         for parent_info in class_test_parents:
@@ -122,7 +122,7 @@ class Command(BaseCommand):
 
                 User.objects._create_user(**student_info)
 
-        print('- Load class_test users')
+        print('- Load class_test users Successful')
 
     def create_superuser(self):
         if not User.objects.filter(username="admin").exists():
@@ -135,30 +135,27 @@ class Command(BaseCommand):
                 gender='M'
             )
 
-        print('- Load admin user')
+        print('- Load admin user Successful')
 
     def fix_invalid_invite_code(self):
         for membership in ClassStudentMembership.objects.filter(invite_code=None):
             membership.invite_code = gen_class_membership_invite_code()
             membership.save()
 
+        # TODO : remove following loop after merge with master branch.
         for klass in Class.objects.filter(invite_code=None):
             klass.invite_code = gen_class_invite_code()
             klass.save()
 
-        print('- All invalid inviteCodes were fixed.')
+        print('- All None inviteCodes were fixed.')
 
     def fix_unset_student_data_inside_class(self):
         for membership in ClassStudentMembership.objects.filter(first_name=None, last_name=None):
             membership.first_name = membership.student.first_name
             membership.last_name = membership.student.last_name
 
-            # membership.save()
-
         for membership in ClassStudentMembership.objects.filter(gender=None):
             membership.gender = membership.student.gender
-
-            # membership.save()
 
         for membership in ClassStudentMembership.objects.all():
             membership.image = membership.student.image
@@ -167,7 +164,19 @@ class Command(BaseCommand):
 
             membership.save()
 
-        print('- All invalid student name in side classes were fixed.')
+        print('- All invalid student data inside classes were fixed.')
+
+    def update_user_guide_keys(self):
+        default_user_guide_dic = get_default_user_guide_state()
+
+        for user in User.objects.all():
+            for key in default_user_guide_dic:
+                if not (key in user.user_guide_seen_state):
+                    user.user_guide_seen_state[key] = default_user_guide_dic[key]
+
+            user.save()
+
+        print('- Update UserGuide keys Successful')
 
     def handle(self, *args, **options):
         self.update_public_files()
@@ -177,5 +186,7 @@ class Command(BaseCommand):
         self.create_report_user()
         self.create_content_provider_user()
         self.create_class_test_users()
+        self.update_user_guide_keys()
+
         self.fix_invalid_invite_code()
         self.fix_unset_student_data_inside_class()
