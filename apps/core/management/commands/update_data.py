@@ -26,6 +26,7 @@ class Command(BaseCommand):
             public_files.student_avatars_male_grayscale,
             public_files.student_avatars_female_grayscale,
             class_test_info.class_test_image,
+            class_test_info.test_class_public_files,
         ]
         for image_list in image_lists:
             for item in image_list:

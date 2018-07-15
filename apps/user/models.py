@@ -262,6 +262,7 @@ class User(PermissionsMixin, AbstractBaseUser):
 
         normalized_mobile = normalize_mobile(mobile)
         activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code, raise_exception=True)
+        image = File.get_by_uuid(image_uuid)
 
         user = cls.objects.create_user(
             username=normalized_mobile,
@@ -274,7 +275,7 @@ class User(PermissionsMixin, AbstractBaseUser):
             is_teacher=is_teacher,
             is_parent=is_parent,
             is_busy=is_busy,
-            image=File.get_by_uuid(image_uuid)
+            image=image
         )
 
         # Mark ActivationCode as used

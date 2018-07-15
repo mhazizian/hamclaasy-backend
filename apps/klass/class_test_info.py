@@ -13,6 +13,13 @@ class_test_image = [
     },
 ]
 
+test_class_public_files = [
+    {
+        "uuid": "ea4fa0f2-8c36-4b21-8716-e49581fca04f",
+        "link": "https://storage.backtory.com/hamclassy/public/ea4fa0f2-8c36-4b21-8716-e49581fca04f.jpg"
+    },
+]
+
 class_test_parents = [
     {
         'username': 'testClass_parent1_1',
