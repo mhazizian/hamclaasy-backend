@@ -363,8 +363,8 @@ class BaseVerificationCode(models.Model):
     """Base Verification Code"""
 
     code_range = (10000, 99999)
-    expiry_duration = timezone.timedelta(minutes=10)
-    min_regeneration_interval = timezone.timedelta(minutes=10)
+    expiry_duration = timezone.timedelta(seconds=settings.ACTIVATION_CODE_EXPIRATION_INTERVAL_SECONDS)
+    min_regeneration_interval = timezone.timedelta(seconds=settings.ACTIVATION_CODE_MIN_REGENERATION_INTERVAL_SECONDS)
     limit_number = 100
     code_length = 5
     sms_message = '{}'
