@@ -39,9 +39,9 @@ def announce_new_message_to_members(conversation_id, sender_id):
 def see_conversation(user_id, conversation_id):
     from apps.conversation.models import ConversationMembers
 
-    participant_detail = ConversationMembers.objects.get(conversation_id=conversation_id, user_id=user_id)
-    user_unread_count = participant_detail.unread_count
-    student = participant_detail.conversation.student
+    participant_detail = ConversationMembers.objects.filter(conversation_id=conversation_id, user_id=user_id)
+    user_unread_count = participant_detail.first().unread_count
+    student = participant_detail.first().conversation.student
 
     participant_detail.update(
         unread_count=0,

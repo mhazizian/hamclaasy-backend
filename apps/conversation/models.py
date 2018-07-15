@@ -126,7 +126,7 @@ class Conversation(models.Model):
         self.save()
 
     def update_last_seen(self, user):
-        see_conversation(conversaition_id=self.id, user_id=user.id)
+        see_conversation(conversation_id=self.id, user_id=user.id)
 
     def __str__(self):
         return 'conv_detail: (klass_id: {klass_id}, student: {student_id})'.format(
