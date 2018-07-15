@@ -58,7 +58,7 @@ class MobileActivationCodeView(APIView):
             'regeneration_interval': activation_code.min_regeneration_interval.seconds
         }
         if settings.DEBUG:
-            response['code'] = activation_code.code,  # since we have no mail/sms server
+            response['code'] = activation_code.code  # since we have no mail/sms server
 
         activation_code.send_via_sms()
         return Response(data=response, status=status.HTTP_200_OK)
@@ -70,7 +70,7 @@ class ValidateMobileActivationCodeView(GenericAPIView):
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer_class()(data=request.data)
-        serializer.is_valid(raise_exception=False)
+        serializer.is_valid(raise_exception=True)
 
         response = dict(is_valid=False)
 
@@ -78,7 +78,7 @@ class ValidateMobileActivationCodeView(GenericAPIView):
         activation_code = ActivationCode.get_valid_code(
             identity=normalize_mobile(serializer.validated_data['mobile']),
             code=serializer.validated_data['activation_code'],
-            raise_exception=False
+            raise_exception=True
         )
         if activation_code:
             response['is_valid'] = True

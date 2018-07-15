@@ -104,9 +104,9 @@ class UserSerializer(BaseUserSerializer):
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
             'mobile', 'is_teacher', 'is_parent', 'image_uuid', 'is_busy',
-            'user_guide_seen_state',
+            'user_guide_seen_state', 'new_content_count'
         )
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', 'new_content_count')
 
 
 class ProfileSerializer(BaseUserSerializer):
@@ -114,9 +114,9 @@ class ProfileSerializer(BaseUserSerializer):
         model = User
         fields = BaseUserSerializer.Meta.fields + (
             'mobile', 'is_teacher', 'is_parent', 'is_busy',
-            'user_guide_seen_state',
+            'user_guide_seen_state', 'new_content_count'
         )
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', 'new_content_count')
 
 
 class SignUpSerializer(serializers.ModelSerializer):
