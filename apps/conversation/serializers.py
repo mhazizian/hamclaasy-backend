@@ -1,14 +1,14 @@
 from rest_framework import serializers
 
 from apps.conversation.models import Conversation, Message
-from apps.klass.serializers import ClassBasicInfoSerializer
-from apps.user.serializers import BaseUserSerializer
+from apps.klass.serializers import ParentClassSerializer
+from apps.user.serializers import StudentInConversationSerializer
 from django.conf import settings
 
 
 class ConversationSerializer(serializers.ModelSerializer):
-    student = BaseUserSerializer(many=False, read_only=True)
-    klass = ClassBasicInfoSerializer(many=False, read_only=True)
+    student = StudentInConversationSerializer(many=False, read_only=True)
+    klass = ParentClassSerializer(many=False, read_only=True)
     unread_count = serializers.SerializerMethodField(read_only=True)
 
     class Meta:

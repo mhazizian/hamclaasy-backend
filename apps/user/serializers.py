@@ -16,6 +16,13 @@ class BaseUserSerializer(serializers.ModelSerializer):
         read_only_fields = ('image_link',)
 
 
+class StudentInConversationSerializer(BaseUserSerializer):
+    class Meta:
+        model = get_user_model()
+        fields = BaseUserSerializer.Meta.fields + ('father_id', 'mother_id')
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('father_id', 'mother_id')
+
+
 class ChildSerializer(BaseUserSerializer):
     image_uuid = serializers.CharField(write_only=True, default=None)
     new_story_count = serializers.SerializerMethodField(read_only=True)

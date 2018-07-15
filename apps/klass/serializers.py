@@ -22,11 +22,11 @@ class ClassBasicInfoSerializer(serializers.ModelSerializer):
         model = Class
         fields = (
             'id', 'title', 'school_name', 'grade',
-            'grade_caption', 'gender', 'image_link',
+            'grade_caption', 'gender', 'image_link', 'owner_id'
         )
         read_only_fields = (
             'id', 'title', 'school_name', 'grade',
-            'grade_caption', 'gender', 'image_link',
+            'grade_caption', 'gender', 'image_link', 'owner_id'
         )
 
 
@@ -99,10 +99,10 @@ class ParentClassSerializer(serializers.ModelSerializer):
     class Meta:
         model = Class
         fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
-                  'image_link', 'grade_caption')
+                  'image_link', 'grade_caption', 'owner_id')
 
         read_only_fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
-                            'image_link', 'grade_caption')
+                            'image_link', 'grade_caption', 'owner_id')
 
 
 class CreateStudentSerializer(serializers.Serializer):
