@@ -1,4 +1,5 @@
-from django.contrib.auth import get_user_model, logout
+from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.contrib.auth.models import update_last_login
 
 from rest_framework import permissions, status, generics
@@ -54,8 +55,10 @@ class MobileActivationCodeView(APIView):
         response = {
             'mobile': activation_code.identity,
             'expires_at': activation_code.get_expiration_date_time(),
-            # 'code': activation_code.code,  # since we have no mail/sms server
+            'regenerate_interval': activation_code.min_regeneration_interval
         }
+        if settings.DEBUG:
+            response['code'] = activation_code.code,  # since we have no mail/sms server
 
         activation_code.send_via_sms()
         return Response(data=response, status=status.HTTP_200_OK)
@@ -73,7 +76,7 @@ class ValidateMobileActivationCodeView(GenericAPIView):
 
         # TODO : implement security this API
         activation_code = ActivationCode.get_valid_code(
-            identity=serializer.validated_data['mobile'],
+            identity=normalize_mobile(serializer.validated_data['mobile']),
             code=serializer.validated_data['activation_code'],
             raise_exception=False
         )
