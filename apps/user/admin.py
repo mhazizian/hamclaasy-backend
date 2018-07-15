@@ -65,11 +65,10 @@ class UserAdmin(admin.ModelAdmin):
             'fields': (
                 'id', 'is_active', 'is_staff', 'is_superuser',
                 'has_new_password', 'password', 'groups', 'image', 'user_permissions', 'email', 'mother',
-                'father', 'is_busy', 'last_login',
-                'new_story_count', 'new_story_count_for_mother', 'new_story_count_for_father',
-                'new_announcement_count',
+                'father', 'last_login',
+                'new_story_count_for_mother', 'new_story_count_for_father',
                 'new_announcement_count_for_mother', 'new_announcement_count_for_father',
-                'new_parent_message_count', 'new_teacher_message_count', 'new_content_count',
+                'new_message_count_for_mother', 'new_message_count_for_father', 'new_content_count',
                 'user_guide_seen_state',
 
             ),
