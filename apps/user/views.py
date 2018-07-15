@@ -55,7 +55,7 @@ class MobileActivationCodeView(APIView):
         response = {
             'mobile': activation_code.identity,
             'expires_at': activation_code.get_expiration_date_time(),
-            'regenerate_interval': activation_code.min_regeneration_interval
+            'regeneration_interval': activation_code.min_regeneration_interval.seconds()
         }
         if settings.DEBUG:
             response['code'] = activation_code.code,  # since we have no mail/sms server
