@@ -10,6 +10,13 @@ from .models import Class, ClassStudentMembership
 from apps.user.serializers import BaseUserSerializer
 
 
+class ClassUnreadCountSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Class
+        fields = ('new_message_count',)
+        read_only_fields = ('new_message_count',)
+
+
 class ClassBasicInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Class

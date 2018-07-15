@@ -8,7 +8,7 @@ from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
-    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer
+    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
@@ -50,6 +50,17 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_destroy(self, instance):
         instance.delete()
+
+
+class TeacherClassUnreadCount(generics.RetrieveAPIView):
+    """
+    Retrieve, unread_counts of given class.
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = ClassUnreadCountSerializer
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
 
 
 class ClassMembershipRequestView(GenericAPIView):

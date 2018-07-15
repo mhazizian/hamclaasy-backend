@@ -8,6 +8,7 @@ urlpatterns = [
     url(r'^teacher/(?P<class_id>[0-9]+)/student/$', views.CreateStudentView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.StudentDetail.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/profile/$', views.StudentProfile.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/unread-count/$', views.TeacherClassUnreadCount.as_view()),
 
     url(r'^student/$', views.StudentClassList.as_view()),
     url(r'^student/(?P<class_id>[0-9]+)/$', views.StudentClassDetail.as_view()),
@@ -23,7 +24,4 @@ urlpatterns = [
     url(r'^(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassDetailPerStudent.as_view()),
 
     url(r'^grade-info/$', views.ClassGrades.as_view()),
-
-    # url(r'^parent/childes/(?P<child_id>[0-9]+)/join/$', views.ParentJoinClassRequest.as_view()),
-    # url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassMembershipRequestView.as_view()),
 ]

@@ -112,7 +112,7 @@ class Class(models.Model):
     )
 
     is_test_class = models.BooleanField(default=False)
-    # new_message_count = models.PositiveSmallIntegerField(default=0)
+    new_message_count = models.PositiveSmallIntegerField(default=0)
 
     objects = ClassManager()
 

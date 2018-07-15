@@ -27,12 +27,14 @@ def announce_new_message_to_members(conversation_id, sender_id):
     else:
         conversation.student.new_message_count_for_father -= sender_unread_count
 
-    # conversation.student.save()
-    #
-    # conversation.klass.new_message_count += 1
-    # conversation.klass.save()
+    conversation.student.save()
 
-    # TODO : announce new message to related klass
+    if conversation.klass.owner_id != sender_id:
+        conversation.klass.new_message_count += 1
+    else:
+        conversation.klass.new_message_count -= sender_unread_count
+
+    conversation.klass.save()
 
 
 @shared_task
@@ -42,6 +44,7 @@ def see_conversation(user_id, conversation_id):
     participant_detail = ConversationMembers.objects.filter(conversation_id=conversation_id, user_id=user_id)
     user_unread_count = participant_detail.first().unread_count
     student = participant_detail.first().conversation.student
+    klass = participant_detail.first().conversation.klass
 
     participant_detail.update(
         unread_count=0,
@@ -55,4 +58,6 @@ def see_conversation(user_id, conversation_id):
 
     student.save()
 
-    # TODO : amend klass unread_count when user is teacher or co_teacher
+    if klass.owner_id == user_id:
+        klass.new_message_count -= user_unread_count
+        klass.save()
