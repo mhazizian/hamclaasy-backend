@@ -164,7 +164,7 @@ class ParentJoinClassSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
     last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
     gender = serializers.ChoiceField(choices=GENDER_CHOICES, required=True)
-    image_uuid = serializers.CharField(required=True)
+    image_uuid = serializers.CharField(allow_blank=True)
 
 
 class ParentJoinClassByIdSerializer(serializers.Serializer):
