@@ -2,6 +2,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.content.models import Content
+from apps.conversation.models import ConversationMembers
 from apps.klass.models import Class
 from apps.post.models import PostUserActivity
 from apps.user.models import User
@@ -17,14 +18,12 @@ class Command(BaseCommand):
         with transaction.atomic():
 
             for user in User.objects.select_for_update().all():
-                user.new_parent_message_count = 0
-                user.new_teacher_message_count = 0
+                user.new_message_count_for_mother = 0
+                user.new_message_count_for_father = 0
 
-                # user.new_story_count = 0
                 user.new_story_count_for_father = 0
                 user.new_story_count_for_mother = 0
 
-                # user.new_announcement_count = 0
                 user.new_announcement_count_for_father = 0
                 user.new_announcement_count_for_mother = 0
 
@@ -33,14 +32,30 @@ class Command(BaseCommand):
                 user.save()
             print('- Set all unread count to 0')
 
-            # reset unread-counts for conversations
-            for user in User.objects.select_for_update().all():
-                for conv in user.conversations_as_teacher.all():
-                    user.new_teacher_message_count += conv.teacher_unread_message_count
-                for conv in user.conversations_as_parent.all():
-                    user.new_parent_message_count += conv.parent_unread_message_count
+            # reset unread-counts of students for conversations
+            for user in User.objects.select_for_update().filter(is_student=True):
+
+                for conversation in user.conversations.all():
+                    if user.mother:
+                        for conv_membership in ConversationMembers.objects.filter(conversation=conversation,
+                                                                                  user_id=user.mother_id):
+                            user.new_message_count_for_mother += conv_membership.unread_count
+
+                    if user.father:
+                        for conv_membership in ConversationMembers.objects.filter(conversation=conversation,
+                                                                                  user_id=user.father_id):
+                            user.new_message_count_for_father += conv_membership.unread_count
 
                 user.save()
+
+            # reset unread-counts of classes for conversations
+            for klass in Class.objects.all():
+                for conversation in klass.conversations.all():
+                    for conv_membership in ConversationMembers.objects.filter(conversation=conversation,
+                                                                              user_id=klass.owner_id):
+                        klass.new_message_count += conv_membership.unread_count
+
+                klass.save()
             print('- Reset unread-counts for conversations')
 
             # reset unread-counts for students new posts
@@ -66,25 +81,6 @@ class Command(BaseCommand):
                                     student.new_announcement_count_for_father += 1
                         student.save()
             print("- Reset unread-counts for student's new posts")
-
-            # reset unread-counts for parents
-            # for parent in User.objects.select_for_update().filter(is_parent=True):
-            #     classes = []
-            #     for child in parent.childes.all():
-            #         for klass in child.joined_classes.all():
-            #             if not (klass in classes):
-            #                 classes.append(klass)
-            #
-            #     for klass in classes:
-            #         for post in klass.posts.all():
-            #             if not PostUserActivity.objects.filter(post=post, user=parent).exists():
-            #                 if post.type == 'S':
-            #                     parent.new_story_count += 1
-            #                 if post.type == 'A':
-            #                     parent.new_announcement_count += 1
-            #
-            #         parent.save()
-            # print('- Reset unread-counts for parent\'s new posts')
 
             # reset unread-counts for contents
             for user in User.objects.filter(is_student=False):
