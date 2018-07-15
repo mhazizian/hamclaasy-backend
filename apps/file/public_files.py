@@ -48,15 +48,15 @@ student_avatars_male = [
 
 student_avatars_male_grayscale = [
     {
-        "uuid": "7d0b86ec-046f-4ff9-a1b4-471d358ce155",
-        "link": "https://storage.backtory.com/hamclassy/public/7d0b86ec-046f-4ff9-a1b4-471d358ce155.png"
+        "uuid": "f82a68ad-16b1-4b1c-bb1f-e39621081fca",
+        "link": "https://storage.backtory.com/hamclassy/public/f82a68ad-16b1-4b1c-bb1f-e39621081fca.png"
     },
 ]
 
 student_avatars_female_grayscale = [
     {
-        "uuid": "3acfeecc-4e51-416a-b3b4-b9f7fa6ecf02",
-        "link": "https://storage.backtory.com/hamclassy/public/3acfeecc-4e51-416a-b3b4-b9f7fa6ecf02.png"
+        "uuid": "7a8e7e44-5c27-404e-925b-1532c2a6f098",
+        "link": "https://storage.backtory.com/hamclassy/public/7a8e7e44-5c27-404e-925b-1532c2a6f098.png"
     },
 ]
 
