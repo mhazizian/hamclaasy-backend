@@ -70,7 +70,7 @@ class ValidateMobileActivationCodeView(GenericAPIView):
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer_class()(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer.is_valid(raise_exception=False)
 
         response = dict(is_valid=False)
 
