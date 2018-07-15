@@ -353,7 +353,7 @@ class User(PermissionsMixin, AbstractBaseUser):
         if image_uuid:
             self.image = File.get_by_uuid(uuid=image_uuid)
         else:
-            self.image = self.objects.get_rnd_image(self.gender, True)
+            self.image = User.objects.get_rnd_image(self.gender, True)
         self.save(common_data_with_classes_is_changed=True)
 
         parent_joined_classes.send(sender=None, klass_ids=self.joined_classes.all(), parent=parent, student=self)
