@@ -148,8 +148,12 @@ class Class(models.Model):
 
     @property
     def caption(self):
-        if self.title:
+        if self.title and not self.school_name:
+            return self.title
+
+        if self.title and self.school_name:
             return (self.school_name or '') + " ، " + self.title
+
         return self.school_name + " ، " + self.grade_caption
 
     def remove_student(self, student):
