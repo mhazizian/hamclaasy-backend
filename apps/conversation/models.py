@@ -1,5 +1,4 @@
 from django.contrib.postgres.fields import JSONField
-from django.db.models import F
 from django.utils import timezone
 from django.db import models
 
@@ -32,9 +31,12 @@ class MessageManager(models.Manager):
         conversation.add_message(message=message)
 
         if send_notification:
-            message.send_notification()
+            # TODO : implement send_notification func based on new conversation style
+            # message.send_notification()
+            pass
 
-        announce_new_message_to_members(conversation_id=conversation.id, sender_id=sender.id)
+        if sender:
+            announce_new_message_to_members(conversation_id=conversation.id, sender_id=sender.id)
 
         return message
 
@@ -51,8 +53,8 @@ class ConversationManager(models.Manager):
         conversation.save(using=self._db)
 
         # Add default members to conversation:
-        ConversationMembers.objects.create(conversation=conversation, user=klass.owner)
-        # ConversationMembers.objects.create(conversation=conversation, user=student)
+        ConversationMembers.objects.create(conversation=conversation, user=klass.owner, create_join_message=False)
+        # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
 
         # Create Welcome message:
         Message.objects.create(
@@ -63,6 +65,28 @@ class ConversationManager(models.Manager):
         )
 
         return conversation
+
+
+class ConversationMembersManager(models.Manager):
+    use_in_migrations = False
+
+    def create(self, conversation, user, create_join_message=True, **extra_fields):
+        if create_join_message:
+            Message.objects.create(
+                conversation=conversation,
+                text=conversation.get_join_message_text(user),
+                sender=None,
+                is_system_message=True
+            )
+
+        conversation_membership = self.model(
+            conversation=conversation,
+            user=user,
+            **extra_fields,
+        )
+        conversation_membership.save(using=self._db)
+
+        return conversation_membership
 
 
 class Conversation(models.Model):
@@ -128,6 +152,27 @@ class Conversation(models.Model):
     def update_last_seen(self, user):
         see_conversation(conversation_id=self.id, user_id=user.id)
 
+    def get_join_message_text(self, user):
+        if user.id == self.student.mother_id:
+            return "مادر {student_name} به روزنگار کلاس {klass_caption} پیوست".format(
+                klass_caption=self.klass.caption,
+                student_name=self.student.get_full_name()
+            )
+        if user.id == self.student.father_id:
+            return "پدر {student_name} به روزنگار کلاس {klass_caption} پیوست".format(
+                klass_caption=self.klass.caption,
+                student_name=self.student.get_full_name()
+            )
+        if user.gender == 'M':
+            return "آقای {user} به روزنگار کلاس {klass_caption} پیوست".format(
+                klass_caption=self.klass.caption,
+                user=user.get_full_name()
+            )
+        return "خانم {user} به روزنگار کلاس {klass_caption} پیوست".format(
+            klass_caption=self.klass.caption,
+            user=user.get_full_name()
+        )
+
     def __str__(self):
         return 'conv_detail: (klass_id: {klass_id}, student: {student_id})'.format(
             conversation_id=self.id,
@@ -156,12 +201,13 @@ class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
-    sender = models.ForeignKey('user.User')
+    sender = models.ForeignKey('user.User', null=True)
     conversation = models.ForeignKey(
         Conversation,
         related_name="messages",
         on_delete=models.CASCADE
     )
+    is_system_message = models.BooleanField(default=False)
 
     objects = MessageManager()
 
@@ -174,8 +220,12 @@ class Message(models.Model):
         return False
 
     def send_notification(self):
+        receivers = self.conversation.members.all()
+        if self.sender:
+            receivers.exclude(id=self.sender_id)
+
         NotificationSender.NewMessage(
-            receivers=self.conversation.members.all().exclude(id=self.sender_id),
+            receivers=receivers,
             message_text=self.text,
             message_create_date=self.create_date,
             sender=self.sender,
@@ -226,6 +276,8 @@ class ConversationMembers(models.Model):
 
     last_seen_date = models.DateTimeField(null=True)
     unread_count = models.PositiveSmallIntegerField(default=0)
+
+    objects = ConversationMembersManager()
 
     class Meta:
         db_table = 'conversation_conversation_members'
