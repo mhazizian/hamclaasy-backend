@@ -57,7 +57,7 @@ class InviteCodeInfo(generics.RetrieveAPIView):
         except Http404:
             raise exc.InvalidInviteCodeException
 
-        if (not obj.mother) and (not obj.father):
+        if obj.mother and obj.father:
             raise exc.InviteCodeExpiredException
 
         return obj
