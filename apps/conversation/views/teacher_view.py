@@ -3,9 +3,10 @@ from rest_framework import generics, exceptions, status
 from rest_framework.response import Response
 
 from apps.conversation.models import Conversation
-from apps.conversation.serializers import ConversationSerializer, GroupMessageSerializer
+from apps.conversation.serializers import ConversationSerializer, GroupMessageSerializer, \
+    ConversationTeacherDetailSerializer
 from apps.klass.models import Class
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ConversationPermission
 
 
 class TeacherPerClassConversationList(generics.ListAPIView):
@@ -61,3 +62,11 @@ class GroupMessage(generics.CreateAPIView):
         )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ConversationTeacherDetail(generics.RetrieveAPIView):
+    permission_classes = (TeacherPermission, ConversationPermission,)
+    serializer_class = ConversationTeacherDetailSerializer
+    queryset = Conversation.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'conversation_id'

@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.conversation.models import Conversation, Message
 from apps.klass.serializers import ParentClassSerializer
-from apps.user.serializers import StudentInConversationSerializer
+from apps.user.serializers import StudentInConversationSerializer, BaseUserSerializer
 from django.conf import settings
 
 
@@ -16,6 +16,23 @@ class ConversationSerializer(serializers.ModelSerializer):
         fields = ('id', 'student', 'klass',
                   'last_message', 'last_message_time',
                   'unread_count')
+
+    def get_unread_count(self, conversation):
+        user = self.context['request'].user
+        return conversation.unread_count(user)
+
+
+class ConversationTeacherDetailSerializer(serializers.ModelSerializer):
+    student = StudentInConversationSerializer(many=False, read_only=True)
+    klass = ParentClassSerializer(many=False, read_only=True)
+    members = BaseUserSerializer(many=True, read_only=True)
+    unread_count = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = Conversation
+        fields = ('id', 'student', 'klass',
+                  'last_message', 'last_message_time',
+                  'unread_count', 'members')
 
     def get_unread_count(self, conversation):
         user = self.context['request'].user

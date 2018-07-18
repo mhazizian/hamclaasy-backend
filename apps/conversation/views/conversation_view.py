@@ -6,7 +6,7 @@ from apps.conversation.models import Conversation
 from apps.conversation.serializers import MessageSerializer, \
     ConversationSerializer
 from apps.user.permissions import TeacherOrParentPermission, \
-    ConversationPermission
+    ConversationPermission, TeacherPermission
 from utils import exc
 
 
