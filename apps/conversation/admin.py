@@ -3,7 +3,7 @@ from django.forms import Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
-from .models import Conversation, Message
+from .models import Conversation, Message, ConversationMembers
 from django.contrib import admin
 
 
@@ -47,7 +47,8 @@ class ConversationAdmin(admin.ModelAdmin):
             s += '<a href="/admin/conversation/message/{}/change/"> جزییات </a>' \
                  'محتوا: {} </br>'.format(
                 str(message.id),
-                ('<b style="color : blue">' + message.text + '</b>')) if message.sender == obj.klass.owner else message.text
+                (
+                        '<b style="color : blue">' + message.text + '</b>')) if message.sender == obj.klass.owner else message.text
         if s == "":
             return "بدون پیام"
         return format_html(
@@ -149,5 +150,11 @@ class MessageAdmin(admin.ModelAdmin):
         )
 
 
+class ConversationMembersAdmin(admin.ModelAdmin):
+    search_fields = ['conversation__id', 'conversation__klass__id', 'conversation__student__id', 'user__username']
+    list_display = ('conversation', 'user', 'unread_count', 'last_seen_date')
+
+
 admin_site.register(Conversation, ConversationAdmin)
+admin_site.register(ConversationMembers, ConversationMembersAdmin)
 admin_site.register(Message, MessageAdmin)
