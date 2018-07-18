@@ -1,6 +1,9 @@
 from os.path import basename
+
+from django.conf import settings
 from django.contrib.auth.models import Permission, Group
 from django.core.management.base import BaseCommand
+from oauth2_provider.models import Application
 
 from apps.file import public_files
 from apps.file.models import File
@@ -179,6 +182,17 @@ class Command(BaseCommand):
 
         print('- Update UserGuide keys Successful')
 
+    def create_oauth_application_for_test(self):
+        if settings.DEBUG:
+            Application.objects.create(
+                name="android_test",
+                client_id="client_id",
+                client_secret="client_secret",
+                client_type="confidential",
+                authorization_grant_type="password"
+            )
+            print('- Test Applications for OAuth created Successful')
+
     def handle(self, *args, **options):
         self.update_public_files()
         self.create_report_permission()
@@ -191,3 +205,4 @@ class Command(BaseCommand):
 
         self.fix_invalid_invite_code()
         self.fix_unset_student_data_inside_class()
+        self.create_oauth_application_for_test()
