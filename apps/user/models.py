@@ -342,9 +342,9 @@ class User(PermissionsMixin, AbstractBaseUser):
             raise exc.ChildAlreadyHasMotherException
 
         if parent.gender == 'M':
-            self.father = parent
+            self.father_id = parent.id
         else:
-            self.mother = parent
+            self.mother_id = parent.id
 
         self.first_name = first_name
         self.last_name = last_name
