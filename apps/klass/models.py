@@ -329,8 +329,9 @@ class ClassStudentMembership(models.Model):
 
     def update_join_date(self):
         if not self.joined_date:
-            self.joined_date = timezone.now()
-            self.save()
+            ClassStudentMembership.objects.filter(id=self.id).update(joined_date=timezone.now())
+            # self.joined_date = timezone.now()
+            # self.save()
 
     def delete(self, **kwargs):
         self.student.update_joined_classes_list()
