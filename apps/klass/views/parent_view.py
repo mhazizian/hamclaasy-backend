@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.user.merge_utility import merge_students
+from apps.user.serializers import ChildSerializer, BaseUserSerializer
 from utils import exc
 from ..serializers import JoinClassSerializer, ParentClassSerializer, ClassInviteCodeSerializer, \
     ParentJoinClassSerializer, ParentJoinClassByIdSerializer
@@ -74,7 +75,8 @@ class ParentJoinClassByChildInfo(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        membership = ClassStudentMembership.get_by_invite_code(invite_code=serializer.validated_data['invite_code'])
+        membership = ClassStudentMembership.get_by_invite_code(
+            invite_code=serializer.validated_data['invite_code'].upper())
         membership.student.add_parent(
             parent=request.user,
             first_name=serializer.validated_data['first_name'],
@@ -84,7 +86,10 @@ class ParentJoinClassByChildInfo(APIView):
         )
         membership.update_join_date()
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(
+            data=BaseUserSerializer(instance=membership.student).data,
+            status=status.HTTP_200_OK
+        )
 
 
 class ParentJoinClassByChildId(APIView):
@@ -98,7 +103,8 @@ class ParentJoinClassByChildId(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        membership = ClassStudentMembership.get_by_invite_code(invite_code=serializer.validated_data['invite_code'])
+        membership = ClassStudentMembership.get_by_invite_code(
+            invite_code=serializer.validated_data['invite_code'].upper())
 
         try:
             child = request.user.childes.get(id=serializer.validated_data['child_id'])
@@ -111,7 +117,10 @@ class ParentJoinClassByChildId(APIView):
         )
         membership.update_join_date()
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(
+            data=BaseUserSerializer(instance=membership.student).data,
+            status=status.HTTP_200_OK
+        )
 
 
 # Views used for old API:
