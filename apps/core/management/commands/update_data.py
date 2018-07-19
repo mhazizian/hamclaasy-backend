@@ -184,13 +184,14 @@ class Command(BaseCommand):
 
     def create_oauth_application_for_test(self):
         if settings.DEBUG:
-            Application.objects.create(
-                name="android_test",
-                client_id="client_id",
-                client_secret="client_secret",
-                client_type="confidential",
-                authorization_grant_type="password"
-            )
+            if not Application.objects.filter(name='server_test_app').exists():
+                Application.objects.create(
+                    name="server_test_app",
+                    client_id="client_id",
+                    client_secret="client_secret",
+                    client_type="confidential",
+                    authorization_grant_type="password"
+                )
             print('- Test Applications for OAuth created Successful')
 
     def handle(self, *args, **options):
