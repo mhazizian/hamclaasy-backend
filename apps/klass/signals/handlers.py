@@ -105,10 +105,8 @@ def update_student_info_inside_classes(sender, student=None, **kwargs):
     if not student:
         return
 
-    new_info = dict(
+    ClassStudentMembership.objects.filter(student_id=student.id).update(
         image=student.image,
         mother_id=student.mother_id,
         father_id=student.father_id
     )
-
-    ClassStudentMembership.objects.filter(student=student).update(**new_info)
