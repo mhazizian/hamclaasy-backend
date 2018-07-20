@@ -1,0 +1,55 @@
+from django.core.management.base import BaseCommand
+from django.db import transaction
+
+from apps.conversation.models import Conversation, Message
+from apps.user.models import User
+
+
+def get_parent_classes(parent):
+    parent_klasses = []
+    for student in parent.childes.all():
+        for klass in student.joined_classes.all():
+            parent_klasses.append((klass, student))
+
+    return parent_klasses
+
+
+class Command(BaseCommand):
+    help = "Update public data"
+
+    def migrate_user_model(self):
+        with transaction.atomic():
+            for student in User.objects.all().exclude(_parent=None):
+                if student._parent.gender == "M" and not student.father:
+                    student.father = student._parent
+                    # student._parent = None
+                elif student._parent.gender == "F" and not student.mother:
+                    student.mother = student._parent
+                    # student._parent = None
+
+                student.save()
+
+    def migrate_conversation_model(self):
+        with transaction.atomic():
+            for conversation in Conversation.objects.filter(klass=None):
+                teacher_classes = conversation.teacher.owned_classes.all()
+                parent_classes = get_parent_classes(conversation.parent)
+
+                for klass, student in parent_classes:
+                    if klass in teacher_classes:
+                        new_conversation = Conversation.objects.create(
+                            klass=klass,
+                            student=student,
+                            has_welcome_message=False
+                        )
+                        for message in conversation.messages.all():
+                            Message.objects.create(
+                                conversation=new_conversation,
+                                text=message.text,
+                                sender=message.sender,
+                                create_date=message.create_date
+                            )
+
+    def handle(self, *args, **options):
+        self.migrate_user_model()
+        self.migrate_conversation_model()

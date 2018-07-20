@@ -44,7 +44,7 @@ class MessageManager(models.Manager):
 class ConversationManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, student, klass, **extra_fields):
+    def create(self, student, klass, has_welcome_message=True, **extra_fields):
         conversation = self.model(
             student=student,
             klass=klass,
@@ -57,12 +57,13 @@ class ConversationManager(models.Manager):
         # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
 
         # Create Welcome message:
-        Message.objects.create(
-            conversation=conversation,
-            text=klass.welcome_message,
-            sender=klass.owner,
-            send_notification=False
-        )
+        if has_welcome_message:
+            Message.objects.create(
+                conversation=conversation,
+                text=klass.welcome_message,
+                sender=klass.owner,
+                send_notification=False
+            )
 
         return conversation
 
