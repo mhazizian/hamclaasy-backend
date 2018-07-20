@@ -157,15 +157,16 @@ class Command(BaseCommand):
         for membership in ClassStudentMembership.objects.filter(first_name=None, last_name=None):
             membership.first_name = membership.student.first_name
             membership.last_name = membership.student.last_name
+            membership.save()
 
         for membership in ClassStudentMembership.objects.filter(gender=None):
             membership.gender = membership.student.gender
+            membership.save()
 
         for membership in ClassStudentMembership.objects.all():
             membership.image = membership.student.image
             membership.mother = membership.student.mother
             membership.father = membership.student.father
-
             membership.save()
 
         print('- All invalid student data inside classes were fixed.')
