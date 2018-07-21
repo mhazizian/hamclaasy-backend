@@ -2,6 +2,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
 from rest_framework import generics, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -45,7 +46,7 @@ class InviteCodeInfo(generics.RetrieveAPIView):
     """
     Retrieve information about given invite_code
     """
-    permission_classes = (ParentPermission,)
+    permission_classes = (AllowAny,)
     serializer_class = ClassInviteCodeSerializer
     queryset = ClassStudentMembership.objects.all()
     lookup_field = 'invite_code'
