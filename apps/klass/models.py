@@ -285,7 +285,7 @@ class ClassStudentMembership(models.Model):
         # TODO : and filed settings to following lines:
         # unique=True,
         # null=False,
-        # default=gen_class_membership_invite_code,
+        default=gen_class_membership_invite_code,
     )
 
     mother_mobile = models.CharField(
