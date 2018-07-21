@@ -6,7 +6,7 @@ from django.utils.translation import ugettext_lazy as _
 from django.db import connection
 from django.core import validators
 
-from apps.conversation.models import Message
+from apps.conversation.models import Message, Conversation
 from apps.file.models import File
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
@@ -335,6 +335,7 @@ class ClassStudentMembership(models.Model):
 
     def delete(self, **kwargs):
         self.student.update_joined_classes_list()
+        Conversation.objects.filter(student=self.student, klass=self.klass).delete()
         # TODO : complete deleting a student from class
 
         return super(ClassStudentMembership, self).delete(**kwargs)
