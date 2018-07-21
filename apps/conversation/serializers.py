@@ -41,6 +41,7 @@ class ConversationTeacherDetailSerializer(serializers.ModelSerializer):
 
 class MessageSerializer(serializers.ModelSerializer):
     is_mine = serializers.SerializerMethodField(read_only=True)
+    sender = BaseUserSerializer(many=False, read_only=True)
 
     class Meta:
         model = Message
