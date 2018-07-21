@@ -121,12 +121,14 @@ class CreateStudentSerializer(serializers.Serializer):
         required=False,
         default=None,
         allow_blank=True,
+        allow_null=True
     )
     father_mobile = serializers.CharField(
         max_length=settings.USER_MOBILE_MAX_LENGTH,
         required=False,
         default=None,
         allow_blank=True,
+        allow_null=True
     )
 
     def create(self, validated_data):
