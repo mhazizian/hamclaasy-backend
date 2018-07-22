@@ -38,12 +38,12 @@ class NotificationSender:
                 )
 
                 self.send_new_message_android(
-                    receivers=(parent_receivers + teacher_receivers),
+                    receivers=(parent_receivers | teacher_receivers),
                     notification_data=notification_data,
                     notification_dict=notification_dict
                 )
                 self.send_new_message_web(
-                    receivers=(parent_receivers + teacher_receivers),
+                    receivers=(parent_receivers | teacher_receivers),
                     notification_data=notification_data,
                     notification_dict=notification_dict
                 )
