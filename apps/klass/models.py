@@ -334,11 +334,16 @@ class ClassStudentMembership(models.Model):
             # self.save()
 
     def delete(self, **kwargs):
+        student = self.student
         self.student.update_joined_classes_list()
         Conversation.objects.filter(student=self.student, klass=self.klass).delete()
         # TODO : complete deleting a student from class
 
-        return super(ClassStudentMembership, self).delete(**kwargs)
+        res = super(ClassStudentMembership, self).delete(**kwargs)
+        if (not student.mother) and (not student.father):
+            student.delete()
+
+        return res
 
     @classmethod
     def get_by_invite_code(cls, invite_code):
