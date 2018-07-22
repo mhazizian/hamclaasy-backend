@@ -31,9 +31,7 @@ class MessageManager(models.Manager):
         conversation.add_message(message=message)
 
         if send_notification:
-            # TODO : implement send_notification func based on new conversation style
-            # message.send_notification()
-            pass
+            message.send_notification()
 
         if sender:
             announce_new_message_to_members(conversation_id=conversation.id, sender_id=sender.id)
@@ -233,13 +231,17 @@ class Message(models.Model):
         return False
 
     def send_notification(self):
-        receivers = self.conversation.members.all()
+        student_parents_id = self.conversation.student.get_parents_id()
+        teacher_receivers = self.conversation.members.all().exclude(id__in=student_parents_id)
+        parent_receivers = self.conversation.members.filter(id__in=student_parents_id)
+        
         if self.sender:
-            receivers.exclude(id=self.sender_id)
+            teacher_receivers.exclude(id=self.sender_id)
+            parent_receivers.exclude(id=self.sender_id)
 
         NotificationSender.NewMessage(
-            parent_receivers=[],
-            teacher_receivers=[],
+            parent_receivers=parent_receivers,
+            teacher_receivers=teacher_receivers,
             message=self,
             conversation=self.conversation,
         )

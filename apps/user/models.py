@@ -209,6 +209,15 @@ class User(PermissionsMixin, AbstractBaseUser):
         # TODO: Implement redis cashing for klass_list
         pass
 
+    def get_parents_id(self):
+        res = []
+        if self.mother:
+            res.append(self.mother_id)
+        if self.father:
+            res.append(self.father_id)
+
+        return res
+
     # TODO : remove create_child func because it's been deprecated
     def create_child(self, first_name, last_name, gender, image_uuid, *args, **kwargs):
         uuid_found = False
