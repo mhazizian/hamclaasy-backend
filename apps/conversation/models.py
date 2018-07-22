@@ -181,6 +181,18 @@ class Conversation(models.Model):
             student_id=self.student_id
         )
 
+    def get_notification_title_for_parents(self):
+        return "پیام جدید از کلاس {}".format(self.klass.caption)
+
+    def get_notification_title_for_system_message(self):
+        return "پیام جدید از کلاس {}".format(self.klass.caption)
+
+    def get_notification_title_for_teachers(self, sender_id):
+        if sender_id == self.student.mother_id:
+            return "پیام جدید از مادر {}".format(str(self.student))
+        else:
+            return "پیام جدید از پدر {}".format(str(self.student))
+
     @classmethod
     def send_group_messages(cls, sender, klass_id, students_id, text):
         for student_id in students_id:
@@ -226,11 +238,10 @@ class Message(models.Model):
             receivers.exclude(id=self.sender_id)
 
         NotificationSender.NewMessage(
-            receivers=receivers,
-            message_text=self.text,
-            message_create_date=self.create_date,
-            sender=self.sender,
-            conversation_id=self.conversation_id
+            parent_receivers=[],
+            teacher_receivers=[],
+            message=self,
+            conversation=self.conversation,
         )
 
     @classmethod

@@ -15,38 +15,56 @@ class NotificationSender:
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, receivers, message_text, message_create_date, sender, conversation_id, message_file=None):
-            file_data = None
-            if message_file:
-                file_data = {
-                    'uuid': message_file.uuid,
-                    "orig_name": message_file.orig_name,
-                    "link": message_file.link,
-                    'meta': message_file.meta,
-                }
-
+        def __init__(self, parent_receivers, teacher_receivers, message, conversation):
             notification_data = dict(
                 key=self.KEY,
-                sender={
-                    "id": sender.id,
-                    "first_name": sender.first_name,
-                    "last_name": sender.last_name,
-                    "gender": sender.gender,
-                    "link": sender.image_link
-                },
-                file=file_data,
-                conversation_id=conversation_id,
-                create_date=serializers.DateTimeField().to_representation(message_create_date),
+                sender=None,
+                conversation_id=conversation.id,
+                create_date=serializers.DateTimeField().to_representation(message.create_date),
             )
+            if message.sender:
+                notification_data['sender'] = dict(
+                    id=message.sender_id,
+                    first_name=message.sender.first_name,
+                    last_name=message.sender.last_name,
+                    gender=message.sender.gender,
+                    link=message.sender.image_link
+                )
+            if not message.sender:
+                notification_dict = dict(
+                    # TODO : when sender is father or mother, show appropriate message related to student info
+                    title=conversation.get_notification_title_for_system_message(),
+                    body=message.text,
+                )
 
-            notification_dict = dict(
+                self.send_new_message_android(
+                    receivers=(parent_receivers + teacher_receivers),
+                    notification_data=notification_data,
+                    notification_dict=notification_dict
+                )
+                self.send_new_message_web(
+                    receivers=(parent_receivers + teacher_receivers),
+                    notification_data=notification_data,
+                    notification_dict=notification_dict
+                )
+
+            notification_dict_for_parents = dict(
                 # TODO : when sender is father or mother, show appropriate message related to student info
-                title="پیام جدید از {}".format(str(sender)),
-                body=message_text,
+                title=conversation.get_notification_title_for_parents(),
+                body=message.text,
             )
 
-            self.send_new_message_android(receivers, notification_data, notification_dict)
-            self.send_new_message_web(receivers, notification_data, notification_dict)
+            notification_dict_for_teachers = dict(
+                # TODO : when sender is father or mother, show appropriate message related to student info
+                title=conversation.get_notification_title_for_teachers(sender_id=message.sender_id),
+                body=message.text,
+            )
+
+            self.send_new_message_android(parent_receivers, notification_data, notification_dict_for_parents)
+            self.send_new_message_web(parent_receivers, notification_data, notification_dict_for_parents)
+
+            self.send_new_message_android(teacher_receivers, notification_data, notification_dict_for_teachers)
+            self.send_new_message_web(teacher_receivers, notification_data, notification_dict_for_teachers)
 
         def send_new_message_android(self, receivers, notification_data, notification_dict):
             send_message_to_users(
