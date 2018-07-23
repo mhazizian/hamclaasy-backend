@@ -11,7 +11,7 @@ from django.contrib.postgres.fields import JSONField
 from apps.file import public_files
 from apps.file.models import File
 from apps.klass.signals import student_info_updated, parent_joined_classes
-from utils.common import get_random_5_digit
+from utils.common import get_random_5_digit, gen_random_string
 from .managers import UserManager, hash_password, normalize_mobile
 from utils.sms import sms_send
 from utils import exc
@@ -54,6 +54,13 @@ def get_default_user_guide_state():
     }
 
     return DEFAULT_USER_GUIDE_STATE
+
+
+def gen_user_friend_invite_code():
+    while True:
+        invite_code = gen_random_string(length=5)
+        if not User.objects.filter(friend_invite_code=invite_code).exists():
+            return invite_code
 
 
 class User(PermissionsMixin, AbstractBaseUser):
@@ -121,6 +128,15 @@ class User(PermissionsMixin, AbstractBaseUser):
         related_name="childes_of_father",
         blank=True,
         null=True,
+    )
+
+    friend_invite_code = models.CharField(
+        _("invite code user's friends"),
+        max_length=5,
+        default=gen_user_friend_invite_code,
+        # TODO : set null = False and unique = True in production server.
+        null=True,
+        # unique=True,
     )
 
     image = models.ForeignKey(File, null=True)
