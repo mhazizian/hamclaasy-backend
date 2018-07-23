@@ -11,7 +11,7 @@ from django.contrib.postgres.fields import JSONField
 from apps.file import public_files
 from apps.file.models import File
 from apps.klass.signals import student_info_updated, parent_joined_classes
-from utils.common import get_random_5_digit
+from utils.common import get_random_5_digit, gen_random_string
 from .managers import UserManager, hash_password, normalize_mobile
 from utils.sms import sms_send
 from utils import exc
@@ -54,6 +54,13 @@ def get_default_user_guide_state():
     }
 
     return DEFAULT_USER_GUIDE_STATE
+
+
+def gen_user_friend_invite_code():
+    while True:
+        invite_code = gen_random_string(length=5)
+        if not User.objects.filter(friend_invite_code=invite_code).exists():
+            return invite_code
 
 
 class User(PermissionsMixin, AbstractBaseUser):
@@ -126,6 +133,16 @@ class User(PermissionsMixin, AbstractBaseUser):
     image = models.ForeignKey(File, null=True)
     score = models.PositiveIntegerField(default=0)
 
+    friend_invite_code = models.CharField(
+        _("invite code user's friends"),
+        max_length=5,
+        default=None,
+        # default=gen_user_friend_invite_code,
+        # TODO : set null = False and unique = True in production server.
+        null=True,
+        # unique=True,
+    )
+
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
     is_student = models.BooleanField(default=False)
@@ -188,6 +205,10 @@ class User(PermissionsMixin, AbstractBaseUser):
         if self.image:
             return self.image.link
         return None
+
+    @property
+    def invite_link(self):
+        return "https://backend.hamclassy.ir/api/users/invite-code/{}/".format(self.friend_invite_code)
 
     @property
     def joined_classes_list(self):
@@ -268,7 +289,6 @@ class User(PermissionsMixin, AbstractBaseUser):
     @classmethod
     def signup(cls, mobile, password, code, image_uuid, first_name=None, last_name=None,
                gender=None, is_teacher=False, is_parent=False, is_busy=False):
-
         normalized_mobile = normalize_mobile(mobile)
         activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code, raise_exception=True)
         image = File.get_by_uuid(image_uuid)
@@ -379,7 +399,8 @@ class BaseVerificationCode(models.Model):
 
     code_range = (10000, 99999)
     expiry_duration = timezone.timedelta(seconds=settings.ACTIVATION_CODE_EXPIRATION_INTERVAL_SECONDS)
-    min_regeneration_interval = timezone.timedelta(seconds=settings.ACTIVATION_CODE_MIN_REGENERATION_INTERVAL_SECONDS)
+    min_regeneration_interval = timezone.timedelta(
+        seconds=settings.ACTIVATION_CODE_MIN_REGENERATION_INTERVAL_SECONDS)
     limit_number = 100
     code_length = 5
     sms_message = '{}'

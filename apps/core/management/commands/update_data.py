@@ -8,7 +8,7 @@ from oauth2_provider.models import Application
 from apps.file import public_files
 from apps.file.models import File
 from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code, Class, gen_class_invite_code
-from apps.user.models import User, get_default_user_guide_state
+from apps.user.models import User, get_default_user_guide_state, gen_user_friend_invite_code
 from apps.klass import class_test_info
 from apps.klass.class_test_info import class_test_parents, class_test_students
 
@@ -171,6 +171,12 @@ class Command(BaseCommand):
 
         print('- All invalid student data inside classes were fixed.')
 
+    def fix_unset_friends_invite_code(self):
+        for user in User.objects.filter(friend_invite_code=None):
+            user.friend_invite_code = gen_user_friend_invite_code()
+            user.save()
+        print('- All invalid friends invite_code were fixed.')
+
     def update_user_guide_keys(self):
         default_user_guide_dic = get_default_user_guide_state()
 
@@ -207,4 +213,5 @@ class Command(BaseCommand):
 
         self.fix_invalid_invite_code()
         self.fix_unset_student_data_inside_class()
+        self.fix_unset_friends_invite_code()
         self.create_oauth_application_for_test()
