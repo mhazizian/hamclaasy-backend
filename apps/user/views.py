@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.contrib.auth.models import update_last_login
+from django.shortcuts import render
 
 from rest_framework import permissions, status, generics
 from rest_framework.generics import GenericAPIView
@@ -15,7 +16,7 @@ from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
     ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer, \
     ValidateMobileActivationCodeSerializer
-from .models import User, ActivationCode, MobileResetCode
+from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
 from utils import exc
 
@@ -60,7 +61,7 @@ class MobileActivationCodeView(APIView):
         if settings.DEBUG:
             response['code'] = activation_code.code  # since we have no mail/sms server
 
-        activation_code.send_via_sms()
+        # activation_code.send_via_sms()
         return Response(data=response, status=status.HTTP_200_OK)
 
 
@@ -275,3 +276,41 @@ class UserInfoView(APIView):
             data=BaseUserSerializer(queryset, many=True).data,
             status=status.HTTP_200_OK
         )
+
+
+def invite_friends(request, invite_code):
+    if request.method == 'GET':
+        context = dict(
+            is_valid=True,
+            invite_code=invite_code
+        )
+
+        try:
+            user = User.objects.get(friend_invite_code=invite_code)
+            context['user'] = user
+        except User.DoesNotExist:
+            context['is_valid'] = False
+
+        return render(request, 'user/invite.html', context=context)
+
+    if request.method == 'POST':
+        context = dict(
+            response_code=400,
+            response_message="شماره تلفن وارد شده معتبر نمیباشد."
+        )
+
+        if request.POST['phone_number']:
+            try:
+                user = User.objects.get(friend_invite_code=invite_code)
+                UserInvitations.create(
+                    user=user,
+                    mobile_number=normalize_mobile(request.POST['phone_number'])
+                )
+                context['response_code'] = 200
+
+            except User.DoesNotExist:
+                context['response_message'] = "کد دعوت وارد شده معتبر نیست."
+            except exc.AppException as e:
+                context['response_message'] = e.message
+
+        return render(request, 'user/invite_response.html', context=context)

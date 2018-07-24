@@ -34,4 +34,6 @@ urlpatterns = [
     url(r'^user-guide/$', views.UserGuideModifieView.as_view()),
     url(r'^basic-info/$', views.UserInfoView.as_view()),
 
+    url(r'^invite-code/(?P<invite_code>[0-9A-Za-z]+)/$', views.invite_friends),
+
 ]

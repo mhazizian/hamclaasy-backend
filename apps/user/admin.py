@@ -5,7 +5,7 @@ from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
 from apps.user.managers import hash_password
-from .models import User, ActivationCode, MobileResetCode
+from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
 
 def klass_list_to_html(class_queryset):
@@ -69,7 +69,7 @@ class UserAdmin(admin.ModelAdmin):
                 'new_story_count_for_mother', 'new_story_count_for_father',
                 'new_announcement_count_for_mother', 'new_announcement_count_for_father',
                 'new_message_count_for_mother', 'new_message_count_for_father', 'new_content_count',
-                'user_guide_seen_state',
+                'user_guide_seen_state', 'friend_invite_code'
 
             ),
         }),
@@ -167,6 +167,10 @@ class UserAdmin(admin.ModelAdmin):
         )
 
 
+class UserInvitationsAdmin(admin.ModelAdmin):
+    pass
+
+
 class ActivationCodeAdmin(admin.ModelAdmin):
     search_fields = ['identity', '_code']
 
@@ -176,5 +180,6 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
 
 
 admin_site.register(User, UserAdmin)
+admin_site.register(UserInvitations, UserInvitationsAdmin)
 admin_site.register(ActivationCode, ActivationCodeAdmin)
 admin_site.register(MobileResetCode, MobileResetCodeAdmin)
