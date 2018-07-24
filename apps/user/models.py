@@ -4,6 +4,7 @@ from django.contrib.auth.password_validation import get_default_password_validat
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core import validators
 from django.db import models, transaction
+from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.contrib.postgres.fields import JSONField
@@ -25,8 +26,8 @@ TEACHER_KEYWORD = "teacher"
 PARENT_KEYWORD = "parent"
 STUDENT_KEYWORD = "student"
 
-INVITED_USER_SCORE_INC = 1
-INVITER_SCORE_INC = 1
+INVITED_USER_SCORE_INC = 100
+INVITER_SCORE_INC = 150
 
 
 def get_default_user_guide_state():
@@ -528,13 +529,12 @@ class UserInvitations(models.Model):
 
         with transaction.atomic():
             locked_inviter = User.objects.select_for_update().get(id=self.inviter_id)
-            locked_new_user = User.objects.select_for_update().get(username=self.invited_mobile)
-
             locked_inviter.score += INVITER_SCORE_INC
-            locked_new_user.score += INVITER_SCORE_INC
-
             locked_inviter.save()
-            locked_new_user.save()
+
+        User.objects.filter(username=self.invited_mobile).update(score=INVITED_USER_SCORE_INC)
+
+        # TODO : send notification to inviter.
 
         self.delete()
         # self.is_active = False

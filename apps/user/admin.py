@@ -69,7 +69,7 @@ class UserAdmin(admin.ModelAdmin):
                 'new_story_count_for_mother', 'new_story_count_for_father',
                 'new_announcement_count_for_mother', 'new_announcement_count_for_father',
                 'new_message_count_for_mother', 'new_message_count_for_father', 'new_content_count',
-                'user_guide_seen_state', 'friend_invite_code'
+                'user_guide_seen_state', 'friend_invite_code', 'score'
 
             ),
         }),
