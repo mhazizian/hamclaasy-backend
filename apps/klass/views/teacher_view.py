@@ -172,9 +172,9 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
     def perform_update(self, serializer):
         obj = self.get_object()
         if obj.mother and 'mother_mobile' in serializer.validated_data:
-            raise exc.ParametersIsNotValidException
+            raise exc.StudentAlreadyHasMotherException
 
         if obj.father and 'father_mobile' in serializer.validated_data:
-            raise exc.ParametersIsNotValidException
+            raise exc.StudentAlreadyHasFatherException
 
         serializer.save()

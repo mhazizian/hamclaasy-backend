@@ -274,7 +274,7 @@ class ChildAlreadyHasFatherException(AppException):
 
 class ChildAlreadyHasMotherException(AppException):
     code = 1054
-    message = "فرزند مورد نظر از قبل دارای پدر هست"
+    message = "فرزند مورد نظر از قبل دارای مادر هست"
     status = 400
 
 
@@ -288,3 +288,16 @@ class InviteCodeExpiredException(AppException):
     code = 1056
     message = "این کد دعوت به کلاس، منقضی شده‌است و دیگر اعتبار ندارد."
     status = 400
+
+
+class StudentAlreadyHasMotherException(AppException):
+    code = 1055
+    message = "این دانش‌آموز دارای مادر هست و امکان ویرایش شماره موبایل مادر وجود ندارد"
+    status = 400
+
+
+class StudentAlreadyHasFatherException(AppException):
+    code = 1056
+    message = "این دانش‌آموز دارای پدر هست و امکان ویرایش شماره موبایل پدر وجود ندارد"
+    status = 400
+
