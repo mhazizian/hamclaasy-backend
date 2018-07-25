@@ -61,7 +61,7 @@ class MobileActivationCodeView(APIView):
         if settings.DEBUG:
             response['code'] = activation_code.code  # since we have no mail/sms server
 
-        # activation_code.send_via_sms()
+        activation_code.send_via_sms()
         return Response(data=response, status=status.HTTP_200_OK)
 
 
