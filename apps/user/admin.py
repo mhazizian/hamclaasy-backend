@@ -173,6 +173,7 @@ class UserInvitationsAdmin(admin.ModelAdmin):
 
 class ActivationCodeAdmin(admin.ModelAdmin):
     search_fields = ['identity', '_code']
+    list_display = ('identity', '_code', 'is_used', 'produced_count', 'create_date')
 
 
 class MobileResetCodeAdmin(admin.ModelAdmin):
