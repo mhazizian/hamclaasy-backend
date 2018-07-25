@@ -11,13 +11,13 @@ class ClassAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = [
         'owner__username', 'owner__last_name', 'owner__first_name',
-        'title', 'school_name', 'invite_code'
+        'title', 'school_name'
     ]
     list_display = (
         'title', 'school_name', 'gender', 'grade', 'owner',
         'std_count', 'story_count', 'Announcement_count', 'create_date'
     )
-    list_filter = ('create_date', 'grade', 'gender', )
+    list_filter = ('create_date', 'grade', 'gender',)
     raw_id_fields = ('owner', 'image')
 
     fieldsets = (
@@ -40,7 +40,7 @@ class ClassAdmin(admin.ModelAdmin):
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'description', 'image', 'owner', 'invite_code', 'id', 'is_test_class',
+                'description', 'image', 'owner', 'id', 'is_test_class', 'new_message_count'
             ),
         }),
     )
@@ -98,6 +98,7 @@ class ClassAdmin(admin.ModelAdmin):
         return format_html(
             '<ul>' + s + '</ul>'
         )
+
     def Announcement(self, obj):
         s = ""
         for post in obj.posts.filter(type='A').order_by('-create_date'):
@@ -116,14 +117,13 @@ class ClassAdmin(admin.ModelAdmin):
             '<ul>' + s + '</ul>'
         )
 
-
     def has_change_permission(self, request, obj=None):
         return (
-            request.user.is_superuser
-            or (
-                request.method in ['GET', 'HEAD']
-                and super().has_change_permission(request, obj)
-            )
+                request.user.is_superuser
+                or (
+                        request.method in ['GET', 'HEAD']
+                        and super().has_change_permission(request, obj)
+                )
         )
 
 
