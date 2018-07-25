@@ -39,6 +39,7 @@ ALLOWED_HOSTS = ['195.201.13.227',
 
 CORS_ORIGIN_WHITELIST = (
     'web.hamclassy.ir',
+    '82.102.12.207:8080',
     'localhost',
 )
 
