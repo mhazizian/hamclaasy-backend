@@ -209,7 +209,10 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     @property
     def invite_link(self):
-        return "https://backend.hamclassy.ir/api/users/invite-code/{}/".format(self.friend_invite_code)
+        # TODO : change invite_link in production server
+        
+        # return "https://backend.hamclassy.ir/api/users/invite-code/{}/".format(self.friend_invite_code)
+        return "http://82.102.12.207/api/users/invite-code/{}/".format(self.friend_invite_code)
 
     @property
     def joined_classes_list(self):
