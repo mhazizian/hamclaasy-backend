@@ -32,6 +32,7 @@ DEBUG = False
 
 ALLOWED_HOSTS = ['195.201.13.227',
                  '82.102.12.207',
+                 '82.102.12.207:8080',
                  '94.182.227.193',
                  'hamclassy-test',
                  'backend.hamclassy.ir']
@@ -208,7 +209,7 @@ BACKTORY_STORAGE_ID = '5a3ba343e4b01a2811282b85'
 BACKTORY_STORAGE_SERVICE_PREFIX = 'https://storage.backtory.com'
 BACKTORY_STORAGE_SERVE_PREFIX = 'https://storage.backtory.com/hamclassy'
 
-AUTHORIZATION_TOKEN_CRYPTO_KEY = os.environ.get('AUTHORIZATION_TOKEN_CRYPTO_KEY')
+AUTHORIZATION_TOKEN_CRYPTO_KEY = os.environ.get('AUTHORIZATION_TOKEN_CRYPTO_KEY', 'auth_token_crypt')
 
 # TODO: Remove `ANDROID_FORCE_UPDATE`, `ANDROID_LATEST_VERSION`
 # `ANDROID_MIN_VALID_VERSION` after a long time
