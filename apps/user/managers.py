@@ -72,6 +72,10 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         new_user.send(sender=self.__class__, user=user, is_created=True)
 
+        from apps.user.models import UserInvitations
+        if UserInvitations.objects.filter(invited_mobile=user.mobile).exists():
+            UserInvitations.objects.get(invited_mobile=user.mobile).apply_score()
+
         return user
 
     def create_user(self, username, password=None, **extra_fields):
