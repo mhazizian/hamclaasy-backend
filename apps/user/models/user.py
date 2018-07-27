@@ -3,8 +3,7 @@ from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.password_validation import get_default_password_validators
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core import validators
-from django.db import models, transaction
-from django.db.models import F
+from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.contrib.postgres.fields import JSONField
@@ -12,9 +11,9 @@ from django.contrib.postgres.fields import JSONField
 from apps.file import public_files
 from apps.file.models import File
 from apps.klass.signals import student_info_updated, parent_joined_classes
-from utils.common import get_random_5_digit, gen_random_string
-from .managers import UserManager, hash_password, normalize_mobile
-from utils.sms import sms_send
+from .activation_code import ActivationCode, MobileResetCode
+from utils.common import gen_random_string
+from ..managers import UserManager, hash_password, normalize_mobile
 from utils import exc
 from django.conf import settings
 
@@ -210,7 +209,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     @property
     def invite_link(self):
         # TODO : change invite_link in production server
-        
+
         # return "https://backend.hamclassy.ir/api/users/invite-code/{}/".format(self.friend_invite_code)
         return "http://82.102.12.207/api/users/invite-code/{}/".format(self.friend_invite_code)
 
@@ -396,165 +395,3 @@ class User(PermissionsMixin, AbstractBaseUser):
             student_info_updated.send(sender=self.__class__, student=self)
 
         return super(User, self).save(*args, **kwargs)
-
-
-class BaseVerificationCode(models.Model):
-    """Base Verification Code"""
-
-    code_range = (10000, 99999)
-    expiry_duration = timezone.timedelta(seconds=settings.ACTIVATION_CODE_EXPIRATION_INTERVAL_SECONDS)
-    min_regeneration_interval = timezone.timedelta(
-        seconds=settings.ACTIVATION_CODE_MIN_REGENERATION_INTERVAL_SECONDS)
-    limit_number = 100
-    code_length = 5
-    sms_message = '{}'
-
-    identity = models.CharField(max_length=254, unique=True)
-    create_date = models.DateTimeField(default=timezone.now)
-    last_generated_date = models.DateTimeField(default=timezone.now)
-    _code = models.PositiveIntegerField(
-        validators=[
-            validators.MinValueValidator(10000),
-            validators.MaxValueValidator(99999)
-        ],
-        default=get_random_5_digit, )
-    produced_count = models.PositiveIntegerField(default=1)
-    is_used = models.BooleanField(default=False)
-
-    @property
-    def code(self):
-        return self._code
-
-    @code.setter
-    def code(self, value):
-        self.produced_count += 1
-        self._code = value
-
-    def __str__(self):
-        return self.identity + ', ' + str(self.last_generated_date)
-
-    def generate_code(self):
-        return random.randint(*self.code_range)
-
-    def is_expired(self):
-        return self.last_generated_date < timezone.now() - self.expiry_duration
-
-    def check_reached_limitation_number(self):
-        return self.produced_count >= self.limit_number
-
-    def check_reached_limitation_time(self):
-        return self.last_generated_date > timezone.now() - self.min_regeneration_interval
-
-    def has_regenerate_permission(self):
-        return (
-                not self.check_reached_limitation_number() and
-                not self.check_reached_limitation_time()
-        )
-
-    def regenerate(self):
-        self.code = self.generate_code()
-        self.is_used = False
-        self.last_generated_date = timezone.now()
-        self.save()
-
-    def get_expiration_date_time(self):
-        return self.last_generated_date + self.expiry_duration
-
-    def send_via_sms(self):
-        sms_send(self.identity, self.code)
-
-    @classmethod
-    def get_valid_code(cls, identity, code, raise_exception=True):
-        try:
-            verification_code = cls.objects.get(identity=identity, _code=code)
-        except cls.DoesNotExist:
-            if raise_exception:
-                raise exc.VerificationCodeIsNotValidException
-            return False
-
-        if verification_code.is_used:
-            if raise_exception:
-                raise exc.VerificationCodeAlreadyUsedException
-            return False
-
-        if verification_code.is_expired():
-            if raise_exception:
-                raise exc.VerificationCodeIsExpiredException
-            return False
-
-        return verification_code
-
-    class Meta:
-        abstract = True
-
-
-class ActivationCode(BaseVerificationCode):
-    """ActivationCode for user registration"""
-    sms_message = 'لطفا جهت ورود به «هم‌كلاسي» از كد {} استفاده نماييد.'
-
-    class Meta:
-        db_table = 'user_activation_code'
-
-    def is_valid(self, code, raise_exception=True):
-        if self.get_expiration_date_time() < timezone.now():
-            raise exc.VerificationCodeIsExpiredException
-
-        if str(self.code) != code:
-            if raise_exception:
-                raise exc.VerificationCodeIsNotValidException
-            return False
-        return True
-
-
-class MobileResetCode(BaseVerificationCode):
-    """MobileResetCode for user mobile rest """
-    sms_message = 'کد جدید شما: {}'
-
-    class Meta:
-        db_table = 'user_mobile_reset_code'
-
-
-class UserInvitations(models.Model):
-    """User Invitations Table"""
-    inviter = models.ForeignKey(User)
-    invited_mobile = models.CharField(
-        "registered mobile number",
-        unique=True,
-        db_index=True,
-        max_length=12,
-        validators=[validators.MinLengthValidator(12)],
-    )
-    # is_active = models.BooleanField(default=True)
-    create_date = models.DateTimeField(_('create date'), default=timezone.now)
-
-    def apply_score(self):
-        # if self.is_active:
-
-        with transaction.atomic():
-            locked_inviter = User.objects.select_for_update().get(id=self.inviter_id)
-            locked_inviter.score += INVITER_SCORE_INC
-            locked_inviter.save()
-
-        User.objects.filter(username=self.invited_mobile).update(score=INVITED_USER_SCORE_INC)
-
-        # TODO : send notification to inviter.
-
-        self.delete()
-        # self.is_active = False
-        # self.save()
-
-    @classmethod
-    def create(cls, user, mobile_number):
-        if User.objects.filter(mobile=mobile_number).exists():
-            raise exc.MobileAlreadyTakenException
-
-        if cls.objects.filter(invited_mobile=mobile_number).exists():
-            raise exc.MobileAlreadyTakenException
-
-        user_invitations = cls(
-            inviter=user,
-            invited_mobile=mobile_number
-        )
-        user_invitations.save()
-
-        return user_invitations
