@@ -70,6 +70,9 @@ class Command(BaseCommand):
                                 if post.type == 'A':
                                     student.new_announcement_count_for_mother += 1
                         student.save()
+                    else:
+                        student.new_story_count_for_mother += klass.posts.filter(type='S').count()
+                        student.new_announcement_count_for_mother += klass.posts.filter(type='A').count()
 
                     father = student.father
                     if father:
@@ -80,6 +83,9 @@ class Command(BaseCommand):
                                 if post.type == 'A':
                                     student.new_announcement_count_for_father += 1
                         student.save()
+                    else:
+                        student.new_story_count_for_father += klass.posts.filter(type='S').count()
+                        student.new_announcement_count_for_father += klass.posts.filter(type='A').count()
             print("- Reset unread-counts for student's new posts")
 
             # reset unread-counts for contents
