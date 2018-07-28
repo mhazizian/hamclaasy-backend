@@ -119,7 +119,7 @@ class ParentJoinClassByChildId(APIView):
         membership.update_join_date()
 
         return Response(
-            data=BaseUserSerializer(instance=membership.student).data,
+            data=BaseUserSerializer(instance=child).data,
             status=status.HTTP_200_OK
         )
 
