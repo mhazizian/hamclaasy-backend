@@ -301,3 +301,8 @@ class StudentAlreadyHasFatherException(AppException):
     message = "این دانش‌آموز دارای پدر هست و امکان ویرایش شماره موبایل پدر وجود ندارد"
     status = 400
 
+
+class InvalidRecapthcaException(AppException):
+    code = 1057
+    message = "اطلاعات وارد شده برای recaptcha معتبر نمیباشد"
+    status = 403
