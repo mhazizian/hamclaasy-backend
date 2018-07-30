@@ -37,6 +37,7 @@ from apps.core.serializers import FAQSerializer, LogoutSerializer
 from apps.file.models import File
 from apps.notification.models import delete_device_by_id
 from apps.user.permissions import has_class_permission, ConversationPermission
+from apps.user.serializers import UserSerializer
 from hamclassy.settings import LOGOUT_REDIRECT_URL
 from utils.aes_cipher import decrypt, encrypt
 
@@ -192,14 +193,16 @@ class InitialView(APIView):
         update_last_login(None, user)
 
         response = {
-            'id': user.id,
-            'first_name': user.first_name,
-            'last_name': user.last_name,
-            'gender': user.gender,
-            'image_link': user.image_link,
-            'is_teacher': user.is_teacher,
-            'is_parent': user.is_parent,
-            'user_guide_seen_state': user.user_guide_seen_state,
+            # 'id': user.id,
+            # 'first_name': user.first_name,
+            # 'last_name': user.last_name,
+            # 'gender': user.gender,
+            # 'image_link': user.image_link,
+            # 'is_teacher': user.is_teacher,
+            # 'is_parent': user.is_parent,
+            # 'user_guide_seen_state': user.user_guide_seen_state,
+            
+            'user': UserSerializer(instance=user).data,
 
             'android_force_update': settings.ANDROID_FORCE_UPDATE,
             'android_min_valid_version': settings.ANDROID_MIN_VALID_VERSION,
