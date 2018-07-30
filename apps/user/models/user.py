@@ -161,6 +161,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     new_content_count = models.PositiveSmallIntegerField(default=0)
 
     user_guide_seen_state = JSONField(default=get_default_user_guide_state)
+    has_rated_in_bazaar = models.BooleanField(default=False)
 
     objects = UserManager()
 

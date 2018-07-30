@@ -111,9 +111,9 @@ class UserSerializer(BaseUserSerializer):
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
             'mobile', 'is_teacher', 'is_parent', 'image_uuid', 'is_busy',
-            'user_guide_seen_state', 'new_content_count'
+            'user_guide_seen_state', 'new_content_count', 'has_rated_in_bazaar', 'invite_link'
         )
-        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', 'new_content_count')
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', 'new_content_count', 'invite_link')
 
 
 class ProfileSerializer(BaseUserSerializer):
