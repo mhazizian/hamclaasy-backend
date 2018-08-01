@@ -37,7 +37,8 @@ class BanAccessToModel(models.Model):
         self.ban_access_wrong_attempts += 1
         if (self.ban_access_wrong_attempts > 1) and self.ban_access_wrong_attempts % 5 == 0:
             ban_gap = BAN_UNTIL_DATE_GAPS[min(self.ban_access_wrong_attempts, 35)]
-            self.ban_access_ban_until_date += timedelta(seconds=ban_gap)
+
+            self.ban_access_ban_until_date = timezone.now() + timedelta(seconds=ban_gap)
 
         self.save()
 
