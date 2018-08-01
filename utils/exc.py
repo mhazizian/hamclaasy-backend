@@ -312,4 +312,3 @@ class TooManyAttemptsException(AppException):
     code = 1058
     message = "تعداد تلاش های ناموفق شما زیاد هست، لطفا بعدا مجددا تلاش کنید"
     status = 403
-   
