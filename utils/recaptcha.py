@@ -1,10 +1,17 @@
 import requests
+from django import forms
 from django.conf import settings
+from rest_framework import serializers
 
 from utils import exc
 
 
 def validate_google_recapcha(recaptcha_response, raise_exception=True):
+    if not recaptcha_response:
+        if raise_exception:
+            raise exc.InvalidRecapthcaException
+        return False
+
     data = {
         'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
         'response': recaptcha_response
@@ -18,3 +25,7 @@ def validate_google_recapcha(recaptcha_response, raise_exception=True):
         if raise_exception:
             raise exc.InvalidRecapthcaException
         return False
+
+
+class GoogleRecaptchaSerializer(serializers.Serializer):
+    recaptcha_response = serializers.CharField()
