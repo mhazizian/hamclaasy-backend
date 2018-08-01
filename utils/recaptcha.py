@@ -1,5 +1,4 @@
 import requests
-from django import forms
 from django.conf import settings
 from rest_framework import serializers
 

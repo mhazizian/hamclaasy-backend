@@ -2,8 +2,6 @@ import json
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
-from django.contrib.auth.views import deprecate_current_app
-from django.http import JsonResponse, HttpResponse
 
 from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
 
@@ -12,7 +10,7 @@ from django.conf import settings
 from django.utils.translation import ugettext_lazy as _
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth import login, logout, REDIRECT_FIELD_NAME
+from django.contrib.auth import login, logout
 from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response, render
 from django.template.context_processors import csrf
@@ -28,7 +26,6 @@ from oauthlib.oauth2.rfc6749.tokens import random_token_generator
 from urllib import parse
 
 from rest_framework import status, permissions, generics
-from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -193,15 +190,16 @@ class InitialView(APIView):
         update_last_login(None, user)
 
         response = {
-            # 'id': user.id,
-            # 'first_name': user.first_name,
-            # 'last_name': user.last_name,
-            # 'gender': user.gender,
-            # 'image_link': user.image_link,
-            # 'is_teacher': user.is_teacher,
-            # 'is_parent': user.is_parent,
-            # 'user_guide_seen_state': user.user_guide_seen_state,
-            
+            # TODO : remove following fields after a while
+            'id': user.id,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'gender': user.gender,
+            'image_link': user.image_link,
+            'is_teacher': user.is_teacher,
+            'is_parent': user.is_parent,
+            'user_guide_seen_state': user.user_guide_seen_state,
+
             'user': UserSerializer(instance=user).data,
 
             'android_force_update': settings.ANDROID_FORCE_UPDATE,
