@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from apps.user.managers import normalize_mobile
 from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
+from utils.exc import AppException
 from utils.recaptcha import validate_google_recapcha
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
@@ -70,40 +71,25 @@ class ValidateMobileActivationCodeView(GenericAPIView):
     permission_classes = (permissions.AllowAny,)
     serializer_class = ValidateMobileActivationCodeSerializer
 
-    def validate_mobile_number(self, serializer):
-        response = dict(is_valid=False)
-
-        activation_code = ActivationCode.get_valid_code(
-            identity=normalize_mobile(serializer.validated_data['mobile']),
-            code=serializer.validated_data['activation_code'],
-            raise_exception=True
-        )
-        if activation_code:
-            response['is_valid'] = True
-
-        return response
-
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer_class()(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        response = self.validate_mobile_number(serializer)
-        return Response(data=response, status=status.HTTP_200_OK)
+        try:
+            activation_code = ActivationCode.objects.get(identity=normalize_mobile(serializer.validated_data['mobile']))
+        except ActivationCode.DoesNotExist:
+            raise exc.VerificationCodeIsNotValidException
 
+        activation_code.has_access(raise_exception=True)
 
-class ValidateMobileActivationCodeWithRecapthaView(ValidateMobileActivationCodeView):
-    serializer_class = ValidateMobileActivationCodeWithRecapthaSerializer
+        try:
+            activation_code.is_valid(raise_exception=True)
+        except AppException as exception:
+            activation_code.access_denied()
+            raise exception
 
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer_class()(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        recaptcha_response = serializer.validated_data['recaptcha_response']
-        validate_google_recapcha(recaptcha_response=recaptcha_response)
-
-        response = self.validate_mobile_number(serializer)
-        return Response(data=response, status=status.HTTP_200_OK)
-
+        activation_code.access_approved()
+        return Response(data=dict(is_valid=True), status=status.HTTP_200_OK)
 
 
 class SignUpView(generics.CreateAPIView):

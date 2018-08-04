@@ -5,6 +5,7 @@ from django.db import models
 from django.utils import timezone
 from django.core import validators
 
+from apps.core.models import BanAccessToModel
 from utils import exc
 from utils.common import get_random_5_digit
 from utils.sms import sms_send
@@ -75,8 +76,11 @@ class BaseVerificationCode(models.Model):
     def send_via_sms(self):
         sms_send(self.identity, self.code)
 
-    def validate_code(self, code, raise_exception=True):
-        if code != self._code:
+    def is_valid(self, code, raise_exception=True):
+        if self.is_expired():
+            raise exc.VerificationCodeIsExpiredException
+
+        if str(self.code) != code:
             if raise_exception:
                 raise exc.VerificationCodeIsNotValidException
             return False
@@ -86,50 +90,42 @@ class BaseVerificationCode(models.Model):
                 raise exc.VerificationCodeAlreadyUsedException
             return False
 
-        if self.is_expired():
-            if raise_exception:
-                raise exc.VerificationCodeIsExpiredException
-            return False
-
         return True
 
     @classmethod
     def get_valid_code(cls, identity, code, raise_exception=True):
         try:
-            verification_code = cls.objects.get(identity=identity)
+            verification_code = cls.objects.get(identity=identity, _code=code)
         except cls.DoesNotExist:
             if raise_exception:
                 raise exc.VerificationCodeIsNotValidException
             return False
 
-        if verification_code.validate_code(code=code, raise_exception=raise_exception):
-            return verification_code
-        else:
+        if verification_code.is_used:
+            if raise_exception:
+                raise exc.VerificationCodeAlreadyUsedException
             return False
+
+        if verification_code.is_expired():
+            if raise_exception:
+                raise exc.VerificationCodeIsExpiredException
+            return False
+
+        return verification_code
 
     class Meta:
         abstract = True
 
 
-class ActivationCode(BaseVerificationCode):
+class ActivationCode(BaseVerificationCode, BanAccessToModel):
     """ActivationCode for user registration"""
     sms_message = 'لطفا جهت ورود به «هم‌كلاسي» از كد {} استفاده نماييد.'
 
     class Meta:
         db_table = 'user_activation_code'
 
-    def is_valid(self, code, raise_exception=True):
-        if self.get_expiration_date_time() < timezone.now():
-            raise exc.VerificationCodeIsExpiredException
 
-        if str(self.code) != code:
-            if raise_exception:
-                raise exc.VerificationCodeIsNotValidException
-            return False
-        return True
-
-
-class MobileResetCode(BaseVerificationCode):
+class MobileResetCode(BaseVerificationCode, BanAccessToModel):
     """MobileResetCode for user mobile rest """
     sms_message = 'کد جدید شما: {}'
 
