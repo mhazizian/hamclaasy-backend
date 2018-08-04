@@ -2,5 +2,5 @@ from .teacher_view import TeacherClassList, TeacherClassDetail, ClassMembershipR
     CreateStudentView, StudentDetail, TeacherClassUnreadCount
 from .student_view import StudentClassList, StudentClassDetail, StudentJoinClassRequest
 from .parent_view import ParentClassList, ParentClassDetail, InviteCodeInfo, ParentJoinClassByChildInfo, \
-    ParentJoinClassByChildId, InviteCodeInfoWithRecaptcha
+    ParentJoinClassByChildId, InviteCodeInfoWithRecaptcha, InviteCodeInfoWithOAuth
 from .class_view import ClassDetailPerStudent, ClassGrades
