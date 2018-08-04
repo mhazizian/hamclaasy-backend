@@ -22,25 +22,21 @@ urlpatterns = [
 
     url(r'^change-password/$', views.ChangePasswordView.as_view(), name='change_password'),
 
-
     # User info
     url(r'^self/$', views.SelfView.as_view(), name='self'),
 
     url(r'^profile/$', views.ProfileView.as_view(), name='profile'),
-
 
     # Parent
     url(r'^parent/childes/$', views.ChildesView.as_view(), name='childs'),
 
     url(r'^parent/childes/(?P<child_id>[0-9]+)/$', views.ChildesDetail.as_view(), name='specific_child'),
 
-
     # Unread counts
     url(r'^unread-count/$', views.UnreadCountView.as_view(), name='unread_count'),
 
     url(r'^parent/childes/(?P<child_id>[0-9]+)/unread-count/$', views.ChildUnreadCountView.as_view(),
         name='specific_childs_unread_count'),
-
 
     url(r'^user-guide/$', views.UserGuideModifieView.as_view(), name='user_guide'),
     url(r'^basic-info/$', views.UserInfoView.as_view(), name='basic_info'),
