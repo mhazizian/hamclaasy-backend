@@ -306,3 +306,9 @@ class InvalidRecapthcaException(AppException):
     code = 1057
     message = "اطلاعات وارد شده برای recaptcha معتبر نمیباشد"
     status = 403
+
+
+class TooManyAttemptsException(AppException):
+    code = 1058
+    message = "تعداد تلاش های ناموفق شما زیاد هست، لطفا بعدا مجددا تلاش کنید"
+    status = 403

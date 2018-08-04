@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.contrib.postgres.fields import JSONField
 
+from apps.core.models import BanAccessToModel
 from apps.file import public_files
 from apps.file.models import File
 from apps.klass.signals import student_info_updated, parent_joined_classes
@@ -63,7 +64,7 @@ def gen_user_friend_invite_code():
             return invite_code
 
 
-class User(PermissionsMixin, AbstractBaseUser):
+class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     username_validator = UnicodeUsernameValidator()
 
     username = models.CharField(

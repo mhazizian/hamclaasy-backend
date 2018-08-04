@@ -25,15 +25,23 @@ class AuthBackend(object):
         except User.DoesNotExist:
             return AnonymousUser
 
+        user.has_access(raise_exception=True)
+
         if user.has_new_password:
             hashed_pass = hash_password(user.create_date, password)
             if user.password.encode() == hashed_pass and self.user_can_authenticate(user):
+                user.access_approved()
                 return user
+
+            user.access_denied()
             return AnonymousUser
         else:
             if user.password == hashlib.md5(password).hexdigest():
                 user._update_password(password)
+                user.access_approved()
                 return user
+
+            user.access_denied()
             return AnonymousUser
 
     def user_can_authenticate(self, user):

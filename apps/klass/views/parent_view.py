@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from apps.user.merge_utility import merge_students
 from apps.user.serializers import ChildSerializer, BaseUserSerializer
 from utils import exc
+from utils.recaptcha import validate_google_recapcha, GoogleRecaptchaSerializer
 from ..serializers import JoinClassSerializer, ParentClassSerializer, ClassInviteCodeSerializer, \
     ParentJoinClassSerializer, ParentJoinClassByIdSerializer
 from apps.user.permissions import ParentPermission, ClassParentPermission
@@ -63,6 +64,35 @@ class InviteCodeInfo(generics.RetrieveAPIView):
             raise exc.InviteCodeExpiredException
 
         return obj
+
+
+class InviteCodeInfoWithRecaptcha(APIView):
+    """
+    API endpoint for get reset password code via mobile
+    """
+    permission_classes = (AllowAny,)
+    serializer_class = GoogleRecaptchaSerializer
+
+    def post(self, request, invite_code, format=None):
+        serializer = GoogleRecaptchaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        print("here")
+
+        recaptcha_response = serializer.validated_data['recaptcha_response']
+        validate_google_recapcha(recaptcha_response=recaptcha_response)
+        try:
+            obj = ClassStudentMembership.objects.get(invite_code=invite_code)
+        except ClassStudentMembership.DoesNotExist:
+            raise exc.InvalidInviteCodeException
+
+        if obj.mother and obj.father:
+            raise exc.InviteCodeExpiredException
+
+        return Response(
+            data=ClassInviteCodeSerializer(instance=obj).data,
+            status=status.HTTP_200_OK
+        )
 
 
 class ParentJoinClassByChildInfo(APIView):
