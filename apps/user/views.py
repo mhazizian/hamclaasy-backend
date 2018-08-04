@@ -12,10 +12,12 @@ from rest_framework.views import APIView
 from apps.user.managers import normalize_mobile
 from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
+from utils.exc import AppException
+from utils.recaptcha import validate_google_recapcha
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
     ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer, \
-    ValidateMobileActivationCodeSerializer
+    ValidateMobileActivationCodeSerializer, ValidateMobileActivationCodeWithRecapthaSerializer
 from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
 from utils import exc
@@ -75,7 +77,6 @@ class ValidateMobileActivationCodeView(GenericAPIView):
 
         response = dict(is_valid=False)
 
-        # TODO : implement security this API
         activation_code = ActivationCode.get_valid_code(
             identity=normalize_mobile(serializer.validated_data['mobile']),
             code=serializer.validated_data['activation_code'],

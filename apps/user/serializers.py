@@ -7,6 +7,7 @@ from apps.file.models import File
 from apps.user.models import User
 from apps.user.signals import new_user
 from utils import exc
+from utils.recaptcha import GoogleRecaptchaSerializer
 
 
 class BaseUserSerializer(serializers.ModelSerializer):
@@ -207,3 +208,8 @@ class UserIdSerializer(serializers.Serializer):
 class ValidateMobileActivationCodeSerializer(serializers.Serializer):
     mobile = serializers.CharField(write_only=True)
     activation_code = serializers.CharField(write_only=True)
+
+
+class ValidateMobileActivationCodeWithRecapthaSerializer(GoogleRecaptchaSerializer,
+                                                         ValidateMobileActivationCodeSerializer):
+    pass

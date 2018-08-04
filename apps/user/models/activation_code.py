@@ -5,12 +5,14 @@ from django.db import models
 from django.utils import timezone
 from django.core import validators
 
+from apps.core.models import BanAccessToModel
 from utils import exc
 from utils.common import get_random_5_digit
+from utils.exc import AppException
 from utils.sms import sms_send
 
 
-class BaseVerificationCode(models.Model):
+class BaseVerificationCode(BanAccessToModel):
     """Base Verification Code"""
 
     code_range = (10000, 99999)
@@ -75,26 +77,45 @@ class BaseVerificationCode(models.Model):
     def send_via_sms(self):
         sms_send(self.identity, self.code)
 
+    def is_valid(self, code, raise_exception=True):
+        if self.is_expired():
+            raise exc.VerificationCodeIsExpiredException
+
+        if str(self.code) != code:
+            if raise_exception:
+                raise exc.VerificationCodeIsNotValidException
+            return False
+
+        if self.is_used:
+            if raise_exception:
+                raise exc.VerificationCodeAlreadyUsedException
+            return False
+
+        return True
+
     @classmethod
     def get_valid_code(cls, identity, code, raise_exception=True):
         try:
-            verification_code = cls.objects.get(identity=identity, _code=code)
+            verification_code = cls.objects.get(identity=identity)
         except cls.DoesNotExist:
             if raise_exception:
                 raise exc.VerificationCodeIsNotValidException
             return False
 
-        if verification_code.is_used:
-            if raise_exception:
-                raise exc.VerificationCodeAlreadyUsedException
+        if not verification_code.has_access(raise_exception=raise_exception):
             return False
 
-        if verification_code.is_expired():
-            if raise_exception:
-                raise exc.VerificationCodeIsExpiredException
-            return False
+        try:
+            if verification_code.is_valid(code=code, raise_exception=raise_exception):
+                verification_code.access_approved()
+                return verification_code
 
-        return verification_code
+        except AppException as exception:
+            verification_code.access_denied()
+            raise exception
+
+        verification_code.access_denied()
+        return False
 
     class Meta:
         abstract = True
@@ -106,16 +127,6 @@ class ActivationCode(BaseVerificationCode):
 
     class Meta:
         db_table = 'user_activation_code'
-
-    def is_valid(self, code, raise_exception=True):
-        if self.get_expiration_date_time() < timezone.now():
-            raise exc.VerificationCodeIsExpiredException
-
-        if str(self.code) != code:
-            if raise_exception:
-                raise exc.VerificationCodeIsNotValidException
-            return False
-        return True
 
 
 class MobileResetCode(BaseVerificationCode):

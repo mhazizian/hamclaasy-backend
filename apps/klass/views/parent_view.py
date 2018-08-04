@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from apps.user.merge_utility import merge_students
 from apps.user.serializers import ChildSerializer, BaseUserSerializer
 from utils import exc
+from utils.oath_android_validator import OauthAppSerializer, validate_oath_for_android
 from utils.recaptcha import validate_google_recapcha, GoogleRecaptchaSerializer
 from ..serializers import JoinClassSerializer, ParentClassSerializer, ClassInviteCodeSerializer, \
     ParentJoinClassSerializer, ParentJoinClassByIdSerializer
@@ -66,21 +67,10 @@ class InviteCodeInfo(generics.RetrieveAPIView):
         return obj
 
 
-class InviteCodeInfoWithRecaptcha(APIView):
-    """
-    API endpoint for get reset password code via mobile
-    """
+class InviteCodeInfoBaseView(GenericAPIView):
     permission_classes = (AllowAny,)
-    serializer_class = GoogleRecaptchaSerializer
 
-    def post(self, request, invite_code, format=None):
-        serializer = GoogleRecaptchaSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        print("here")
-
-        recaptcha_response = serializer.validated_data['recaptcha_response']
-        validate_google_recapcha(recaptcha_response=recaptcha_response)
+    def get_invite_code_info(self, invite_code):
         try:
             obj = ClassStudentMembership.objects.get(invite_code=invite_code)
         except ClassStudentMembership.DoesNotExist:
@@ -93,6 +83,44 @@ class InviteCodeInfoWithRecaptcha(APIView):
             data=ClassInviteCodeSerializer(instance=obj).data,
             status=status.HTTP_200_OK
         )
+
+
+class InviteCodeInfoWithRecaptcha(InviteCodeInfoBaseView):
+    """
+    API endpoint for get invite_code information , validate request using google Recaptcha
+    """
+    permission_classes = (AllowAny,)
+    serializer_class = GoogleRecaptchaSerializer
+
+    def post(self, request, invite_code, format=None):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        recaptcha_response = serializer.validated_data['recaptcha_response']
+        validate_google_recapcha(recaptcha_response=recaptcha_response)
+
+        res = self.get_invite_code_info(invite_code)
+        return res
+
+
+class InviteCodeInfoWithOAuth(InviteCodeInfoBaseView):
+    """
+    API endpoint for get invite_code information , validate request using OAuth applications
+    """
+    permission_classes = (AllowAny,)
+    serializer_class = OauthAppSerializer
+
+    def post(self, request, invite_code, format=None):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        validate_oath_for_android(
+            client_id=serializer.validated_data['client_id'],
+            client_secret=serializer.validated_data['client_secret']
+        )
+
+        res = self.get_invite_code_info(invite_code)
+        return res
 
 
 class ParentJoinClassByChildInfo(APIView):
