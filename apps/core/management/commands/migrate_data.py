@@ -29,9 +29,19 @@ class Command(BaseCommand):
 
                 student.save()
 
+        print("- Migrate User table Successful")
+
     def migrate_conversation_model(self):
         with transaction.atomic():
+            Message.objects.filter(text=None).delete()
+            Message.objects.filter(text='').delete()
+            num = 1
+
+            print('migrating conversations, number of conversations to be migrated: {}'.format(
+                Conversation.objects.filter(klass=None).count()))
+
             for conversation in Conversation.objects.filter(klass=None):
+
                 teacher_classes = conversation.teacher.owned_classes.all()
                 parent_classes = get_parent_classes(conversation.parent)
 
@@ -47,8 +57,16 @@ class Command(BaseCommand):
                                 conversation=new_conversation,
                                 text=message.text,
                                 sender=message.sender,
-                                create_date=message.create_date
+                                create_date=message.create_date,
+                                send_notification=False,
+                                announce_new_message=False
                             )
+
+                if num % 100 == 0:
+                    print('number of migrated conversation : {}'.format(num))
+                num += 1
+
+        print("- Migrate Conversation and Message table Successful")
 
     def handle(self, *args, **options):
         self.migrate_user_model()
