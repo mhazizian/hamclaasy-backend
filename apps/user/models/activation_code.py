@@ -75,26 +75,37 @@ class BaseVerificationCode(models.Model):
     def send_via_sms(self):
         sms_send(self.identity, self.code)
 
+    def validate_code(self, code, raise_exception=True):
+        if code != self._code:
+            if raise_exception:
+                raise exc.VerificationCodeIsNotValidException
+            return False
+
+        if self.is_used:
+            if raise_exception:
+                raise exc.VerificationCodeAlreadyUsedException
+            return False
+
+        if self.is_expired():
+            if raise_exception:
+                raise exc.VerificationCodeIsExpiredException
+            return False
+
+        return True
+
     @classmethod
     def get_valid_code(cls, identity, code, raise_exception=True):
         try:
-            verification_code = cls.objects.get(identity=identity, _code=code)
+            verification_code = cls.objects.get(identity=identity)
         except cls.DoesNotExist:
             if raise_exception:
                 raise exc.VerificationCodeIsNotValidException
             return False
 
-        if verification_code.is_used:
-            if raise_exception:
-                raise exc.VerificationCodeAlreadyUsedException
+        if verification_code.validate_code(code=code, raise_exception=raise_exception):
+            return verification_code
+        else:
             return False
-
-        if verification_code.is_expired():
-            if raise_exception:
-                raise exc.VerificationCodeIsExpiredException
-            return False
-
-        return verification_code
 
     class Meta:
         abstract = True
