@@ -12,10 +12,11 @@ from rest_framework.views import APIView
 from apps.user.managers import normalize_mobile
 from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
+from utils.recaptcha import validate_google_recapcha
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
     ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer, \
-    ValidateMobileActivationCodeSerializer
+    ValidateMobileActivationCodeSerializer, ValidateMobileActivationCodeWithRecapthaSerializer
 from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
 from utils import exc
@@ -69,13 +70,9 @@ class ValidateMobileActivationCodeView(GenericAPIView):
     permission_classes = (permissions.AllowAny,)
     serializer_class = ValidateMobileActivationCodeSerializer
 
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer_class()(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
+    def validate_mobile_number(self, serializer):
         response = dict(is_valid=False)
 
-        # TODO : implement security this API
         activation_code = ActivationCode.get_valid_code(
             identity=normalize_mobile(serializer.validated_data['mobile']),
             code=serializer.validated_data['activation_code'],
@@ -84,7 +81,29 @@ class ValidateMobileActivationCodeView(GenericAPIView):
         if activation_code:
             response['is_valid'] = True
 
+        return response
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response = self.validate_mobile_number(serializer)
         return Response(data=response, status=status.HTTP_200_OK)
+
+
+class ValidateMobileActivationCodeWithRecapthaView(ValidateMobileActivationCodeView):
+    serializer_class = ValidateMobileActivationCodeWithRecapthaSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        recaptcha_response = serializer.validated_data['recaptcha_response']
+        validate_google_recapcha(recaptcha_response=recaptcha_response)
+
+        response = self.validate_mobile_number(serializer)
+        return Response(data=response, status=status.HTTP_200_OK)
+
 
 
 class SignUpView(generics.CreateAPIView):

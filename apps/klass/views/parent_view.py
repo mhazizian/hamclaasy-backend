@@ -77,8 +77,6 @@ class InviteCodeInfoWithRecaptcha(APIView):
         serializer = GoogleRecaptchaSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        print("here")
-
         recaptcha_response = serializer.validated_data['recaptcha_response']
         validate_google_recapcha(recaptcha_response=recaptcha_response)
         try:
