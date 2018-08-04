@@ -16,7 +16,8 @@ def get_empty_dic():
 class MessageManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, sender, conversation, text=None, send_notification=True, **extra_fields):
+    def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True,
+               **extra_fields):
         if (not text) or text == '':
             raise exc.CreateMessageNoDataException
 
@@ -33,7 +34,7 @@ class MessageManager(models.Manager):
         if send_notification:
             message.send_notification()
 
-        if sender:
+        if sender and announce_new_message:
             announce_new_message_to_members(conversation_id=conversation.id, sender_id=sender.id)
 
         return message
@@ -234,7 +235,7 @@ class Message(models.Model):
         student_parents_id = self.conversation.student.get_parents_id()
         teacher_receivers = self.conversation.members.all().exclude(id__in=student_parents_id)
         parent_receivers = self.conversation.members.filter(id__in=student_parents_id)
-        
+
         if self.sender:
             teacher_receivers.exclude(id=self.sender_id)
             parent_receivers.exclude(id=self.sender_id)
