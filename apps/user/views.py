@@ -75,21 +75,17 @@ class ValidateMobileActivationCodeView(GenericAPIView):
         serializer = self.get_serializer_class()(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        try:
-            activation_code = ActivationCode.objects.get(identity=normalize_mobile(serializer.validated_data['mobile']))
-        except ActivationCode.DoesNotExist:
-            raise exc.VerificationCodeIsNotValidException
+        response = dict(is_valid=False)
 
-        activation_code.has_access(raise_exception=True)
+        activation_code = ActivationCode.get_valid_code(
+            identity=normalize_mobile(serializer.validated_data['mobile']),
+            code=serializer.validated_data['activation_code'],
+            raise_exception=True
+        )
+        if activation_code:
+            response['is_valid'] = True
 
-        try:
-            activation_code.is_valid(raise_exception=True)
-        except AppException as exception:
-            activation_code.access_denied()
-            raise exception
-
-        activation_code.access_approved()
-        return Response(data=dict(is_valid=True), status=status.HTTP_200_OK)
+        return Response(data=response, status=status.HTTP_200_OK)
 
 
 class SignUpView(generics.CreateAPIView):
