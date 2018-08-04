@@ -99,7 +99,7 @@ class InviteCodeInfoWithRecaptcha(InviteCodeInfoBaseView):
         recaptcha_response = serializer.validated_data['recaptcha_response']
         validate_google_recapcha(recaptcha_response=recaptcha_response)
 
-        res = self.get_invite_code_info()
+        res = self.get_invite_code_info(invite_code)
         return res
 
 
