@@ -38,11 +38,13 @@ class TeacherClassSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'title', 'school_name', 'description', 'grade', 'create_date',
             'gender', 'students_count', 'pending_students_count',
-            'image_link', 'image_uuid', 'grade_caption', 'new_message_count'
+            'image_link', 'image_uuid', 'grade_caption', 'new_message_count', 'banner_link',
+            'banner_uuid',
         )
         read_only_fields = (
             'id', 'owner', 'create_date', 'students_count', 'pending_students_count',
-            'image_link', 'grade_caption', 'new_message_count'
+            'image_link', 'grade_caption', 'new_message_count', 'banner_link',
+            'banner_uuid',
         )
 
 
