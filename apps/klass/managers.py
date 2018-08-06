@@ -4,7 +4,7 @@ from django.db import models
 from apps.badge.models import Badge
 from apps.conversation.models import Conversation
 from apps.file.models import File
-from apps.file.public_files import student_avatars_male_grayscale, student_avatars_female_grayscale
+from apps.file.public_files import student_avatars_male_grayscale, student_avatars_female_grayscale, class_banner_category
 from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.user.models import User
 from utils import exc
@@ -14,7 +14,7 @@ from utils.common import normalize_mobile
 class ClassManager(models.Manager):
     use_in_migrations = False
 
-    def _create_class(self, school_name, title, owner, gender, image, description=None, **extra_fields):
+    def _create_class(self, school_name, title, owner, gender, image, banner, description=None, **extra_fields):
         if (not title) and (not school_name):
             raise exc.CreateClassNoDataException
 
@@ -24,6 +24,7 @@ class ClassManager(models.Manager):
             gender=gender,
             owner=owner,
             image=image,
+            banner=banner,
             description=description,
             **extra_fields,
         )
@@ -31,13 +32,20 @@ class ClassManager(models.Manager):
         Badge.init_klass(klass)
         return klass
 
-    def create(self, owner, gender, image_uuid, description=None, school_name=None, title=None, **extra_fields):
+    def create(self, owner, gender, image_uuid,  description=None, school_name=None, title=None, **extra_fields):
+        if extra_fields.get('is_test_class', False):
+            banner_uuid = class_banner_category['Ex']['uuid']
+        else:
+            banner_uuid = class_banner_category[gender]['uuid']
+
         try:
             image = File.objects.get(uuid=image_uuid)
+            banner = File.objects.get(uuid=banner_uuid)
         except File.DoesNotExist:
             raise exc.FileNotFoundException
 
-        return self._create_class(school_name, title, owner, gender, image, description, **extra_fields)
+
+        return self._create_class(school_name, title, owner, gender, image, banner, description, **extra_fields)
 
 
 class ClassStudentMembershipManager(models.Manager):
