@@ -47,12 +47,7 @@ class Command(BaseCommand):
             user.save()
         print('- All invalid friends invite_code were fixed.')
 
-    def handle(self, *args, **options):
-
-        self.fix_invalid_invite_code()
-        self.fix_unset_student_data_inside_class()
-        self.fix_unset_friends_invite_code()
-
+    def fix_unset_class_banner(self):
         for klass in Class.objects.all().filter(banner=None):
             if klass.is_test_class:
                 banner_uuid = random.choice(public_files.class_banner_category['Ex'])['uuid']
@@ -65,5 +60,12 @@ class Command(BaseCommand):
                 raise exc.FileNotFoundException
 
             klass.banner = banner
+            klass.save()
 
         print('- All classes without banner are fixed.')
+
+    def handle(self, *args, **options):
+        self.fix_invalid_invite_code()
+        self.fix_unset_student_data_inside_class()
+        self.fix_unset_friends_invite_code()
+        self.fix_unset_class_banner()
