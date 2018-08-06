@@ -77,6 +77,9 @@ class ConversationMembersManager(models.Manager):
     use_in_migrations = False
 
     def create(self, conversation, user, create_join_message=True,**extra_fields):
+        if self.filter(conversation=conversation, user=user).exists():
+            return
+
         if create_join_message:
             Message.objects.create(
                 conversation=conversation,
