@@ -95,19 +95,19 @@ class MessageAdmin(admin.ModelAdmin):
     list_display = ('conversation', 'text', 'create_date', 'sender')
 
     readonly_fields = (
-        'conversation_detail', 'id', 'writer', 'file_link'
+        'conversation_detail', 'id', 'writer'
     )
 
     fieldsets = (
         (None, {
             'fields': (
-                'text', 'create_date', 'conversation_detail', 'writer', 'file_link'
+                'text', 'create_date', 'conversation_detail', 'writer'
             )
         }),
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'sender', 'file', 'conversation', 'id'
+                'sender', 'conversation', 'id'
             ),
         }),
     )
@@ -125,15 +125,6 @@ class MessageAdmin(admin.ModelAdmin):
                 obj.sender.last_name,
 
             )
-        )
-
-    def file_link(self, obj):
-        if not obj.file:
-            return 'بدون پرونده'
-        return format_html(
-            '<a href="{}">{}</a>',
-            obj.file.link,
-            obj.file.orig_name
         )
 
     def conversation_detail(self, obj):
