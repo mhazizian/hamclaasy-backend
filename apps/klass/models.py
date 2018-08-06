@@ -79,7 +79,8 @@ class Class(models.Model):
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     description = models.CharField(_('class description'), max_length=500, null=True, default=None)
 
-    image = models.ForeignKey(File, null=True)
+    image = models.ForeignKey(File, null=True, related_name='+')
+    banner = models.ForeignKey(File, null=True, related_name='+')
 
     owner = models.ForeignKey(
         User,
@@ -129,6 +130,10 @@ class Class(models.Model):
     @property
     def image_link(self):
         return self.image.link
+
+    @property
+    def banner_link(self):
+        return self.banner.link
 
     @property
     def parents_list(self):
