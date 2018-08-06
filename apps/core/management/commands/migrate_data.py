@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.conversation.models import Conversation, Message
+from apps.conversation.models import Conversation, Message, ConversationMembers
 from apps.user.models import User
 
 
@@ -50,8 +50,36 @@ class Command(BaseCommand):
                         new_conversation = Conversation.objects.create(
                             klass=klass,
                             student=student,
-                            has_welcome_message=False
+                            has_welcome_message=False,
+                            add_default_members=False,
                         )
+
+                        # add members to new conversation:
+                        ConversationMembers.objects.create(
+                            conversation=new_conversation,
+                            user=klass.owner,
+                            unread_count=conversation.teacher_unread_message_count,
+                            last_seen_date=conversation.teacher_last_seen_date,
+                            create_join_message=False
+                        )
+                        if student.mother:
+                            ConversationMembers.objects.create(
+                                conversation=new_conversation,
+                                user=student.mother,
+                                unread_count=conversation.parent_unread_message_count,
+                                last_seen_date=conversation.parent_last_seen_date,
+                                create_join_message=False
+                            )
+
+                        if student.father:
+                            ConversationMembers.objects.create(
+                                conversation=new_conversation,
+                                user=student.father,
+                                unread_count=conversation.parent_unread_message_count,
+                                last_seen_date=conversation.parent_last_seen_date,
+                                create_join_message=False
+                            )
+
                         for message in conversation.messages.all():
                             Message.objects.create(
                                 conversation=new_conversation,
