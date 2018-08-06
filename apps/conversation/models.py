@@ -43,7 +43,7 @@ class MessageManager(models.Manager):
 class ConversationManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, student, klass, has_welcome_message=True, **extra_fields):
+    def create(self, student, klass, has_welcome_message=True, add_default_members=True, **extra_fields):
         conversation = self.model(
             student=student,
             klass=klass,
@@ -52,8 +52,14 @@ class ConversationManager(models.Manager):
         conversation.save(using=self._db)
 
         # Add default members to conversation:
-        ConversationMembers.objects.create(conversation=conversation, user=klass.owner, create_join_message=False)
-        # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
+        if add_default_members:
+            ConversationMembers.objects.create(conversation=conversation, user=klass.owner, create_join_message=False)
+            # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
+
+            if student.mother:
+                ConversationMembers.objects.create(conversation=conversation, user=student.mother)
+            if student.father:
+                ConversationMembers.objects.create(conversation=conversation, user=student.father)
 
         # Create Welcome message:
         if has_welcome_message:
@@ -70,7 +76,7 @@ class ConversationManager(models.Manager):
 class ConversationMembersManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, conversation, user, create_join_message=True, **extra_fields):
+    def create(self, conversation, user, create_join_message=True,**extra_fields):
         if create_join_message:
             Message.objects.create(
                 conversation=conversation,
@@ -236,9 +242,11 @@ class Message(models.Model):
         teacher_receivers = self.conversation.members.all().exclude(id__in=student_parents_id)
         parent_receivers = self.conversation.members.filter(id__in=student_parents_id)
 
+
+
         if self.sender:
-            teacher_receivers.exclude(id=self.sender_id)
-            parent_receivers.exclude(id=self.sender_id)
+            teacher_receivers = teacher_receivers.exclude(id=self.sender_id)
+            parent_receivers = parent_receivers.exclude(id=self.sender_id)
 
         NotificationSender.NewMessage(
             parent_receivers=parent_receivers,
