@@ -145,54 +145,6 @@ class Command(BaseCommand):
 
         print('- Load admin user Successful')
 
-    def fix_invalid_invite_code(self):
-        for membership in ClassStudentMembership.objects.filter(invite_code=None):
-            membership.invite_code = gen_class_membership_invite_code()
-            membership.save()
-
-        # TODO : remove following loop after merge with master branch.
-        for klass in Class.objects.filter(invite_code=None):
-            klass.invite_code = gen_class_invite_code()
-            klass.save()
-
-        print('- All None inviteCodes were fixed.')
-
-    def fix_unset_student_data_inside_class(self):
-        for membership in ClassStudentMembership.objects.filter(first_name=None, last_name=None):
-            membership.first_name = membership.student.first_name
-            membership.last_name = membership.student.last_name
-            membership.save()
-
-        for membership in ClassStudentMembership.objects.filter(gender=None):
-            membership.gender = membership.student.gender
-            membership.save()
-
-        for membership in ClassStudentMembership.objects.all():
-            membership.image = membership.student.image
-            membership.mother = membership.student.mother
-            membership.father = membership.student.father
-            membership.save()
-
-        print('- All invalid student data inside classes were fixed.')
-
-    def fix_unset_friends_invite_code(self):
-        for user in User.objects.filter(friend_invite_code=None):
-            user.friend_invite_code = gen_user_friend_invite_code()
-            user.save()
-        print('- All invalid friends invite_code were fixed.')
-
-    def update_user_guide_keys(self):
-        default_user_guide_dic = get_default_user_guide_state()
-
-        for user in User.objects.all():
-            for key in default_user_guide_dic:
-                if not (key in user.user_guide_seen_state):
-                    user.user_guide_seen_state[key] = default_user_guide_dic[key]
-
-            user.save()
-
-        print('- Update UserGuide keys Successful')
-
     def create_oauth_application_for_test(self):
         if settings.DEBUG:
             if not Application.objects.filter(name='server_test_app').exists():
@@ -213,9 +165,4 @@ class Command(BaseCommand):
         self.create_report_user()
         self.create_content_provider_user()
         self.create_class_test_users()
-        self.update_user_guide_keys()
-
-        self.fix_invalid_invite_code()
-        self.fix_unset_student_data_inside_class()
-        self.fix_unset_friends_invite_code()
         self.create_oauth_application_for_test()

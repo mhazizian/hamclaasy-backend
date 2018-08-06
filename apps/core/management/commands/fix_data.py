@@ -1,0 +1,49 @@
+from django.core.management.base import BaseCommand
+
+from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code, gen_class_invite_code, Class
+from apps.user.models import User, gen_user_friend_invite_code
+
+
+class Command(BaseCommand):
+    help = "update user guide keys"
+
+    def fix_invalid_invite_code(self):
+        for membership in ClassStudentMembership.objects.filter(invite_code=None):
+            membership.invite_code = gen_class_membership_invite_code()
+            membership.save()
+
+        # TODO : remove following loop after merge with master branch.
+        for klass in Class.objects.filter(invite_code=None):
+            klass.invite_code = gen_class_invite_code()
+            klass.save()
+
+        print('- All None inviteCodes were fixed.')
+
+    def fix_unset_student_data_inside_class(self):
+        for membership in ClassStudentMembership.objects.all():
+            if membership.gender is None:
+                membership.gender = membership.student.gender
+
+            if not membership.first_name and not membership.last_name:
+                membership.first_name = membership.student.first_name
+                membership.last_name = membership.student.last_name
+
+            membership.image = membership.student.image
+            membership.mother = membership.student.mother
+            membership.father = membership.student.father
+
+            membership.save()
+
+        print('- All invalid student data inside classes were fixed.')
+
+    def fix_unset_friends_invite_code(self):
+        for user in User.objects.filter(friend_invite_code=None):
+            user.friend_invite_code = gen_user_friend_invite_code()
+            user.save()
+        print('- All invalid friends invite_code were fixed.')
+
+    def handle(self, *args, **options):
+
+        self.fix_invalid_invite_code()
+        self.fix_unset_student_data_inside_class()
+        self.fix_unset_friends_invite_code()
