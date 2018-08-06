@@ -1,7 +1,12 @@
 from django.core.management.base import BaseCommand
 
+from apps.file.models import File
 from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code, gen_class_invite_code, Class
 from apps.user.models import User, gen_user_friend_invite_code
+from apps.file import public_files
+import random
+
+from utils import exc
 
 
 class Command(BaseCommand):
@@ -47,3 +52,18 @@ class Command(BaseCommand):
         self.fix_invalid_invite_code()
         self.fix_unset_student_data_inside_class()
         self.fix_unset_friends_invite_code()
+
+        for klass in Class.objects.all().filter(banner=None):
+            if klass.is_test_class:
+                banner_uuid = random.choice(public_files.class_banner_category['Ex'])['uuid']
+            else:
+                banner_uuid = random.choice(public_files.class_banner_category[klass.gender])['uuid']
+
+            try:
+                banner = File.objects.get(uuid=banner_uuid)
+            except File.DoesNotExist:
+                raise exc.FileNotFoundException
+
+            klass.banner = banner
+
+        print('- All classes without banner are fixed.')

@@ -34,9 +34,9 @@ class ClassManager(models.Manager):
 
     def create(self, owner, gender, image_uuid,  description=None, school_name=None, title=None, **extra_fields):
         if extra_fields.get('is_test_class', False):
-            banner_uuid = class_banner_category['Ex']['uuid']
+            banner_uuid = random.choice(class_banner_category['Ex'])['uuid']
         else:
-            banner_uuid = class_banner_category[gender]['uuid']
+            banner_uuid = random.choice(class_banner_category[gender])['uuid']
 
         try:
             image = File.objects.get(uuid=image_uuid)
