@@ -383,3 +383,29 @@ class ClassStudentMembershipRequest(models.Model):
         db_table = 'klass_class_student_membership_request'
         unique_together = ("klass", "student")
         ordering = ['-request_date']
+
+
+class ClassMentorMembership(models.Model):
+    klass = models.ForeignKey(Class)
+    mentor = models.ForeignKey(User)
+
+    add_student_permission = models.BooleanField(True)
+    edit_student_permission = models.BooleanField(True)
+    remove_student_permission = models.BooleanField(True)
+
+    add_story_permission = models.BooleanField(True)
+    edit_story_permission = models.BooleanField(True)
+    remove_story_permission = models.BooleanField(True)
+
+    add_anouncement_permission = models.BooleanField(True)
+    edit_anouncement_permission = models.BooleanField(True)
+    remove_anouncement_permission = models.BooleanField(True)
+
+    add_badge_permission = models.BooleanField(True)
+    edit_badge_permission = models.BooleanField(True)
+    remove_badge_permission = models.BooleanField(True)
+
+    assign_badge_permission = models.BooleanField(True)
+    send_message_permission = models.BooleanField(True)
+    view_message_permission = models.BooleanField(True)
+
