@@ -89,11 +89,40 @@
             </div>
         </div>
     {% endif %}
-    {% if response_code == 400 %}
+    {% if response_code == 1014 %}
         <div class="hamclassy-contents">
             <div class="hamclassy-content-container">
-                <h3>خطا!</h3>
-                <h2>{{ response_message }}</h2>
+                <h2>خطا!</h2>
+                <h3>شماره تلفن وارد شده معتبر نمی‌باشد. </h3>
+                <h4>لطفا با دقت بیشتری شماره را وارد کنید. </h4>
+                <br>
+            </div>
+        </div>
+    {% endif %}
+    {% if  response_code == 1012 %}
+        <div class="hamclassy-contents">
+            <div class="hamclassy-content-container">
+                <h2>خطا!</h2>
+                <h3>این شماره قبلا در هم‌کلاسی ثبت‌نام شده است. </h3>
+                <h4>می‌توانید از راه‌های زیر به هم‌کلاسی وارد شوید. </h4>
+                <br>
+                <div class="links">
+                    <a href="https://cafebazaar.ir/app/co.app_tech.hamkelasi/?l=fa">
+                        <img class="animated-fast" src="https://web.hamclassy.ir/assets/images/bazaar.png">
+                    </a>
+                    <a href="https://hamclassy.ir">
+                        <img class="animated-fast" src="https://web.hamclassy.ir/assets/images/webapp.png">
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% if response_code == 1052 %}
+        <div class="hamclassy-contents">
+            <div class="hamclassy-content-container">
+                <h2>خطا!</h2>
+                <h3>کد دعوت ارسالی فاقد اعتبار می‌باشد. </h3>
+                <h4>لطفا از کد دیگری استفاده نمایید. </h4>
                 <br>
             </div>
         </div>
