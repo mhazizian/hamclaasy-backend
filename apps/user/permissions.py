@@ -1,6 +1,7 @@
 from rest_framework import permissions
 
 from apps.conversation.models import ConversationMembers
+from apps.klass.models import ClassCoTeacherMembership
 from apps.user.models import User
 from utils import exc
 
@@ -327,6 +328,28 @@ class ClassMembershipOwnerPermission(permissions.BasePermission):
     @classmethod
     def has_perm(cls, user, membership):
         return membership.klass.owner_id == user.id
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class CreateStudentInsideClassPermission(permissions.BasePermission):
+    """
+    Object-level permission to only allow co-teachers and teacher
+    to add students to the class.
+    """
+
+    @classmethod
+    def has_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+
+        co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+
+        if co_teacher.exists():
+            return co_teacher.first().add_student_permission
+
+        return False
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)
