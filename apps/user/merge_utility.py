@@ -14,7 +14,12 @@ from utils import exc
 
 
 def validate_merge_possibility(main_student, minor_student):
-    # TODO : raise exception on given students have at least one class in common.
+    main_student_classes = main_student.joined_classes.all()
+    minor_student_classes = minor_student.joined_classes.all()
+
+    if (main_student_classes & minor_student_classes).exists():
+        raise exc.TwoStudentHaveClassesInCommonException
+
     if main_student.mother and minor_student.mother and main_student.mother_id != minor_student.mother_id:
         raise exc.ChildAlreadyHasMotherException
 
