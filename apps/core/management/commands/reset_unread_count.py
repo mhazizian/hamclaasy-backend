@@ -41,14 +41,14 @@ class Command(BaseCommand):
                                                                                   user_id=user.mother_id):
                             user.new_message_count_for_mother += conv_membership.unread_count
                     else:
-                        user.new_message_count_for_mother = conversation.messages.all().count()
+                        user.new_message_count_for_mother += conversation.messages.all().count()
 
                     if user.father:
                         for conv_membership in ConversationMembers.objects.filter(conversation=conversation,
                                                                                   user_id=user.father_id):
                             user.new_message_count_for_father += conv_membership.unread_count
                     else:
-                        user.new_message_count_for_father = conversation.messages.all().count()
+                        user.new_message_count_for_father += conversation.messages.all().count()
 
                 user.save()
 
