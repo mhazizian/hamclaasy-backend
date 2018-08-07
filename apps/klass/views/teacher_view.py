@@ -9,7 +9,8 @@ from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission, \
+    CreateStudentInsideClassPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
 
@@ -139,7 +140,7 @@ class CreateStudentView(generics.CreateAPIView):
     for creating new student inside of class
     only accepts POST.
     """
-    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    permission_classes = (TeacherPermission, CreateStudentInsideClassPermission)
     serializer_class = CreateStudentSerializer
     queryset = Class.objects.all()
     lookup_field = 'id'
