@@ -96,6 +96,11 @@ class Class(models.Model):
         related_query_name='joined_class',
         blank=True,
     )
+    co_teachers = models.ManyToManyField(
+        User,
+        through='ClassCoTeacherMembership',
+        blank=True
+    )
 
     pending_students = models.ManyToManyField(
         User,
@@ -264,7 +269,6 @@ class Class(models.Model):
 class ClassStudentMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
-    co_teacher = models.ManyToManyField(User, through='ClassCoTeacherMembership')
 
     # local information of student inside of class:
     first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
