@@ -264,6 +264,7 @@ class Class(models.Model):
 class ClassStudentMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
+    co_teacher = models.ManyToManyField(User, through='ClassCoTeacherMembership')
 
     # local information of student inside of class:
     first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
@@ -385,9 +386,9 @@ class ClassStudentMembershipRequest(models.Model):
         ordering = ['-request_date']
 
 
-class ClassMentorMembership(models.Model):
-    klass = models.ForeignKey(Class)
-    mentor = models.ForeignKey(User)
+class ClassCoTeacherMembership(models.Model):
+    klass = models.ForeignKey(Class, on_delete=models.CASCADE)
+    co_teacher = models.ForeignKey(User, on_delete=models.CASCADE)
 
     add_student_permission = models.BooleanField(True)
     edit_student_permission = models.BooleanField(True)
