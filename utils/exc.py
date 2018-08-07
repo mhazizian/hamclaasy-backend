@@ -291,24 +291,24 @@ class InviteCodeExpiredException(AppException):
 
 
 class StudentAlreadyHasMotherException(AppException):
-    code = 1055
+    code = 1057
     message = "این دانش‌آموز دارای مادر هست و امکان ویرایش شماره موبایل مادر وجود ندارد"
     status = 400
 
 
 class StudentAlreadyHasFatherException(AppException):
-    code = 1056
+    code = 1058
     message = "این دانش‌آموز دارای پدر هست و امکان ویرایش شماره موبایل پدر وجود ندارد"
     status = 400
 
 
 class InvalidRecapthcaException(AppException):
-    code = 1057
+    code = 1059
     message = "اطلاعات وارد شده برای recaptcha معتبر نمیباشد"
     status = 403
 
 
 class TooManyAttemptsException(AppException):
-    code = 1058
+    code = 1060
     message = "تعداد تلاش های ناموفق شما زیاد هست، لطفا بعدا مجددا تلاش کنید"
     status = 403
