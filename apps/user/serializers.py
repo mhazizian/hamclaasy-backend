@@ -140,7 +140,6 @@ class SignUpSerializer(serializers.ModelSerializer):
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):
-        # TODO: checking validation. for example `mobile` not exist
         user = get_user_model().signup(**validated_data)
         return user
 

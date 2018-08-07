@@ -80,8 +80,7 @@ def merge_students(main_student, minor_student):
 
             main_student.score += minor_student.score
 
-            # TODO : check content unread_count later.
-            main_student.new_content_count += minor_student.new_content_count
+            # main_student.new_content_count += minor_student.new_content_count
 
             for key, value in minor_student.user_guide_seen_state.items():
                 if not value:
