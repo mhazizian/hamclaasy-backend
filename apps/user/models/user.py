@@ -131,7 +131,9 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         null=True,
     )
 
-    image = models.ForeignKey(File, null=True)
+    image = models.ForeignKey(File, null=True, related_name='+')
+    banner = models.ForeignKey(File, null=True, related_name='+')
+
     score = models.PositiveIntegerField(default=0)
 
     friend_invite_code = models.CharField(
@@ -207,6 +209,12 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     def image_link(self):
         if self.image:
             return self.image.link
+        return None
+
+    @property
+    def banner_link(self):
+        if self.banner:
+            return self.banner.link
         return None
 
     @property
