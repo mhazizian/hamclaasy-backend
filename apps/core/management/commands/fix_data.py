@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from apps.file.models import File
+from apps.file.public_files import user_banner_category
 from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code, gen_class_invite_code, Class
 from apps.user.models import User, gen_user_friend_invite_code
 from apps.file import public_files
@@ -64,8 +65,17 @@ class Command(BaseCommand):
 
         print('- All classes without banner are fixed.')
 
+    def fix_unset_student_banner(self):
+        for student in User.objects.filter(is_student=True, banner=None):
+            banner_uuid = random.choice(user_banner_category['student'][student.gender])['uuid']
+            student.banner = File.get_by_uuid(banner_uuid)
+            student.save()
+
+        print('- All students without banner are fixed.')
+
     def handle(self, *args, **options):
         self.fix_invalid_invite_code()
         self.fix_unset_student_data_inside_class()
         self.fix_unset_friends_invite_code()
         self.fix_unset_class_banner()
+        self.fix_unset_student_banner()

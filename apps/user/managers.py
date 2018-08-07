@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from apps.file.models import File
 from apps.file import public_files
+from apps.file.public_files import user_banner_category
 from apps.user.signals import new_user
 from utils import exc
 from utils.common import normalize_mobile
@@ -44,7 +45,7 @@ def normalize_email(email):
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
-    def _create_user(self, username, password, mobile=None, email=None, image=None, **extra_fields):
+    def _create_user(self, username, password, mobile=None, email=None, image=None, banner=None, **extra_fields):
         """
         Creates and saves a User with the given password, mobile and email.
         """
@@ -60,6 +61,10 @@ class UserManager(BaseUserManager):
                 extra_fields.get('gender', "F"),
                 is_student=extra_fields.get('is_student', False)
             )
+        if extra_fields.get('is_student', False) and not banner:
+            banner_uuid = random.choice(user_banner_category['student'][extra_fields.get('gender', "M")])['uuid']
+            banner = File.get_by_uuid(banner_uuid)
+
         now = timezone.now()
         user = self.model(username=username,
                           password=hash_password(now, password),
@@ -68,6 +73,7 @@ class UserManager(BaseUserManager):
                           create_date=now,
                           last_login=now,
                           image=image,
+                          banner=banner,
                           **extra_fields)
         user.save(using=self._db)
         new_user.send(sender=self.__class__, user=user, is_created=True)

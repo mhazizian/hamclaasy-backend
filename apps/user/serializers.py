@@ -33,10 +33,10 @@ class ChildSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
-            'image_uuid', 'new_story_count', 'new_announcement_count', 'new_message_count'
+            'image_uuid', 'new_story_count', 'new_announcement_count', 'new_message_count', 'banner_link'
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + (
-            'image_uuid', 'new_story_count', 'new_announcement_count', 'new_message_count'
+            'image_uuid', 'new_story_count', 'new_announcement_count', 'new_message_count', 'banner_link'
         )
 
     def get_new_story_count(self, child):

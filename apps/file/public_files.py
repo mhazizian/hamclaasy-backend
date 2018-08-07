@@ -248,6 +248,27 @@ class_banner_category = {
     'B': mixed_gender_class_banners
 }
 
+male_student_banners = [
+    {
+        "uuid": "6cacd27d-eb9c-44b5-818b-16314bc47c68",
+        "link": "https://storage.backtory.com/hamclassy/public/6cacd27d-eb9c-44b5-818b-16314bc47c68.jpg"
+    },
+]
+
+female_student_banners = [
+    {
+        "uuid": "6cacd27d-eb9c-44b5-818b-16314bc47c68",
+        "link": "https://storage.backtory.com/hamclassy/public/6cacd27d-eb9c-44b5-818b-16314bc47c68.jpg"
+    },
+]
+
+user_banner_category = {
+    'student': {
+        'M': male_student_banners,
+        'F': female_student_banners
+    }
+}
+
 badge_images = [
 
     {

@@ -28,6 +28,8 @@ class Command(BaseCommand):
             public_files.female_class_banners,
             public_files.mixed_gender_class_banners,
             public_files.experimental_class_banners,
+            public_files.male_student_banners,
+            public_files.female_student_banners,
             public_files.badge_images,
             public_files.removed_images,
             public_files.student_avatars_male_grayscale,
