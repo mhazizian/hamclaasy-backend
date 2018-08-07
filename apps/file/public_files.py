@@ -257,6 +257,7 @@ male_student_banners = [
 
 female_student_banners = [
     {
+
         "uuid": "16be823e-b986-4914-a2d4-1d719bf82a9b",
         "link": "https://storage.backtory.com/hamclassy/public/16be823e-b986-4914-a2d4-1d719bf82a9b.jpg"
     },
