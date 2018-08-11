@@ -118,8 +118,10 @@ class MobileResetPasswordCodeView(APIView):
         response = {
             'mobile': mobile_reset_code.identity,
             'expires_at': mobile_reset_code.get_expiration_date_time(),
-            # 'code': mobile_reset_code.code,  # since we have no mail/sms server
+            'regeneration_interval': mobile_reset_code.min_regeneration_interval.seconds
         }
+        if settings.DEBUG:
+            response['code'] = mobile_reset_code.code  # since we have no mail/sms server
 
         mobile_reset_code.send_via_sms()
         return Response(data=response, status=status.HTTP_200_OK)
