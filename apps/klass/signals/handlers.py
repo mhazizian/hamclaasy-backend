@@ -37,16 +37,6 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                 announce_posts_to_new_student=False
             )
 
-            conversation = Conversation.objects.get(klass=klass, student=student)
-            ConversationMembers.objects.create(
-                conversation=conversation,
-                user=student.mother
-            )
-            ConversationMembers.objects.create(
-                conversation=conversation,
-                user=student.father
-            )
-
         # Create groups in test class
         for group_data in class_test_groups:
             group = Group.create(group_data['title'], klass, user)

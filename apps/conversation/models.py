@@ -57,9 +57,11 @@ class ConversationManager(models.Manager):
             # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
 
             if student.mother:
-                ConversationMembers.objects.create(conversation=conversation, user=student.mother)
+                ConversationMembers.objects.create(conversation=conversation, user=student.mother,
+                                                   create_join_message=(not klass.is_test_class))
             if student.father:
-                ConversationMembers.objects.create(conversation=conversation, user=student.father)
+                ConversationMembers.objects.create(conversation=conversation, user=student.father,
+                                                   create_join_message=(not klass.is_test_class))
 
         # Create Welcome message:
         if has_welcome_message:
@@ -76,7 +78,7 @@ class ConversationManager(models.Manager):
 class ConversationMembersManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, conversation, user, create_join_message=True,**extra_fields):
+    def create(self, conversation, user, create_join_message=True, **extra_fields):
         if self.filter(conversation=conversation, user=user).exists():
             return
 
@@ -244,8 +246,6 @@ class Message(models.Model):
         student_parents_id = self.conversation.student.get_parents_id()
         teacher_receivers = self.conversation.members.all().exclude(id__in=student_parents_id)
         parent_receivers = self.conversation.members.filter(id__in=student_parents_id)
-
-
 
         if self.sender:
             teacher_receivers = teacher_receivers.exclude(id=self.sender_id)
