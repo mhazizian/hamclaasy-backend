@@ -295,10 +295,7 @@ def invite_friends(request, invite_code):
         return render(request, 'user/invite.html', context=context)
 
     if request.method == 'POST':
-        context = dict(
-            response_code=400,
-            response_message="شماره تلفن وارد شده معتبر نمیباشد."
-        )
+        context = dict(response_code=exc.MobileInvalidException.code)
 
         if request.POST['phone_number']:
             try:
@@ -310,8 +307,8 @@ def invite_friends(request, invite_code):
                 context['response_code'] = 200
 
             except User.DoesNotExist:
-                context['response_message'] = "کد دعوت وارد شده معتبر نیست."
+                context['response_code'] = exc.InvalidInviteCodeException.code
             except exc.AppException as e:
-                context['response_message'] = e.message
+                context['response_code'] = e.code
 
         return render(request, 'user/invite_response.html', context=context)

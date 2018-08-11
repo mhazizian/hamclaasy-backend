@@ -14,7 +14,12 @@ from utils import exc
 
 
 def validate_merge_possibility(main_student, minor_student):
-    # TODO : raise exception on given students have at least one class in common.
+    main_student_classes = main_student.joined_classes.all()
+    minor_student_classes = minor_student.joined_classes.all()
+
+    if (main_student_classes & minor_student_classes).exists():
+        raise exc.TwoStudentHaveClassesInCommonException
+
     if main_student.mother and minor_student.mother and main_student.mother_id != minor_student.mother_id:
         raise exc.ChildAlreadyHasMotherException
 
@@ -75,8 +80,7 @@ def merge_students(main_student, minor_student):
 
             main_student.score += minor_student.score
 
-            # TODO : check content unread_count later.
-            main_student.new_content_count += minor_student.new_content_count
+            # main_student.new_content_count += minor_student.new_content_count
 
             for key, value in minor_student.user_guide_seen_state.items():
                 if not value:

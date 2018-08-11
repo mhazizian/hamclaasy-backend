@@ -28,6 +28,26 @@ def klass_list_to_html(class_queryset):
     )
 
 
+def conversation_list_to_html(conversations):
+    s = ""
+    for conversation in conversations:
+        s += '<li style="list-style-type: square;">' \
+             '<a href="/admin/conversation/conversation/{id}/change/"> {caption}</a> ' \
+             'message_count : {message_count}' \
+             '</li>'.format(
+            id=str(conversation.id),
+            caption=str(conversation),
+            message_count=conversation.messages.count(),
+        )
+
+    if s == "":
+        return "بدون مکالمه"
+
+    return format_html(
+        '<ul>' + s + '</ul>'
+    )
+
+
 class UserAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = ['username', 'first_name', 'last_name']
@@ -57,7 +77,7 @@ class UserAdmin(admin.ModelAdmin):
         }),
         ('Student', {
             'classes': ('collapse',),
-            'fields': ('joined_classes', 'mother', 'father'),
+            'fields': ('joined_classes', 'mother', 'father', 'conversations'),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان دانش‌آموز</h3>',
         }),
         ('Advanced options', {
@@ -77,7 +97,7 @@ class UserAdmin(admin.ModelAdmin):
     readonly_fields = (
         'image_view', 'childes_info', 'id', 'created_classes',
         'joined_classes', 'teacher_conversation', 'parent_conversation',
-        'create_date', 'last_login'
+        'create_date', 'last_login', 'conversations'
     )
 
     formfield_overrides = {
@@ -153,6 +173,9 @@ class UserAdmin(admin.ModelAdmin):
 
     def joined_classes(self, obj):
         return klass_list_to_html(obj.joined_classes.all())
+
+    def conversations(self, obj):
+        return conversation_list_to_html(obj.conversations.all())
 
     def detail_link(self, obj):
         return format_html(u'<a href="/admin/user/user/%s/change/">مشاهده جزئیات</a>' % obj.id)

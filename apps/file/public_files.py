@@ -213,62 +213,39 @@ class_images_female = [
     },
 ]
 
-male_class_banner = [
+male_class_banners = [
     {
         "uuid": "68ad905a-fa5d-4f2c-b3a2-8b5de3b7aaad",
         "link": "https://storage.backtory.com/hamclassy/public/68ad905a-fa5d-4f2c-b3a2-8b5de3b7aaad.jpg"
     },
 ]
 
-female_class_banner = [
+female_class_banners = [
     {
         "uuid": "57d0c9d0-2083-4f45-9c91-89aa1ee4eab8",
         "link": "https://storage.backtory.com/hamclassy/public/57d0c9d0-2083-4f45-9c91-89aa1ee4eab8.jpg"
     },
 ]
 
-mixed_gender_class_banner = [
+mixed_gender_class_banners = [
     {
         "uuid": "6cacd27d-eb9c-44b5-818b-16314bc47c68",
         "link": "https://storage.backtory.com/hamclassy/public/6cacd27d-eb9c-44b5-818b-16314bc47c68.jpg"
     },
 ]
 
-experimental_class_banner = [
+experimental_class_banners = [
     {
         "uuid": "570c16ac-bac4-4b86-9a99-659c8a1b7d2d",
         "link": "https://storage.backtory.com/hamclassy/public/570c16ac-bac4-4b86-9a99-659c8a1b7d2d.jpg"
     },
 ]
 
-# class_banner_category = [
-#     {
-#         'is_test_class': False,
-#         'gender': 'M',
-#         'banner': male_class_banner
-#     },
-#     {
-#         'is_test_class': False,
-#         'gender': 'F',
-#         'banner': male_class_banner
-#     },
-#     {
-#         'is_test_class': False,
-#         'gender': 'B',
-#         'banner': male_class_banner
-#     },
-#     {
-#         'is_test_class': True,
-#         'gender': 'B',
-#         'banner': male_class_banner
-#     },
-# ]
-
 class_banner_category = {
-    'M': male_class_banner,
-    'Ex': experimental_class_banner,
-    'F': female_class_banner,
-    'B': mixed_gender_class_banner
+    'M': male_class_banners,
+    'Ex': experimental_class_banners,
+    'F': female_class_banners,
+    'B': mixed_gender_class_banners
 }
 
 badge_images = [

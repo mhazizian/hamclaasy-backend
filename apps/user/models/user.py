@@ -140,6 +140,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         default=None,
         # default=gen_user_friend_invite_code,
         # TODO : set null = False and unique = True in production server.
+        # TODO : change default value in production server.
         null=True,
         # unique=True,
     )
