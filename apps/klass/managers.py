@@ -4,7 +4,8 @@ from django.db import models
 from apps.badge.models import Badge
 from apps.conversation.models import Conversation
 from apps.file.models import File
-from apps.file.public_files import student_avatars_male_grayscale, student_avatars_female_grayscale, class_banner_category
+from apps.file.public_files import student_avatars_male_grayscale, student_avatars_female_grayscale, \
+    class_banner_category
 from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.user.models import User
 from utils import exc
@@ -32,18 +33,14 @@ class ClassManager(models.Manager):
         Badge.init_klass(klass)
         return klass
 
-    def create(self, owner, gender, image_uuid,  description=None, school_name=None, title=None, **extra_fields):
+    def create(self, owner, gender, image_uuid, description=None, school_name=None, title=None, **extra_fields):
         if extra_fields.get('is_test_class', False):
             banner_uuid = random.choice(class_banner_category['Ex'])['uuid']
         else:
             banner_uuid = random.choice(class_banner_category[gender])['uuid']
 
-        try:
-            image = File.objects.get(uuid=image_uuid)
-            banner = File.objects.get(uuid=banner_uuid)
-        except File.DoesNotExist:
-            raise exc.FileNotFoundException
-
+        image = File.get_by_uuid(image_uuid)
+        banner = File.get_by_uuid(banner_uuid)
 
         return self._create_class(school_name, title, owner, gender, image, banner, description, **extra_fields)
 

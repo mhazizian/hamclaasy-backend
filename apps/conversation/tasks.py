@@ -42,7 +42,11 @@ def see_conversation(user_id, conversation_id):
     from apps.conversation.models import ConversationMembers
 
     participant_detail = ConversationMembers.objects.filter(conversation_id=conversation_id, user_id=user_id)
+
     user_unread_count = participant_detail.first().unread_count
+    if user_unread_count == 0:
+        return
+
     student = participant_detail.first().conversation.student
     klass = participant_detail.first().conversation.klass
 
@@ -53,10 +57,11 @@ def see_conversation(user_id, conversation_id):
 
     if student.mother_id == user_id:
         student.new_message_count_for_mother -= user_unread_count
-    if student.father_id == user_id:
-        student.new_message_count_for_father -= user_unread_count
+        student.save()
 
-    student.save()
+    elif student.father_id == user_id:
+        student.new_message_count_for_father -= user_unread_count
+        student.save()
 
     if klass.owner_id == user_id:
         klass.new_message_count -= user_unread_count
