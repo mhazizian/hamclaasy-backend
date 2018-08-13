@@ -120,7 +120,7 @@ class Content(models.Model):
 
     @property
     def cover(self):
-        if self.conver_file:
+        if self.cover_file:
             return self.cover_file.link
 
         if self.files.count() > 0:
