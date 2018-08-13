@@ -45,6 +45,13 @@ class Content(models.Model):
     type = models.CharField(max_length=2, choices=CONTENT_TYPE_CHOICES)
     link = models.CharField(max_length=120, null=True, default=None, blank=True)
     icon = models.CharField(max_length=120, null=True, default=CONTENT_DEFAULT_ICON, blank=True)
+    cover_file = models.ForeignKey(
+        File,
+        blank=True,
+        null=True,
+        limit_choices_to=limit_files_choices(),
+        related_name='+'
+    )
 
     title = models.CharField(
         _("Content title"),
@@ -113,8 +120,12 @@ class Content(models.Model):
 
     @property
     def cover(self):
+        if self.cover_file:
+            return self.cover_file.link
+
         if self.files.count() > 0:
             return self.files.first().link
+
         return CONTENT_DEFAULT_COVER
 
     @property
