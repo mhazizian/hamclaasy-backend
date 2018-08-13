@@ -11,6 +11,7 @@ backend.hamclassy.ir
 - PostgreSQL: file info and file storage database
 - Django CKEditor: rich text editor for django admin panel
 - Django-Simple-Captcha: captcha form validation for django
+- Sentry SDK for django: realtime error Monitoring
 ```
 
 ## Install os requirements
@@ -80,3 +81,6 @@ https://github.com/mbi/django-simple-captcha
 
 ###### Django CKEditor Document
 https://github.com/django-ckeditor/django-ckeditor
+
+###### Django Sentry Document
+https://docs.sentry.io/clients/python/integrations/django/

@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'ckeditor',
     'corsheaders',
     'captcha',
+    'raven.contrib.django.raven_compat',
 
     # internal apps
     'apps.core',
@@ -258,6 +259,10 @@ CKEDITOR_CONFIGS = {
             'autogrow',
         ]),
     }
+}
+
+RAVEN_CONFIG = {
+    'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
 }
 
 FCM_MAX_DEVICE_PER_USER = 15
