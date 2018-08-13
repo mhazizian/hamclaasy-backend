@@ -17,7 +17,7 @@ class ContentAdmin(admin.ModelAdmin):
         (None, {
             'fields': (
                 'type', 'audience', 'title', 'description',
-                'link', 'files',
+                'link', 'cover_file', 'files',
                 'visited_count', 'create_date',
             )
         }),
