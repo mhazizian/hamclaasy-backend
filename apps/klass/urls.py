@@ -16,7 +16,8 @@ urlpatterns = [
 
     url(r'^parent/childes/(?P<child_id>[0-9]+)/$', views.ParentClassList.as_view()),
     url(r'^parent/(?P<class_id>[0-9]+)/$', views.ParentClassDetail.as_view()),
-    url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/$', views.InviteCodeInfo.as_view()),
+
+    # url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/$', views.InviteCodeInfo.as_view()),
     url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/web/$', views.InviteCodeInfoWithRecaptcha.as_view()),
     url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/android/$', views.InviteCodeInfoWithOAuth.as_view()),
 

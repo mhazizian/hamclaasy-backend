@@ -44,27 +44,27 @@ class ParentClassDetail(generics.RetrieveAPIView):
     lookup_url_kwarg = 'class_id'
 
 
-class InviteCodeInfo(generics.RetrieveAPIView):
-    """
-    Retrieve information about given invite_code
-    """
-    permission_classes = (AllowAny,)
-    serializer_class = ClassInviteCodeSerializer
-    queryset = ClassStudentMembership.objects.all()
-    lookup_field = 'invite_code'
-    lookup_url_kwarg = 'invite_code'
-
-    def get_object(self):
-        self.kwargs[self.lookup_url_kwarg] = self.kwargs[self.lookup_url_kwarg].upper()
-        try:
-            obj = super(InviteCodeInfo, self).get_object()
-        except Http404:
-            raise exc.InvalidInviteCodeException
-
-        if obj.mother and obj.father:
-            raise exc.InviteCodeExpiredException
-
-        return obj
+# class InviteCodeInfo(generics.RetrieveAPIView):
+#     """
+#     Retrieve information about given invite_code
+#     """
+#     permission_classes = (AllowAny,)
+#     serializer_class = ClassInviteCodeSerializer
+#     queryset = ClassStudentMembership.objects.all()
+#     lookup_field = 'invite_code'
+#     lookup_url_kwarg = 'invite_code'
+#
+#     def get_object(self):
+#         self.kwargs[self.lookup_url_kwarg] = self.kwargs[self.lookup_url_kwarg].upper()
+#         try:
+#             obj = super(InviteCodeInfo, self).get_object()
+#         except Http404:
+#             raise exc.InvalidInviteCodeException
+#
+#         if obj.mother and obj.father:
+#             raise exc.InviteCodeExpiredException
+#
+#         return obj
 
 
 class InviteCodeInfoBaseView(GenericAPIView):
@@ -72,7 +72,7 @@ class InviteCodeInfoBaseView(GenericAPIView):
 
     def get_invite_code_info(self, invite_code):
         try:
-            obj = ClassStudentMembership.objects.get(invite_code=invite_code)
+            obj = ClassStudentMembership.objects.get(invite_code=invite_code.upper())
         except ClassStudentMembership.DoesNotExist:
             raise exc.InvalidInviteCodeException
 
