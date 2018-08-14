@@ -311,7 +311,7 @@ class InvalidRecapthcaException(AppException):
 class TooManyAttemptsException(AppException):
     code = 1060
     message = "تعداد تلاش های ناموفق شما زیاد هست، لطفا بعدا مجددا تلاش کنید"
-    status = 403
+    status = 429
 
 
 class TwoStudentHaveClassesInCommonException(AppException):
