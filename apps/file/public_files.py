@@ -213,6 +213,8 @@ class_images_female = [
     },
 ]
 
+class_images_mixed = class_images_male + class_images_female
+
 male_class_banners = [
     {
         "uuid": "68ad905a-fa5d-4f2c-b3a2-8b5de3b7aaad",

@@ -70,10 +70,14 @@ class PublicIconsView(APIView):
         cat_icons = {
             'student_male': public_files.student_avatars_male,
             'student_female': public_files.student_avatars_female,
+
             'teacher_or_parents_male': public_files.teacher_or_parents_avatars_male,
             'teacher_or_parents_female': public_files.teacher_or_parents_avatars_female,
+
             'class_images_male': public_files.class_images_male,
             'class_images_female': public_files.class_images_female,
+            'class_images_mixed': public_files.class_images_mixed,
+
             'badge_images': public_files.badge_images,
         }
         if cat not in cat_icons.keys():
