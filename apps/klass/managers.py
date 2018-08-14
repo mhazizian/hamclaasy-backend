@@ -101,6 +101,9 @@ class ClassStudentMembershipManager(models.Manager):
         else:
             image_uuid = random.choice([obj['uuid'] for obj in student_avatars_male_grayscale])
 
+        klass_story_count = klass.posts.filter(type='S').count()
+        klass_announcement_count = klass.posts.filter(type='A').count()
+
         student = User.objects.create_user(
             username=None,
             password='',
@@ -108,6 +111,11 @@ class ClassStudentMembershipManager(models.Manager):
             last_name=last_name,
             gender=gender,
             image=File.objects.get(uuid=image_uuid),
-            is_student=True
+            is_student=True,
+
+            new_story_count_for_mother=klass_story_count,
+            new_story_count_for_father=klass_story_count,
+            new_announcement_count_for_mother=klass_announcement_count,
+            new_announcement_count_for_father=klass_announcement_count,
         )
         return self.create(klass, student, join_method, mother_mobile, father_mobile)
