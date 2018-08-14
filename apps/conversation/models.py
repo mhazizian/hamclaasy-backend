@@ -204,7 +204,7 @@ class Conversation(models.Model):
             return "پیام جدید از پدر {}".format(str(self.student))
 
     @classmethod
-    def send_group_messages(cls, sender, klass_id, students_id, text):
+    def send_group_messages(cls, sender, klass_id, students_id, text, send_notification=False):
         for student_id in students_id:
             try:
                 conversation = cls.objects.get(klass_id=klass_id, student_id=int(student_id))
@@ -213,6 +213,7 @@ class Conversation(models.Model):
                     sender=sender,
                     conversation=conversation,
                     text=text,
+                    send_notification=send_notification
                 )
             except Conversation.DoesNotExist:
                 pass

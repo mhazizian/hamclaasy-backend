@@ -64,7 +64,8 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                     sender=klass.owner,
                     text=message_data['text'],
                     klass_id=klass.id,
-                    students_id=students_id
+                    students_id=students_id,
+                    send_notification=False
                 )
 
             if message_data['type'] == 'teacher_message':
