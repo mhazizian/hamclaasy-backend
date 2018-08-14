@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.db import models
+from django.db.models import F, Case, When, Value
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
@@ -36,6 +37,7 @@ class UserAdmin(admin.ModelAdmin):
 
     list_filter = ('is_parent', 'is_teacher', 'is_student', 'gender', 'last_login', 'create_date')
     raw_id_fields = ('_parent',)
+    actions = ['toggle_gender', ]
 
     fieldsets = (
         (None, {
@@ -87,6 +89,16 @@ class UserAdmin(admin.ModelAdmin):
             form.instance.has_new_password = True
 
         super().save_model(request, obj, form, change)
+
+    def toggle_gender(self, request, queryset):
+        num = queryset.update(gender=Case(
+            When(gender='F', then=Value('M')),
+            When(gender='M', then=Value('F')),
+            default=None
+        ))
+        self.message_user(request, "successfully toggled %s user." % num)
+
+    toggle_gender.short_description = "جنسیت افراد انتخاب شده را تغییر بده"
 
     def id(self, obj):
         return str(obj.id)
