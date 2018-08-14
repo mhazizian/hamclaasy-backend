@@ -34,7 +34,7 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
                     'is_student', 'new_items_count', 'create_date', 'last_login')
 
-    list_filter = ('is_parent', 'is_teacher', 'is_student', 'last_login', 'create_date')
+    list_filter = ('is_parent', 'is_teacher', 'is_student', 'gender', 'last_login', 'create_date')
     raw_id_fields = ('_parent',)
 
     fieldsets = (
