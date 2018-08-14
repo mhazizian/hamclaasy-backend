@@ -1,11 +1,41 @@
 from django.contrib import admin
+from django.contrib.admin import SimpleListFilter
 from django.db import models
+from django.db.models import F, Case, When, Value
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
 from apps.user.managers import hash_password
 from .models import User, ActivationCode, MobileResetCode, UserInvitations
+
+
+class CommonNameFilter(SimpleListFilter):
+    title = 'حذف کاربران با نام های پرکاربرد'
+    parameter_name = 'CommonNameFilter'
+    common_names = [
+        'مهدی', 'مریم', 'سارا', 'مبینا', 'حسن', 'حسین', 'رضا', 'علیرضا', 'امیر', 'محمدرضا',
+        'محمد رضا', 'زینب', 'علیرضا', 'رضا', 'محمد', 'زهرا', 'فاطمه', 'محمدحسین', 'محمد حسین', 'ابوالفضل',
+        'ریحانه', 'محدثه', 'نرگس', 'معصومه', 'علی', 'ستایش', 'مهسا', 'نازنین',
+        'عسل', '', 'مهدیه', 'محمد مهدی', 'محمدمهدی', 'محسن', 'کوثر'
+    ]
+
+    def lookups(self, request, model_admin):
+        return [
+            ('T', 'بله'),
+            ('F', 'خیر')
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == 'T':
+                return queryset.exclude(
+                    first_name__in=self.common_names
+                )
+            if self.value() == 'F':
+                return queryset.filter(
+                    first_name__in=self.common_names
+                )
 
 
 def klass_list_to_html(class_queryset):
@@ -51,11 +81,14 @@ def conversation_list_to_html(conversations):
 class UserAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = ['username', 'first_name', 'last_name']
-    list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
+
+    list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
                     'is_student', 'create_date', 'last_login')
 
-    list_filter = ('is_parent', 'is_teacher', 'is_student', 'last_login', 'create_date')
     raw_id_fields = ('mother', 'father')
+    actions = ['toggle_gender', ]
+
+    list_filter = ('is_parent', 'is_teacher', 'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
 
     fieldsets = (
         (None, {
@@ -110,6 +143,16 @@ class UserAdmin(admin.ModelAdmin):
             form.instance.has_new_password = True
 
         super().save_model(request, obj, form, change)
+
+    def toggle_gender(self, request, queryset):
+        num = queryset.update(gender=Case(
+            When(gender='F', then=Value('M')),
+            When(gender='M', then=Value('F')),
+            default=None
+        ))
+        self.message_user(request, "successfully toggled %s user." % num)
+
+    toggle_gender.short_description = "جنسیت افراد انتخاب شده را تغییر بده"
 
     def id(self, obj):
         return str(obj.id)
