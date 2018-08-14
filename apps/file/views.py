@@ -70,7 +70,6 @@ class PublicIconsView(APIView):
         cat_icons = {
             'student_male': public_files.student_avatars_male,
             'student_female': public_files.student_avatars_female,
-            'student_mixed': public_files.student_avatars_mixed,
             'teacher_or_parents_male': public_files.teacher_or_parents_avatars_male,
             'teacher_or_parents_female': public_files.teacher_or_parents_avatars_female,
             'class_images_male': public_files.class_images_male,

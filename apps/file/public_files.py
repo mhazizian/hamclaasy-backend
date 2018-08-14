@@ -126,8 +126,6 @@ student_avatars_female = [
      "link": "https://storage.backtory.com/hamclassy/public/d0fa4ee5-4d2a-44a6-a510-736339f506cd.png"}
 ]
 
-student_avatars_mixed = student_avatars_male + student_avatars_female
-
 class_images_male = [
     {
         "uuid": "78b10df0-0751-4d8e-8461-861474b2f342",
