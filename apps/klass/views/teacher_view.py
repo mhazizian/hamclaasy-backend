@@ -8,7 +8,8 @@ from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
-    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer
+    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
+    AddCoTeacherSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission, \
     CreateStudentInsideClassPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership
@@ -179,3 +180,16 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
             raise exc.StudentAlreadyHasFatherException
 
         serializer.save()
+
+
+class AddCoTeacher(generics.CreateAPIView):
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = AddCoTeacherSerializer
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def perform_create(self, serializer):
+        serializer.save(
+            klass=self.get_object(),
+        )

@@ -4,10 +4,11 @@ from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
 from apps.file.models import File
-from apps.user.models import GENDER_CHOICES
+from apps.user.models import GENDER_CHOICES, User
 from utils import exc
-from .models import Class, ClassStudentMembership
+from .models import Class, ClassStudentMembership, ClassCoTeacherMembership
 from apps.user.serializers import BaseUserSerializer
+from django.conf import settings
 
 
 class ClassUnreadCountSerializer(serializers.ModelSerializer):
@@ -142,6 +143,44 @@ class CreateStudentSerializer(serializers.Serializer):
 
     # def get_image_link(self, obj):
     #     return obj.image.link
+
+
+class AddCoTeacherSerializer(serializers.ModelSerializer):
+    mobile_number = serializers.CharField(max_length=settings.USER_MOBILE_MAX_LENGTH, write_only=True)
+
+
+    class Meta:
+        model = ClassCoTeacherMembership
+        fields = ('add_student_permission', 'edit_student_permission', 'remove_student_permission',
+                  'add_story_permission', 'edit_story_permission', 'remove_story_permission',
+                  'add_anouncement_permission', 'edit_anouncement_permission', 'remove_anouncement_permission',
+                  'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission',
+                  'assign_badge_permission', 'send_message_permission', 'view_message_permission', 'mobile_number'
+                  )
+
+        # def set_mobile_number:
+
+    def create(self, validated_data):
+        mobile_number = validated_data['mobile_number']
+        klass = validated_data['klass']
+        teacher = klass.owner
+        probable_co_teacher = User.objects.all().filter(mobile=mobile_number)
+
+        if probable_co_teacher.exists():
+            if teacher == probable_co_teacher.first():
+                raise exc.ForbiddenSelfBeingCoTeacher
+            if not probable_co_teacher.first().is_teacher:
+                raise exc.UserIsNotTeacherException
+            if probable_co_teacher in klass.co_teachers.all():
+                raise exc.CoTeacherAlreadyAddedToClass
+        else:
+            raise exc.UserNotFoundException
+
+        del validated_data['mobile_number']
+        return ClassCoTeacherMembership.objects.create(
+            co_teacher=probable_co_teacher.first(),
+            **validated_data
+        )
 
 
 class StudentInfoSerializer(serializers.ModelSerializer):
