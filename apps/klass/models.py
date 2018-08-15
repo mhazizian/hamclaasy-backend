@@ -414,3 +414,10 @@ class ClassCoTeacherMembership(models.Model):
     send_message_permission = models.BooleanField(True)
     view_message_permission = models.BooleanField(True)
 
+    @classmethod
+    def get_class_co_teacher(cls, user, klass):
+        co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+        if not co_teacher.exists():
+            raise exc.UserIsNotCoTeacherOfTheClass
+        return co_teacher.first()
+
