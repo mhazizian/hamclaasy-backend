@@ -46,6 +46,15 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
         if klass.students.count() != 0:
             raise exc.UpdateClassInfoDeniedPermission
 
+        if 'gender' in serializer.validated_data and klass.gender != serializer.validated_data['gender']:
+            banner = Class.objects.get_banner_file(
+                gender=serializer.validated_data['gender'],
+                is_test_class=klass.is_test_class
+            )
+            print(' - Updating banner using new image...')
+            serializer.save(banner=banner)
+            pass
+
         serializer.save()
 
     def perform_destroy(self, instance):

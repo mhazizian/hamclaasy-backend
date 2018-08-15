@@ -34,15 +34,20 @@ class ClassManager(models.Manager):
         return klass
 
     def create(self, owner, gender, image_uuid, description=None, school_name=None, title=None, **extra_fields):
-        if extra_fields.get('is_test_class', False):
+        image = File.get_by_uuid(image_uuid)
+        banner = self.get_banner_file(gender, extra_fields.get('is_test_class', False))
+
+        return self._create_class(school_name, title, owner, gender, image, banner, description, **extra_fields)
+
+    @classmethod
+    def get_banner_file(cls, gender, is_test_class):
+        if is_test_class:
             banner_uuid = random.choice(class_banner_category['Ex'])['uuid']
         else:
             banner_uuid = random.choice(class_banner_category[gender])['uuid']
 
-        image = File.get_by_uuid(image_uuid)
         banner = File.get_by_uuid(banner_uuid)
-
-        return self._create_class(school_name, title, owner, gender, image, banner, description, **extra_fields)
+        return banner
 
 
 class ClassStudentMembershipManager(models.Manager):
