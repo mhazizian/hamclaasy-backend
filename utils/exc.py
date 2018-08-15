@@ -336,3 +336,9 @@ class CoTeacherAlreadyAddedToClass(AppException):
     code = 1064
     message = "کاربر قبلا به‌عنوان کمک‌مربی به کلاس اضافه شده است."
     status = 409
+
+
+class UserIsNotCoTeacherOfTheClass(AppException):
+    code = 1065
+    message = "مربی مورد نظر در کلاس ثبت نشده است."
+    status = 403

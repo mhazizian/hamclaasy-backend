@@ -333,23 +333,44 @@ class ClassMembershipOwnerPermission(permissions.BasePermission):
         return self.has_perm(request.user, obj)
 
 
-class CreateStudentInsideClassPermission(permissions.BasePermission):
-    """
-    Object-level permission to only allow co-teachers and teacher
-    to add students to the class.
-    """
+class ActionOnStudentInsideClassPermission(permissions.BasePermission):#metaclass=MetaClassPermission, permission_type="NO_PERMISSION"):
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        methods = {
+            "POST": self.has_create_perm(user=request.user, klass=obj),
+            "PUT": self.has_update_perm(user=request.user, klass=obj),
+            "PATCH": self.has_update_perm(user=request.user, klass=obj),
+            "DELETE": self.has_remove_perm(user=request.user, klass=obj),
+        }
+        return methods[request.method]
 
     @classmethod
-    def has_perm(cls, user, klass):
+    def has_create_perm(cls, user, klass):
         if ClassOwnerPermission.has_perm(user, klass):
             return True
-
         co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+        if not co_teacher.exists():
+            raise exc.UserIsNotCoTeacherOfTheClass
+        co_teacher = co_teacher.first()
+        return co_teacher.add_student_permission
 
-        if co_teacher.exists():
-            return co_teacher.first().add_student_permission
+    @classmethod
+    def has_update_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+        if not co_teacher.exists():
+            raise exc.UserIsNotCoTeacherOfTheClass
+        co_teacher = co_teacher.first()
+        return co_teacher.edit_student_permission
 
-        return False
-
-    def has_object_permission(self, request, view, obj):
-        return self.has_perm(request.user, obj)
+    @classmethod
+    def has_remove_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+        if not co_teacher.exists():
+            raise exc.UserIsNotCoTeacherOfTheClass
+        co_teacher = co_teacher.first()
+        return co_teacher.remove_student_permission
