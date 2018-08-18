@@ -62,6 +62,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'captcha',
     'raven.contrib.django.raven_compat',
+    'elasticapm.contrib.django',
+
 
     # internal apps
     'apps.core',
@@ -118,6 +120,7 @@ CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localho
 
 MIDDLEWARE = [
     # corsheaders middleware
+    'elasticapm.contrib.django.middleware.TracingMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
@@ -266,3 +269,7 @@ RAVEN_CONFIG = {
 }
 
 FCM_MAX_DEVICE_PER_USER = 15
+
+ELASTIC_APM = {
+   'SERVICE_NAME': 'apm-server',
+}
