@@ -140,7 +140,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         _("invite code user's friends"),
         max_length=5,
         default=gen_user_friend_invite_code,
-        # unique=True,
+        unique=True,
     )
 
     is_teacher = models.BooleanField(default=False)
