@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'ckeditor',
     'corsheaders',
     'captcha',
+    'elasticapm.contrib.django',
 
     # internal apps
     'apps.core',
@@ -115,6 +116,7 @@ CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localho
 
 MIDDLEWARE = [
     # corsheaders middleware
+    'elasticapm.contrib.django.middleware.TracingMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
@@ -250,3 +252,7 @@ CKEDITOR_CONFIGS = {
 }
 
 FCM_MAX_DEVICE_PER_USER = 15
+
+ELASTIC_APM = {
+   'SERVICE_NAME': 'apm-server',
+}

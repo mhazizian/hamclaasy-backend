@@ -15,4 +15,4 @@ bpython==0.17.1
 django-ckeditor==5.4.0
 django-simple-captcha==0.5.8
 openpyxl==2.5.5
-
+elastic-apm==3.0.0
