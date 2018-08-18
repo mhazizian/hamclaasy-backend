@@ -139,11 +139,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     friend_invite_code = models.CharField(
         _("invite code user's friends"),
         max_length=5,
-        default=None,
-        # default=gen_user_friend_invite_code,
-        # TODO : set null = False and unique = True in production server.
-        # TODO : change default value in production server.
-        null=True,
+        default=gen_user_friend_invite_code,
         # unique=True,
     )
 
@@ -221,8 +217,8 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     def invite_link(self):
         # TODO : change invite_link in production server
 
-        # return "https://backend.hamclassy.ir/api/users/invite-code/{}/".format(self.friend_invite_code)
-        return "http://82.102.12.207/api/users/invite-code/{}/".format(self.friend_invite_code)
+        return "https://backend.hamclassy.ir/api/users/invite-code/{}/".format(self.friend_invite_code)
+        # return "http://82.102.12.207/api/users/invite-code/{}/".format(self.friend_invite_code)
 
     @property
     def joined_classes_list(self):
