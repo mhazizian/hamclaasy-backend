@@ -268,8 +268,7 @@ class ClassStudentMembership(models.Model):
     # local information of student inside of class:
     first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
     last_name = models.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, null=True, blank=True)
-    # TODO : set null=False in production
-    gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
 
     # student global information, used for faster queries
     mother = models.ForeignKey(
@@ -284,12 +283,7 @@ class ClassStudentMembership(models.Model):
     invite_code = models.CharField(
         _('invite code for Class Membership'),
         max_length=6,
-        unique=False,
-        null=True,
-        # TODO : after migration in production database run update_data command.
-        # TODO : and filed settings to following lines:
-        # unique=True,
-        # null=False,
+        unique=True,
         default=gen_class_membership_invite_code,
     )
 
