@@ -51,7 +51,6 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
                 gender=serializer.validated_data['gender'],
                 is_test_class=klass.is_test_class
             )
-            print(' - Updating banner using new image...')
             serializer.save(banner=banner)
             pass
 
