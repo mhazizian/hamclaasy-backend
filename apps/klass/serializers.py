@@ -171,7 +171,7 @@ class AddCoTeacherSerializer(serializers.ModelSerializer):
                 raise exc.ForbiddenSelfBeingCoTeacher
             if not probable_co_teacher.first().is_teacher:
                 raise exc.UserIsNotTeacherException
-            if probable_co_teacher in klass.co_teachers.all():
+            if probable_co_teacher.first() in klass.co_teachers.all():
                 raise exc.CoTeacherAlreadyAddedToClass
         else:
             raise exc.UserNotFoundException
