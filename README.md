@@ -12,6 +12,7 @@ backend.hamclassy.ir
 - Django CKEditor: rich text editor for django admin panel
 - Django-Simple-Captcha: captcha form validation for django
 - Sentry SDK for django: realtime error Monitoring
+- ELK : server logging
 ```
 
 ## Install os requirements
@@ -70,10 +71,18 @@ https://askubuntu.com/a/443071/398553
 ## ELK Document
 http://elk-docker.readthedocs.io
 
+for apm-server we used elastic apm-server client for django:  
+https://www.elastic.co/guide/en/apm/agent/python/2.x/django-support.html
+
 ```bash
 $ sudo docker start elk
 $ sudo /etc/init.d/filebeat start
+
+# starting apm-server
+$ sudo systemctl start apm-server.service
 ```
+for disabling apm-server in production server, set DEBUG=True in ELASTIC_APM settings
+
 
 ###### Captcha
 for captcha we used django-simple-captcha:  
@@ -83,4 +92,5 @@ https://github.com/mbi/django-simple-captcha
 https://github.com/django-ckeditor/django-ckeditor
 
 ###### Django Sentry Document
+for Error monitoring:  
 https://docs.sentry.io/clients/python/integrations/django/

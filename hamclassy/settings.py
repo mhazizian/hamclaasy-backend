@@ -64,7 +64,6 @@ INSTALLED_APPS = [
     'raven.contrib.django.raven_compat',
     'elasticapm.contrib.django',
 
-
     # internal apps
     'apps.core',
     'apps.user',
@@ -271,5 +270,6 @@ RAVEN_CONFIG = {
 FCM_MAX_DEVICE_PER_USER = 15
 
 ELASTIC_APM = {
-   'SERVICE_NAME': 'apm-server',
+    'SERVICE_NAME': 'apm-server',
+    # 'DEBUG': True,
 }
