@@ -74,12 +74,24 @@ http://elk-docker.readthedocs.io
 for apm-server we used elastic apm-server client for django:  
 https://www.elastic.co/guide/en/apm/agent/python/2.x/django-support.html
 
+System metrics Doc:  
+https://www.elastic.co/guide/en/beats/metricbeat/6.x/metricbeat-getting-started.html
+
 ```bash
 $ sudo docker start elk
 $ sudo /etc/init.d/filebeat start
 
 # starting apm-server
 $ sudo systemctl start apm-server.service
+
+# starting System Metrics:
+# settings: /etc/metricbeat/metricbeat.yml
+# Enable and configure the system module:
+$ sudo metricbeat modules enable system
+# Start Metricbeat:
+$ sudo metricbeat setup
+$ sudo service metricbeat start
+
 ```
 for disabling apm-server in production server, set DEBUG=True in ELASTIC_APM settings
 
@@ -92,5 +104,8 @@ https://github.com/mbi/django-simple-captcha
 https://github.com/django-ckeditor/django-ckeditor
 
 ###### Django Sentry Document
-for Error monitoring:  
+Doc:    
 https://docs.sentry.io/clients/python/integrations/django/
+
+project url:  
+https://sentry.io/hamclassy/django-hamclassy/
