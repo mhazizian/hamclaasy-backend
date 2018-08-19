@@ -394,25 +394,25 @@ class ClassCoTeacherMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     co_teacher = models.ForeignKey(User, on_delete=models.CASCADE)
 
-    add_student_permission = models.BooleanField(True)
-    edit_student_permission = models.BooleanField(True)
-    remove_student_permission = models.BooleanField(True)
+    add_student_permission = models.BooleanField(default=True)
+    edit_student_permission = models.BooleanField(default=True)
+    remove_student_permission = models.BooleanField(default=True)
 
-    add_story_permission = models.BooleanField(True)
-    edit_story_permission = models.BooleanField(True)
-    remove_story_permission = models.BooleanField(True)
+    add_story_permission = models.BooleanField(default=True)
+    edit_story_permission = models.BooleanField(default=True)
+    remove_story_permission = models.BooleanField(default=True)
 
-    add_anouncement_permission = models.BooleanField(True)
-    edit_anouncement_permission = models.BooleanField(True)
-    remove_anouncement_permission = models.BooleanField(True)
+    add_anouncement_permission = models.BooleanField(default=True)
+    edit_anouncement_permission = models.BooleanField(default=True)
+    remove_anouncement_permission = models.BooleanField(default=True)
 
-    add_badge_permission = models.BooleanField(True)
-    edit_badge_permission = models.BooleanField(True)
-    remove_badge_permission = models.BooleanField(True)
+    add_badge_permission = models.BooleanField(default=True)
+    edit_badge_permission = models.BooleanField(default=True)
+    remove_badge_permission = models.BooleanField(default=True)
 
-    assign_badge_permission = models.BooleanField(True)
-    send_message_permission = models.BooleanField(True)
-    view_message_permission = models.BooleanField(True)
+    assign_badge_permission = models.BooleanField(default=True)
+    send_message_permission = models.BooleanField(default=True)
+    view_message_permission = models.BooleanField(default=True)
 
     @classmethod
     def get_class_co_teacher(cls, user, klass):
