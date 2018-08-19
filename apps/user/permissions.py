@@ -342,7 +342,7 @@ class ActionOnStudentInsideClassPermission(permissions.BasePermission):
             "PUT": self.has_update_perm(user=request.user, klass=obj),
             "PATCH": self.has_update_perm(user=request.user, klass=obj),
             "DELETE": self.has_remove_perm(user=request.user, klass=obj),
-            **{key: self.has_get_perm(user=request.user, klass=obj) for key in permissions.SAFE_METHODS}
+            **{key: self.has_view_perm(user=request.user, klass=obj) for key in permissions.SAFE_METHODS}
         }
         return methods[request.method]
 
@@ -368,7 +368,7 @@ class ActionOnStudentInsideClassPermission(permissions.BasePermission):
         return co_teacher.remove_student_permission
 
     @classmethod
-    def has_get_perm(cls, user, klass):
+    def has_view_perm(cls, user, klass):
         if ClassOwnerPermission.has_perm(user, klass):
             return True
         return ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
