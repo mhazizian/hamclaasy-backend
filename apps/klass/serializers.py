@@ -145,7 +145,7 @@ class CreateStudentSerializer(serializers.Serializer):
     #     return obj.image.link
 
 
-class AddCoTeacherSerializer(serializers.ModelSerializer):
+class CreateCoTeacherSerializer(serializers.ModelSerializer):
     mobile_number = serializers.CharField(max_length=settings.USER_MOBILE_MAX_LENGTH, write_only=True)
 
 
@@ -157,8 +157,6 @@ class AddCoTeacherSerializer(serializers.ModelSerializer):
                   'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission',
                   'assign_badge_permission', 'send_message_permission', 'view_message_permission', 'mobile_number'
                   )
-
-        # def set_mobile_number:
 
     def create(self, validated_data):
         mobile_number = validated_data['mobile_number']

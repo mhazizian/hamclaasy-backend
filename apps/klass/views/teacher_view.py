@@ -186,9 +186,9 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
         serializer.save()
 
 
-class AddCoTeacher(generics.CreateAPIView):
+class CreateCoTeacherView(generics.CreateAPIView):
     permission_classes = (TeacherPermission, ClassOwnerPermission)
-    serializer_class = AddCoTeacherSerializer
+    serializer_class = CreateCoTeacherSerializer
     queryset = Class.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
