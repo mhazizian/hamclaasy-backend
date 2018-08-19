@@ -83,6 +83,9 @@ $ sudo /etc/init.d/filebeat start
 
 # starting apm-server
 $ sudo systemctl start apm-server.service
+# test/check apm-server
+$ python manage.py elasticapm check
+$ python manage.py elasticapm test
 
 # starting System Metrics:
 # settings: /etc/metricbeat/metricbeat.yml
@@ -91,10 +94,20 @@ $ sudo metricbeat modules enable system
 # Start Metricbeat:
 $ sudo metricbeat setup
 $ sudo service metricbeat start
-
 ```
 for disabling apm-server in production server, set DEBUG=True in ELASTIC_APM settings
 
+## Django Sentry Document
+Doc:    
+https://docs.sentry.io/clients/python/integrations/django/
+
+project url:  
+https://sentry.io/hamclassy/django-hamclassy/
+
+```bash
+# test sentry
+$ python manage.py raven test
+```
 
 ###### Captcha
 for captcha we used django-simple-captcha:  
@@ -102,10 +115,3 @@ https://github.com/mbi/django-simple-captcha
 
 ###### Django CKEditor Document
 https://github.com/django-ckeditor/django-ckeditor
-
-###### Django Sentry Document
-Doc:    
-https://docs.sentry.io/clients/python/integrations/django/
-
-project url:  
-https://sentry.io/hamclassy/django-hamclassy/
