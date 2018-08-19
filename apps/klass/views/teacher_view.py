@@ -162,7 +162,7 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
     """
     Retrieve, Update or Delete a ClassStudentMembership object.
     """
-    permission_classes = (TeacherPermission, ClassMembershipOwnerPermission)
+    permission_classes = (TeacherPermission, ActionOnStudentInsideClassPermission)
     serializer_class = StudentInfoSerializer
 
     def get_object(self):
@@ -172,7 +172,7 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
             student_id=self.kwargs['student_id'],
         )
 
-        self.check_object_permissions(self.request, obj)
+        self.check_object_permissions(self.request, obj.klass)
         return obj
 
     def perform_update(self, serializer):
