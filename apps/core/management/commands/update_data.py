@@ -123,14 +123,21 @@ class Command(BaseCommand):
                 User.objects._create_user(**parent_info)
 
         for student_info in class_test_students:
+            mother_username = student_info['mother']
+            father_username = student_info['father']
+
             if not User.objects.filter(username=student_info['username']).exists():
-                mother_username = student_info['mother']
-                father_username = student_info['father']
 
                 student_info['mother'] = User.objects.get(username=mother_username)
                 student_info['father'] = User.objects.get(username=father_username)
 
                 User.objects._create_user(**student_info)
+            else:
+                student = User.objects.get(username=student_info['username'])
+                
+                student.mother = User.objects.get(username=mother_username)
+                student.father = User.objects.get(username=father_username)
+                student.save()
 
         print('- Load class_test users Successful')
 
