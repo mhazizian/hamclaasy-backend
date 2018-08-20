@@ -301,7 +301,7 @@ badge_images = [
     },
     {
         "uuid": "aa85e6dd-714f-4dca-b367-de71929a35bf",
-        "link": "https://storage.backtory.com/hamclassy/public/ aa85e6dd-714f-4dca-b367-de71929a35bf.png",
+        "link": "https://storage.backtory.com/hamclassy/public/aa85e6dd-714f-4dca-b367-de71929a35bf.png",
         "title": "دوست زمین"
     },
     {
