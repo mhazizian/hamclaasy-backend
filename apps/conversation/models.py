@@ -53,15 +53,16 @@ class ConversationManager(models.Manager):
 
         # Add default members to conversation:
         if add_default_members:
-            ConversationMembers.objects.create(conversation=conversation, user=klass.owner, create_join_message=False)
+            ConversationMembers.objects.create(conversation=conversation, user=klass.owner,
+                                               send_join_message_notification=False)
             # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
 
             if student.mother:
                 ConversationMembers.objects.create(conversation=conversation, user=student.mother,
-                                                   create_join_message=(not klass.is_test_class))
+                                                   send_join_message_notification=(not klass.is_test_class))
             if student.father:
                 ConversationMembers.objects.create(conversation=conversation, user=student.father,
-                                                   create_join_message=(not klass.is_test_class))
+                                                   send_join_message_notification=(not klass.is_test_class))
 
         # Create Welcome message:
         if has_welcome_message:
@@ -78,17 +79,17 @@ class ConversationManager(models.Manager):
 class ConversationMembersManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, conversation, user, create_join_message=True, **extra_fields):
+    def create(self, conversation, user, send_join_message_notification=True, **extra_fields):
         if self.filter(conversation=conversation, user=user).exists():
             return
 
-        if create_join_message:
-            Message.objects.create(
-                conversation=conversation,
-                text=conversation.get_join_message_text(user),
-                sender=None,
-                is_system_message=True
-            )
+        Message.objects.create(
+            conversation=conversation,
+            text=conversation.get_join_message_text(user),
+            sender=None,
+            is_system_message=True,
+            send_notification=send_join_message_notification
+        )
 
         conversation_membership = self.model(
             conversation=conversation,

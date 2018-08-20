@@ -60,7 +60,7 @@ class Command(BaseCommand):
                             user=klass.owner,
                             unread_count=conversation.teacher_unread_message_count,
                             last_seen_date=conversation.teacher_last_seen_date,
-                            create_join_message=False
+                            send_join_message_notification=False
                         )
                         if student.mother:
                             ConversationMembers.objects.create(
@@ -68,7 +68,7 @@ class Command(BaseCommand):
                                 user=student.mother,
                                 unread_count=conversation.parent_unread_message_count,
                                 last_seen_date=conversation.parent_last_seen_date,
-                                create_join_message=False
+                                send_join_message_notification=False
                             )
 
                         if student.father:
@@ -77,7 +77,7 @@ class Command(BaseCommand):
                                 user=student.father,
                                 unread_count=conversation.parent_unread_message_count,
                                 last_seen_date=conversation.parent_last_seen_date,
-                                create_join_message=False
+                                send_join_message_notification=False
                             )
 
                         for message in conversation.messages.all():
