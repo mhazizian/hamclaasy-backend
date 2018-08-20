@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
 
+from apps.conversation.models import Conversation, ConversationMembers
 from apps.file.models import File
 from apps.file.public_files import user_banner_category
 from apps.klass.models import ClassStudentMembership, gen_class_membership_invite_code, gen_class_invite_code, Class
@@ -30,7 +31,7 @@ class Command(BaseCommand):
             if membership.gender is None:
                 membership.gender = membership.student.gender
 
-            if not membership.first_name and not membership.last_name:
+            if (not membership.first_name) and (not membership.last_name):
                 membership.first_name = membership.student.first_name
                 membership.last_name = membership.student.last_name
 
@@ -40,7 +41,7 @@ class Command(BaseCommand):
 
             membership.save()
 
-        print('- All invalid student data inside classes were fixed.')
+        print('- All student data inside classes were updated.')
 
     def fix_unset_friends_invite_code(self):
         for user in User.objects.filter(friend_invite_code=None):
@@ -73,9 +74,23 @@ class Command(BaseCommand):
 
         print('- All students without banner are fixed.')
 
+    def fix_conversation_membership(self):
+        for conversation in Conversation.objects.all().exclude(klass=None):
+            student = conversation.student
+
+            if student.mother:
+                ConversationMembers.objects.create(user=student.mother, conversation=conversation,
+                                                   send_join_message_notification=False)
+            if student.father:
+                ConversationMembers.objects.create(user=student.father, conversation=conversation,
+                                                   send_join_message_notification=False)
+
+        print('- All conversations where father or mather of student were not added, were fixed.')
+
     def handle(self, *args, **options):
         self.fix_invalid_invite_code()
         self.fix_unset_student_data_inside_class()
         self.fix_unset_friends_invite_code()
         self.fix_unset_class_banner()
         self.fix_unset_student_banner()
+        self.fix_conversation_membership()
