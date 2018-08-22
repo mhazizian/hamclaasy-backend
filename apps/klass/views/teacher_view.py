@@ -222,3 +222,24 @@ class CoTeacherListCreateView(generics.ListCreateAPIView):
 
         self.check_object_permissions(self.request, klass)
         return klass
+
+
+class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Retrieve, Update or Delete a ClassCoTeacherMembership object.
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = CoTeacherSerializer
+
+    def get_object(self):
+        obj = get_object_or_404(
+            ClassCoTeacherMembership.objects.all(),
+            klass_id=self.kwargs['class_id'],
+            co_teacher_id=self.kwargs['co_teacher_id'],
+        )
+
+        if self.request.method == "DELETE" and self.request.user == obj.co_teacher:
+            return obj
+
+        self.check_object_permissions(self.request, obj.klass)
+        return obj
