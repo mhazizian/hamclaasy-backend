@@ -5,7 +5,7 @@ from . import views
 urlpatterns = [
     url(r'^teacher/$', views.TeacherClassList.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/$', views.TeacherClassDetail.as_view()),
-    url(r'^teacher/(?P<class_id>[0-9]+)/co-teacher/$', views.CreateCoTeacherView.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/co-teacher/$', views.CoTeacherListCreateView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/$', views.CreateStudentView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.StudentDetail.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/profile/$', views.StudentProfile.as_view()),

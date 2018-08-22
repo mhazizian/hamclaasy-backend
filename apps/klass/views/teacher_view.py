@@ -1,4 +1,4 @@
-from rest_framework import generics, status
+from rest_framework import generics, status, exceptions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
@@ -9,10 +9,10 @@ from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
-    AddCoTeacherSerializer
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission, \
+    CoTeacherSerializer
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
     ActionOnStudentInsideClassPermission
-from ..models import Class, ClassJoinMethod, ClassStudentMembership
+from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
 
 
 class TeacherClassList(generics.ListCreateAPIView):
@@ -186,14 +186,39 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
         serializer.save()
 
 
-class CreateCoTeacherView(generics.CreateAPIView):
+class CoTeacherListCreateView(generics.ListCreateAPIView):
     permission_classes = (TeacherPermission, ClassOwnerPermission)
-    serializer_class = CreateCoTeacherSerializer
-    queryset = Class.objects.all()
-    lookup_field = 'id'
-    lookup_url_kwarg = 'class_id'
+    serializer_class = CoTeacherSerializer
 
     def perform_create(self, serializer):
         serializer.save(
             klass=self.get_object(),
         )
+
+    def get_co_teacher_membership(self):
+        co_teacher_membership = get_object_or_404(
+            ClassCoTeacherMembership.objects.all(),
+            id=self.kwargs['class_id']
+        )
+
+        if ClassOwnerPermission.has_perm(self.request.user, klass=self.get_object()):
+            return co_teacher_membership
+
+        raise exceptions.PermissionDenied()
+
+    # def list(self, request, *args, **kwargs):
+    #     class_co_teacher_memberships = ClassCoTeacherMembership.objects.all().filter(klass=self.get_object())
+    #     serializer = CreateCoTeacherSerializer(class_co_teacher_memberships, many=True)
+    #     return JsonResponse(serializer.data, safe=False)
+
+    def get_queryset(self):
+        return ClassCoTeacherMembership.objects.all().filter(klass_id=self.kwargs['class_id'])
+
+    def get_object(self):
+        klass = get_object_or_404(
+            Class.objects.all(),
+            id=self.kwargs['class_id']
+        )
+
+        self.check_object_permissions(self.request, klass)
+        return klass

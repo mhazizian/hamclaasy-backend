@@ -145,18 +145,19 @@ class CreateStudentSerializer(serializers.Serializer):
     #     return obj.image.link
 
 
-class CreateCoTeacherSerializer(serializers.ModelSerializer):
+class CoTeacherSerializer(serializers.ModelSerializer):
     mobile_number = serializers.CharField(max_length=settings.USER_MOBILE_MAX_LENGTH, write_only=True)
-
+    co_teacher = BaseUserSerializer(many=False, read_only=True)
 
     class Meta:
         model = ClassCoTeacherMembership
-        fields = ('add_student_permission', 'edit_student_permission', 'remove_student_permission',
-                  'add_story_permission', 'edit_story_permission', 'remove_story_permission',
-                  'add_anouncement_permission', 'edit_anouncement_permission', 'remove_anouncement_permission',
-                  'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission',
-                  'assign_badge_permission', 'send_message_permission', 'view_message_permission', 'mobile_number'
-                  )
+        fields = (
+            'co_teacher', 'add_student_permission', 'edit_student_permission', 'remove_student_permission',
+            'add_story_permission', 'edit_story_permission', 'remove_story_permission',
+            'add_anouncement_permission', 'edit_anouncement_permission', 'remove_anouncement_permission',
+            'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission',
+            'assign_badge_permission', 'send_message_permission', 'view_message_permission', 'mobile_number'
+        )
 
     def create(self, validated_data):
         mobile_number = validated_data['mobile_number']
