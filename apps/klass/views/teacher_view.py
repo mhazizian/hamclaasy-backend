@@ -143,7 +143,6 @@ class CreateStudentView(generics.CreateAPIView):
     """
     permission_classes = (
         TeacherPermission,
-        # ActionOnStudentInsideClassPermission(permission_type="add_student_permission")
         ActionOnStudentInsideClassPermission
     )
     serializer_class = CreateStudentSerializer
@@ -205,11 +204,6 @@ class CoTeacherListCreateView(generics.ListCreateAPIView):
             return co_teacher_membership
 
         raise exceptions.PermissionDenied()
-
-    # def list(self, request, *args, **kwargs):
-    #     class_co_teacher_memberships = ClassCoTeacherMembership.objects.all().filter(klass=self.get_object())
-    #     serializer = CreateCoTeacherSerializer(class_co_teacher_memberships, many=True)
-    #     return JsonResponse(serializer.data, safe=False)
 
     def get_queryset(self):
         return ClassCoTeacherMembership.objects.all().filter(klass_id=self.kwargs['class_id'])

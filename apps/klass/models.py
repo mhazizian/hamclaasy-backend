@@ -402,9 +402,9 @@ class ClassCoTeacherMembership(models.Model):
     edit_story_permission = models.BooleanField(default=True)
     remove_story_permission = models.BooleanField(default=True)
 
-    add_anouncement_permission = models.BooleanField(default=True)
-    edit_anouncement_permission = models.BooleanField(default=True)
-    remove_anouncement_permission = models.BooleanField(default=True)
+    add_announcement_permission = models.BooleanField(default=True)
+    edit_announcement_permission = models.BooleanField(default=True)
+    remove_announcement_permission = models.BooleanField(default=True)
 
     add_badge_permission = models.BooleanField(default=True)
     edit_badge_permission = models.BooleanField(default=True)

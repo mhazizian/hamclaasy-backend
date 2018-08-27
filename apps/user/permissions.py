@@ -336,15 +336,20 @@ class ClassMembershipOwnerPermission(permissions.BasePermission):
 
 # TODO: using raise inside permission class should be revised
 class ActionOnStudentInsideClassPermission(permissions.BasePermission):
-    def has_object_permission(self, request, view, obj):
+
+    @classmethod
+    def has_perm(cls, user, klass, request):
         methods = {
-            "POST": self.has_create_perm(user=request.user, klass=obj),
-            "PUT": self.has_update_perm(user=request.user, klass=obj),
-            "PATCH": self.has_update_perm(user=request.user, klass=obj),
-            "DELETE": self.has_remove_perm(user=request.user, klass=obj),
-            **{key: self.has_view_perm(user=request.user, klass=obj) for key in permissions.SAFE_METHODS}
+            "POST": cls.has_create_perm(user=user, klass=klass),
+            "PUT": cls.has_update_perm(user=user, klass=klass),
+            "PATCH": cls.has_update_perm(user=user, klass=klass),
+            "DELETE": cls.has_remove_perm(user=user, klass=klass),
+            **{key: cls.has_view_perm(user=user, klass=klass) for key in permissions.SAFE_METHODS}
         }
         return methods[request.method]
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(user=request.user, klass=obj, request=request)
 
     @classmethod
     def has_create_perm(cls, user, klass):
