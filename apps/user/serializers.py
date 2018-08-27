@@ -1,3 +1,5 @@
+import random
+
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from rest_framework.serializers import raise_errors_on_nested_writes
@@ -83,16 +85,25 @@ class UserSerializer(BaseUserSerializer):
     image_uuid = serializers.CharField(write_only=True)
 
     def update(self, instance, validated_data):
-        # TODO : refactor this func.
         common_data_with_classes_is_changed = False
+        instance_image_is_changed = False
 
         raise_errors_on_nested_writes('update', self, validated_data)
         info = model_meta.get_field_info(instance)
 
         for attr, value in validated_data.items():
-            if attr == 'image_uuid' and validated_data['image_uuid']:
-                instance.image = File.get_by_uuid(uuid=validated_data['image_uuid'])
+            if attr == 'image_uuid' and (not instance_image_is_changed):
+                instance.image = File.get_by_uuid(uuid=value)
                 common_data_with_classes_is_changed = True
+                continue
+
+            if attr == 'gender' and value != instance.gender:
+                if (not validated_data['image_uuid']) or (instance.image.uuid == validated_data['image_uuid']):
+                    image = User.objects.get_rnd_image(gender=value, is_student=instance.is_student)
+                    instance.image = image
+                    instance_image_is_changed = True
+
+                setattr(instance, attr, value)
                 continue
 
             if attr in info.relations and info.relations[attr].to_many:
