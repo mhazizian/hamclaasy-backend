@@ -380,6 +380,55 @@ class ActionOnStudentInsideClassPermission(permissions.BasePermission):
 
 
 # TODO: using raise inside permission class should be revised
+class ActionOnPostInsideClassPermission(permissions.BasePermission):
+
+    @classmethod
+    def has_perm(cls, user, klass, post_type, request):
+        post_types = {
+            "S": "_story_",
+            "A": "_announcement_",
+        }
+        methods = {
+            "POST": cls.has_create_perm(user=user, klass=klass, post_type=post_types[post_type]),
+            "PUT": cls.has_update_perm(user=user, klass=klass, post_type=post_types[post_type]),
+            "PATCH": cls.has_update_perm(user=user, klass=klass, post_type=post_types[post_type]),
+            "DELETE": cls.has_remove_perm(user=user, klass=klass, post_type=post_types[post_type]),
+            **{key: cls.has_view_perm(user=user, klass=klass) for key in permissions.SAFE_METHODS}
+        }
+        return methods[request.method]
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(user=request.user, klass=obj, request=request)
+
+    @classmethod
+    def has_create_perm(cls, user, klass, post_type):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+        return getattr(co_teacher, "add" + post_type + "permission")
+
+    @classmethod
+    def has_update_perm(cls, user, klass, post_type):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+        return getattr(co_teacher, "edit" + post_type + "permission")
+
+    @classmethod
+    def has_remove_perm(cls, user, klass, post_type):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+        return getattr(co_teacher, "remove" + post_type + "permission")
+
+    @classmethod
+    def has_view_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        return ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+
+
+# TODO: using raise inside permission class should be revised
 class ClassCoTeacherPermission(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         return self.has_perm(user=request.user, klass=obj)
