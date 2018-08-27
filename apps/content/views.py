@@ -67,7 +67,7 @@ class ShareContent(generics.GenericAPIView):
             Class.objects.all(),
             id=klass_id,
         )
-        # TODO: What is the co-teachers athourity in this situation
+        # TODO: What is the co-teachers authority in this situation
         if not ClassOwnerPermission.has_perm(self.request.user, klass):
             raise exceptions.PermissionDenied()
 
