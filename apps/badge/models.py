@@ -86,6 +86,13 @@ class UserBadge(models.Model):
     )
     assigner = models.ForeignKey(
         User,
+        # TODO: What if a co-teacher of a class deletes his/her account.
+        #       should still badges assigned by him/her be deleted?
+        #
+        # After updating branch master with co-teacher feature,
+        # we should update this model (on_delete field) and then
+        # update the database!
+        #
         on_delete=models.CASCADE,
         related_name='assigned_badges',
     )
