@@ -5,6 +5,8 @@ from django.utils import timezone
 
 @shared_task
 def announce_new_message_to_members(conversation_id, sender_id):
+    # system messages will not be announced to users.
+
     from apps.conversation.models import ConversationMembers, Conversation
     ConversationMembers.objects \
         .filter(conversation_id=conversation_id) \

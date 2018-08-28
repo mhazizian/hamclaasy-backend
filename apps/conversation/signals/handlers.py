@@ -15,5 +15,5 @@ def update_klass_conversation(sender, klass_ids, parent, student, **kwargs):
             ConversationMembers.objects.create(
                 conversation=conversation,
                 user=parent,
-                unread_count=conversation.messages.count()
+                unread_count=conversation.messages.filter(is_system_message=False).count()
             )
