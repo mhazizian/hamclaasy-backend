@@ -100,7 +100,7 @@ def has_class_permission(user, klass):
             ClassOwnerPermission.has_perm(user, klass)
             or ClassStudentPermission.has_perm(user, klass)
             or ClassParentPermission.has_perm(user, klass)
-            or ClassCoTeacherPermission(user, klass)
+            or ClassCoTeacherPermission.has_perm(user, klass)
     )
 
 
@@ -116,6 +116,7 @@ class ClassPermission(permissions.BasePermission):
                 ClassOwnerPermission.has_perm(user, klass)
                 or ClassStudentPermission.has_perm(user, klass)
                 or ClassParentPermission.has_perm(user, klass)
+                or ClassCoTeacherPermission.has_perm(user, klass)
         )
 
     def has_object_permission(self, request, view, obj):
