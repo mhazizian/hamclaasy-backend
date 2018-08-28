@@ -47,6 +47,7 @@ class NotificationSender:
                     notification_data=notification_data,
                     notification_dict=notification_dict
                 )
+                return
 
             notification_dict_for_parents = dict(
                 # TODO : when sender is father or mother, show appropriate message related to student info
