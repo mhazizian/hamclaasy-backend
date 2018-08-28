@@ -1,4 +1,4 @@
-from rest_framework import generics, status, exceptions
+from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
@@ -232,7 +232,9 @@ class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
             co_teacher_id=self.kwargs['co_teacher_id'],
         )
 
-        if self.request.method == "DELETE" and self.request.user == obj.co_teacher:
+        if (self.request.method == "DELETE" or
+            self.request.method in permissions.SAFE_METHODS) and \
+                self.request.user == obj.co_teacher:
             return obj
 
         self.check_object_permissions(self.request, obj.klass)
