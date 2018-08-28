@@ -10,7 +10,7 @@ from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
 from apps.user.permissions import ClassPermission, ClassOwnerPermission, ParentPermission, EditBadgePermission, \
-    TeacherPermission
+    TeacherPermission, ActionOnBadgeInsideClassPermission
 from utils import exc
 
 
@@ -38,7 +38,7 @@ class ClassBadgeList(generics.ListCreateAPIView):
 
     def get_klass_as_admin(self):
         klass = self._get_klass()
-        if not ClassOwnerPermission.has_perm(self.request.user, klass):
+        if not ActionOnBadgeInsideClassPermission.has_create_perm(self.request.user, klass):
             raise exceptions.PermissionDenied()
         return klass
 
@@ -106,7 +106,7 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
 
     def get_klass_as_admin(self):
         klass = self._get_klass()
-        if not ClassOwnerPermission.has_perm(self.request.user, klass):
+        if not ActionOnBadgeInsideClassPermission.has_assign_perm(self.request.user, klass):
             raise exceptions.PermissionDenied()
         return klass
 
@@ -118,7 +118,6 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
             klass=self.get_klass(),
             user_id=self.get_student_id()
         )
-        # TODO : permission checking for user
         return queryset
 
     def post(self, request, *args, **kwargs):
@@ -144,7 +143,7 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
 
 class ChildBadgesList(generics.ListAPIView):
     """
-    List all of a students badges in a class or assign badge to student.
+    List all of a students badges in a class.
     """
     permission_classes = (ParentPermission,)
     serializer_class = BadgeRelationForStudentSerializer
@@ -167,7 +166,7 @@ class ChildBadgesList(generics.ListAPIView):
 
 class ChildBadgesListCount(generics.ListAPIView):
     """
-    List all of a students badges in a class or assign badge to student.
+    List all of a students badges in a class.
     """
     permission_classes = (ParentPermission,)
     serializer_class = BadgeCountsForStudentSerializer
@@ -190,17 +189,26 @@ class ChildBadgesListCount(generics.ListAPIView):
 
 class ClassStudentBadgesCount(generics.ListAPIView):
     """
-    List all of a students badges in a class or assign badge to student.
+    List all of a students badges in a class.
     """
     permission_classes = (IsAuthenticated,)
     serializer_class = BadgeCountsForStudentSerializer
 
     def get_queryset(self):
+        if not ClassPermission.has_perm(
+                self.request.user,
+                get_object_or_404(
+                    Class.objects.all(),
+                    id=self.kwargs['class_id']
+                )
+        ):
+            raise exceptions.PermissionDenied()
+
         queryset = UserBadge.get_badge_count(
             klass_id=self.kwargs['class_id'],
             student_id=self.kwargs['student_id'],
         )
-        # TODO : permission checking
+
         return queryset
 
 
@@ -221,7 +229,7 @@ class GroupBadgesList(generics.ListCreateAPIView):
             Group.objects.all(),
             id=self.get_group_id()
         )
-        if not ClassPermission.has_perm(self.request.user, group.klass):
+        if not ActionOnBadgeInsideClassPermission.has_assign_perm(self.request.user, group.klass):
             raise exceptions.PermissionDenied()
         return group
 
@@ -229,6 +237,10 @@ class GroupBadgesList(generics.ListCreateAPIView):
         queryset = GroupBadge.objects.filter(
             group_id=self.get_group_id()
         )
+        klass = Group.objects.filter(id=self.kwargs[self.lookup_url_kwarg]).first().klass
+        if not ClassPermission.has_perm(self.request.user, klass):
+            return exceptions.PermissionDenied()
+
         return queryset
 
     def post(self, request, *args, **kwargs):
@@ -257,8 +269,14 @@ class GroupBadgesCount(generics.ListAPIView):
     serializer_class = BadgeCountsForStudentSerializer
 
     def get_queryset(self):
+        if not ClassPermission.has_perm(
+                self.request.user,
+                get_object_or_404(
+                    GroupBadge.objects.all(),
+                    group_id=self.kwargs['group_id']).group.klass
+        ):
+            raise exceptions.PermissionDenied()
         queryset = GroupBadge.get_badge_count(
             group_id=self.kwargs['group_id']
         )
-        # TODO : permission checking
         return queryset
