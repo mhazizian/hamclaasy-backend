@@ -97,7 +97,7 @@ $ sudo service metricbeat start
 ```
 for disabling apm-server in production server, set DEBUG=True in ELASTIC_APM settings
 
-######for ELK Security:  
+###### for ELK Security:  
 ```
 1- run docker with local ip address:  `‍‍‍‍‍‍‍‍‍‍‍‍‍d‍‍‍ocker run -p 127.0.0.1:5601:5601 -p 127.0.0.1:9200:9200 -p 127.0.0.1:5044:5044 -it --name elk sebp/elk`
 2- use the nginx reverse proxy to access your Kibana dashboard.
