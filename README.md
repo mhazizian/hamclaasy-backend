@@ -81,9 +81,9 @@ https://www.elastic.co/guide/en/beats/metricbeat/6.x/metricbeat-getting-started.
 $ sudo docker start elk
 $ sudo /etc/init.d/filebeat start
 
-# starting apm-server
+# starting apm-server:
 $ sudo systemctl start apm-server.service
-# test/check apm-server
+# test/check apm-server:
 $ python manage.py elasticapm check
 $ python manage.py elasticapm test
 
@@ -96,6 +96,13 @@ $ sudo metricbeat setup
 $ sudo service metricbeat start
 ```
 for disabling apm-server in production server, set DEBUG=True in ELASTIC_APM settings
+
+######for ELK Security:  
+```
+1- run docker with local ip address:  `‍‍‍‍‍‍‍‍‍‍‍‍‍d‍‍‍ocker run -p 127.0.0.1:5601:5601 -p 127.0.0.1:9200:9200 -p 127.0.0.1:5044:5044 -it --name elk sebp/elk`
+2- use the nginx reverse proxy to access your Kibana dashboard.
+3- set appropriate sub-domain to access Kibana dashboard.
+```
 
 ## Django Sentry Document
 Doc:    
