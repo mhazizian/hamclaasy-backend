@@ -63,6 +63,17 @@ class ClassOwnerPermission(permissions.BasePermission):
         return self.has_perm(request.user, obj)
 
 
+class ClassDetailPermission(permissions.BasePermission):
+    @classmethod
+    def has_perm(cls, user, klass, request):
+        return (ClassOwnerPermission.has_perm(user, klass) or
+                (request.method in permissions.SAFE_METHODS and ClassCoTeacherPermission.has_perm(user, klass))
+                )
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj, request)
+
+
 class ClassStudentPermission(permissions.BasePermission):
     """
     Object-level permission for Class to only allow student of an object

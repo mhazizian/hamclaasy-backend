@@ -11,7 +11,7 @@ from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, 
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
     CoTeacherSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
-    ActionOnStudentInsideClassPermission
+    ActionOnStudentInsideClassPermission, ClassDetailPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
 
 
@@ -34,7 +34,7 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
     """
     Retrieve, update or delete a class instance.
     """
-    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    permission_classes = (TeacherPermission, ClassDetailPermission)
     serializer_class = TeacherClassDetailSerializer
     queryset = Class.objects.all()
     lookup_field = 'id'
