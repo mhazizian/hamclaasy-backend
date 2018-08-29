@@ -222,6 +222,7 @@ class GroupPermission(permissions.BasePermission):
         return (
                 obj.members.filter(id=request.user.id).exists()
                 or obj.creator == request.user
+                or request.user in obj.klass.co_teachers
         )
 
 
@@ -493,6 +494,59 @@ class ActionOnBadgeInsideClassPermission(permissions.BasePermission):
         if ClassOwnerPermission.has_perm(user, klass):
             return True
         return ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+
+
+class ActionOnGroupsInsideClassPermission(permissions.BasePermission):
+
+    @classmethod
+    def has_perm(cls, user, klass, request):
+        methods = {
+            "POST": cls.has_create_perm(user=user, klass=klass),
+            "PUT": cls.has_update_perm(user=user, klass=klass),
+            "PATCH": cls.has_update_perm(user=user, klass=klass),
+            "DELETE": cls.has_remove_perm(user=user, klass=klass),
+            **{key: cls.has_view_perm(user=user, klass=klass) for key in permissions.SAFE_METHODS}
+        }
+        return methods[request.method]
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(user=request.user, klass=obj, request=request)
+
+    @classmethod
+    def has_create_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+        return co_teacher.add_group_permission
+
+    @classmethod
+    def has_update_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+        return co_teacher.edit_group_permission
+
+    @classmethod
+    def has_remove_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+        return co_teacher.remove_group_permission
+
+    @classmethod
+    def has_view_perm(cls, user, klass):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        return ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+
+
+class BasedOnGroupObjectActionOnGroupsPermission(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return ActionOnGroupsInsideClassPermission.has_perm(
+            user=request.user,
+            klass=obj.klass,
+            request=request
+        )
 
 
 # TODO: using raise inside permission class should be revised
