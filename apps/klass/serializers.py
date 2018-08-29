@@ -152,13 +152,7 @@ class CoTeacherSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ClassCoTeacherMembership
-        fields = (
-            'co_teacher', 'add_student_permission', 'edit_student_permission', 'remove_student_permission',
-            'add_story_permission', 'edit_story_permission', 'remove_story_permission',
-            'add_announcement_permission', 'edit_announcement_permission', 'remove_announcement_permission',
-            'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission',
-            'assign_badge_permission', 'send_message_permission', 'view_message_permission', 'mobile_number'
-        )
+        exclude = ('klass',)
 
     def create(self, validated_data):
         mobile_number = validated_data['mobile_number']
