@@ -409,10 +409,14 @@ class ClassCoTeacherMembership(models.Model):
     add_badge_permission = models.BooleanField(default=True)
     edit_badge_permission = models.BooleanField(default=True)
     remove_badge_permission = models.BooleanField(default=True)
-
     assign_badge_permission = models.BooleanField(default=True)
+
     send_message_permission = models.BooleanField(default=True)
     view_message_permission = models.BooleanField(default=True)
+
+    add_group_permission = models.BooleanField(default=True)
+    edit_group_permission = models.BooleanField(default=True)
+    remove_group_permission = models.BooleanField(default=True)
 
     @classmethod
     def get_class_co_teacher(cls, user, klass):
@@ -420,4 +424,3 @@ class ClassCoTeacherMembership(models.Model):
         if not co_teacher.exists():
             raise exc.UserIsNotCoTeacherOfTheClass
         return co_teacher.first()
-
