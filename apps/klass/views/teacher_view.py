@@ -4,6 +4,7 @@ from rest_framework.response import Response
 
 from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeCountsForStudentSerializer
+from apps.conversation.models import Conversation
 from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
@@ -239,3 +240,13 @@ class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
 
         self.check_object_permissions(self.request, obj.klass)
         return obj
+
+    def perform_destroy(self, instance):
+        co_teacher_membership = self.get_object()
+        if co_teacher_membership.conversation_access_permission:
+            Conversation.objects.delete_klass_co_teacher_conversation(
+                co_teacher=co_teacher_membership.co_teacher,
+                klass=co_teacher_membership.klass
+            )
+
+        instance.delete()
