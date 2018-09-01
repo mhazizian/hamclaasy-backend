@@ -59,3 +59,12 @@ class BadgeRelationForGroupSerializer(serializers.ModelSerializer):
 class BadgeCountsForStudentSerializer(serializers.Serializer):
     badge_id = serializers.IntegerField()
     count = serializers.IntegerField()
+
+
+class BadgeRelationForStudentWithBadgeInfoSerializer(BadgeRelationForStudentSerializer):
+    badge = BadgeSerializer(read_only=True, many=False)
+
+    class Meta:
+        model = BadgeRelationForStudentSerializer.Meta.model
+        fields = BadgeRelationForStudentSerializer.Meta.fields
+        read_only_fields = BadgeRelationForStudentSerializer.Meta.read_only_fields
