@@ -411,8 +411,7 @@ class ClassCoTeacherMembership(models.Model):
     remove_badge_permission = models.BooleanField(default=True)
     assign_badge_permission = models.BooleanField(default=True)
 
-    send_message_permission = models.BooleanField(default=True)
-    view_message_permission = models.BooleanField(default=True)
+    conversation_access_permission = models.BooleanField(default=True)
 
     add_group_permission = models.BooleanField(default=True)
     edit_group_permission = models.BooleanField(default=True)

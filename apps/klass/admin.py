@@ -141,7 +141,7 @@ class ClassCoTeacherMembershipRequestAdmin(admin.ModelAdmin):
         'add_story_permission', 'edit_story_permission', 'remove_story_permission',
         'add_announcement_permission', 'edit_announcement_permission', 'remove_announcement_permission',
         'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission',
-        'assign_badge_permission', 'send_message_permission', 'view_message_permission'
+        'assign_badge_permission', 'conversation_access_permission'
     )
 
 
