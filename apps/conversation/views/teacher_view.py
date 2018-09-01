@@ -6,14 +6,15 @@ from apps.conversation.models import Conversation
 from apps.conversation.serializers import ConversationSerializer, GroupMessageSerializer, \
     ConversationTeacherDetailSerializer
 from apps.klass.models import Class
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ConversationPermission
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ConversationPermission, \
+    CoTeacherConversationPermission
 
 
 class TeacherPerClassConversationList(generics.ListAPIView):
     """
     List all of teacher's conversations
     """
-    permission_classes = (TeacherPermission,)
+    # permission_classes = (TeacherPermission,)
     serializer_class = ConversationSerializer
     lookup_url_kwarg = 'class_id'
 
@@ -22,7 +23,7 @@ class TeacherPerClassConversationList(generics.ListAPIView):
             Class.objects.all(),
             id=self.kwargs[self.lookup_url_kwarg],
         )
-        if not ClassOwnerPermission.has_perm(self.request.user, klass):
+        if not CoTeacherConversationPermission.has_perm(self.request.user, klass, self.request):
             raise exceptions.PermissionDenied()
         return klass
 
@@ -35,24 +36,18 @@ class GroupMessage(generics.CreateAPIView):
     """
     Send message to a list of parents
     """
-    permission_classes = (TeacherPermission,)
+    permission_classes = (CoTeacherConversationPermission,)
     serializer_class = GroupMessageSerializer
     lookup_url_kwarg = 'class_id'
 
-    def get_klass(self):
-        klass = get_object_or_404(
-            Class.objects.all(),
-            id=self.kwargs[self.lookup_url_kwarg],
-        )
-        if not ClassOwnerPermission.has_perm(self.request.user, klass):
-            raise exceptions.PermissionDenied()
-        return klass
+    lookup_field = 'id'
+    queryset = Class.objects.all()
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        klass = self.get_klass()
+        klass = self.get_object()
 
         Conversation.send_group_messages(
             sender=request.user,
