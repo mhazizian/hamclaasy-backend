@@ -16,5 +16,5 @@ urlpatterns = [
     url(r'^parent/child/(?P<child_id>[0-9]+)/$', views.ChildBadgesList.as_view()),
     url(r'^parent/child/(?P<child_id>[0-9]+)/count/$', views.ChildBadgesListCount.as_view()),
 
-    url(r'^parent/child/(?P<child_id>[0-9]+)/with-detail/$', views.ChildBadgesList.as_view()),
+    url(r'^parent/child/(?P<child_id>[0-9]+)/with-detail/$', views.ChildBadgesWithBadgeInfoList.as_view()),
 ]
