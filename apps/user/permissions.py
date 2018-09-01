@@ -560,3 +560,17 @@ class ClassCoTeacherPermission(permissions.BasePermission):
         if not co_teacher.exists():
             raise exc.UserIsNotCoTeacherOfTheClass
         return True
+
+
+# TODO: using raise inside permission class should be revised
+class CoTeacherConversationPermission(permissions.BasePermission):
+
+    @classmethod
+    def has_perm(cls, user, klass, request):
+        if ClassOwnerPermission.has_perm(user, klass):
+            return True
+        co_teacher = ClassCoTeacherMembership.get_class_co_teacher(user=user, klass=klass)
+        return co_teacher.conversation_access_permission
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(user=request.user, klass=obj, request=request)
