@@ -68,38 +68,73 @@ Document:
 https://askubuntu.com/a/443071/398553
 
 
-## ELK Document
+## ELK
+#### Doc:
+using ELK with docker:  
 http://elk-docker.readthedocs.io
 
 for apm-server we used elastic apm-server client for django:  
 https://www.elastic.co/guide/en/apm/agent/python/2.x/django-support.html
 
-System metrics Doc:  
+System-Metrics Doc:  
 https://www.elastic.co/guide/en/beats/metricbeat/6.x/metricbeat-getting-started.html
 
-```bash
-$ sudo docker start elk
-$ sudo /etc/init.d/filebeat start
+FileBeat installation Doc:  
+https://www.elastic.co/guide/en/beats/filebeat/6.x/filebeat-installation.html
 
-# starting apm-server:
+we used external volume to store logged data for Persisting log data  
+Volume name: elk-data
+
+#### Initializing ELK:
+```bash
+$ sudo ./elk-DockerConfig/init_container.sh
+
+
+#### File-Beat ####
+$ sudo dpkg -i filebeat-6.4.0-amd64.deb
+$ sudo vim /etc/filebeat/filebeat.yml
+# ensure that service is enabled and is connected to Kibana and Elasticsearch
+$ sudo filebeat modules enable nginx
+$ sudo filebeat setup
+$ sudo service filebeat start
+
+
+#### APM-Server ####
+$ sudo dpkg -i apm-server-6.4.0-amd64.deb
+$ sudo apm-server setup
 $ sudo systemctl start apm-server.service
-# test/check apm-server:
+# check whether it's working or not:
 $ python manage.py elasticapm check
 $ python manage.py elasticapm test
 
-# starting System Metrics:
-# settings: /etc/metricbeat/metricbeat.yml
-# Enable and configure the system module:
+
+#### Metric-Beat ####
+$ sudo dpkg -i metricbeat-6.4.0-amd64.deb
+$ sudo vim /etc/metricbeat/metricbeat.yml
+# ensure that service is enabled and is connected to Kibana and Elasticsearch
 $ sudo metricbeat modules enable system
-# Start Metricbeat:
+# in case of not founding system module, change metricbeat.config.modules.path in settings.
 $ sudo metricbeat setup
 $ sudo service metricbeat start
 ```
+
+
+for starting service: (assumption: ELK is already configured.)
+```bash
+$ sudo docker start elk
+$ sudo systemctl start apm-server.service
+$ sudo service filebeat start
+$ sudo service metricbeat start
+
+# test/check apm-server:
+$ python manage.py elasticapm check
+$ python manage.py elasticapm test
+```
 for disabling apm-server in production server, set DEBUG=True in ELASTIC_APM settings
 
-###### for ELK Security:  
+#### ELK Security:  
 ```
-1- run docker with local ip address:  `‍‍‍‍‍‍‍‍‍‍‍‍‍d‍‍‍ocker run -p 127.0.0.1:5601:5601 -p 127.0.0.1:9200:9200 -p 127.0.0.1:5044:5044 -it --name elk sebp/elk`
+1- run docker with local ip address:  `‍‍‍‍‍‍‍‍‍‍‍‍‍d‍‍‍ocker run -p 127.0.0.1:5601:5601 -p 127.0.0.1:9200:9200 -p 127.0.0.1:5044:5044 -d --name elk sebp/elk`
 2- use the nginx reverse proxy to access your Kibana dashboard.
 3- set appropriate sub-domain to access Kibana dashboard.
 ```
