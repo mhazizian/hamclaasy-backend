@@ -12,10 +12,13 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/{type}/conversation/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, parent_receivers, teacher_receivers, message, conversation):
+            teacher_web_click_action = self.WEB_CLICK_ACTION.format(type='teacher', id=conversation.id)
+            parent_web_click_action = self.WEB_CLICK_ACTION.format(type='parent', id=conversation.id)
+
             notification_data = dict(
                 key=self.KEY,
                 sender=None,
@@ -43,9 +46,16 @@ class NotificationSender:
                     notification_dict=notification_dict
                 )
                 self.send_new_message_web(
-                    receivers=(parent_receivers | teacher_receivers),
+                    receivers=teacher_receivers,
                     notification_data=notification_data,
-                    notification_dict=notification_dict
+                    notification_dict=notification_dict,
+                    web_click_action=teacher_web_click_action
+                )
+                self.send_new_message_web(
+                    receivers=parent_receivers,
+                    notification_data=notification_data,
+                    notification_dict=notification_dict,
+                    web_click_action=parent_web_click_action
                 )
                 return
 
@@ -62,10 +72,12 @@ class NotificationSender:
             )
 
             self.send_new_message_android(parent_receivers, notification_data, notification_dict_for_parents)
-            self.send_new_message_web(parent_receivers, notification_data, notification_dict_for_parents)
+            self.send_new_message_web(parent_receivers, notification_data, notification_dict_for_parents,
+                                      web_click_action=parent_web_click_action)
 
             self.send_new_message_android(teacher_receivers, notification_data, notification_dict_for_teachers)
-            self.send_new_message_web(teacher_receivers, notification_data, notification_dict_for_teachers)
+            self.send_new_message_web(teacher_receivers, notification_data, notification_dict_for_teachers,
+                                      web_click_action=teacher_web_click_action)
 
         def send_new_message_android(self, receivers, notification_data, notification_dict):
             send_message_to_users(
@@ -79,11 +91,11 @@ class NotificationSender:
                 **notification_dict
             )
 
-        def send_new_message_web(self, receivers, notification_data, notification_dict):
+        def send_new_message_web(self, receivers, notification_data, notification_dict, web_click_action=None):
             send_message_to_users(
                 users=receivers,
                 client_type='web',
-                click_action=self.WEB_CLICK_ACTION,
+                click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
                 icon=self.WEB_ICON,
                 data=notification_data,
                 **notification_dict
@@ -197,7 +209,7 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, content_id, title, body, audience_type):
@@ -219,7 +231,7 @@ class NotificationSender:
             )
 
             web_notification_content = dict(
-                click_action=self.WEB_CLICK_ACTION,
+                click_action=self.WEB_CLICK_ACTION.format(id=content_id),
                 icon=self.WEB_ICON,
                 data=notification_data,
                 **notification_dict
