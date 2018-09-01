@@ -56,6 +56,17 @@ class ConversationManager(models.Manager):
             ConversationMembers.objects.create(conversation=conversation, user=klass.owner, create_join_message=False)
             # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
 
+            from apps.klass.models import ClassCoTeacherMembership
+
+            co_teacher_memberships = ClassCoTeacherMembership.objects.filter(klass_id=klass.id)
+            for membership in co_teacher_memberships:
+                if membership.conversation_access_permission:
+                    ConversationMembers.objects.create(
+                        conversation=conversation,
+                        user=membership.co_teacher,
+                        create_join_message=False
+                    )
+
             if student.mother:
                 ConversationMembers.objects.create(conversation=conversation, user=student.mother)
             if student.father:
