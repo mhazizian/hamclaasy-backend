@@ -3,6 +3,7 @@ from django.conf import settings
 from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
+from apps.conversation.models import ConversationMembers, Conversation
 from apps.file.models import File
 from apps.user.models import GENDER_CHOICES, User
 from utils import exc
@@ -171,6 +172,10 @@ class CoTeacherSerializer(serializers.ModelSerializer):
             raise exc.UserNotFoundException
 
         del validated_data['mobile_number']
+
+        if validated_data['conversation_access_permission']:
+            add_to_conversation(klass=klass, user=probable_co_teacher.first())
+
         return ClassCoTeacherMembership.objects.create(
             co_teacher=probable_co_teacher.first(),
             **validated_data
