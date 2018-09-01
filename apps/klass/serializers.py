@@ -181,6 +181,29 @@ class CoTeacherSerializer(serializers.ModelSerializer):
             **validated_data
         )
 
+    def update(self, instance, validated_data):
+        if not instance.conversation_access_permission and \
+                validated_data['conversation_access_permission']:
+            add_to_conversation(klass=instance.klass, user=instance.co_teacher)
+
+        elif instance.conversation_access_permission and \
+                not validated_data['conversation_access_permission']:
+            Conversation.objects.delete_klass_co_teacher_conversation(
+                co_teacher=instance.co_teacher,
+                klass=instance.klass
+            )
+
+        return super().update(instance, validated_data)
+
+
+def add_to_conversation(klass, user):
+    for conversation in Conversation.objects.filter(klass_id=klass.id):
+        ConversationMembers.objects.create(
+            conversation=conversation,
+            user=user,
+            create_join_message=True
+        )
+
 
 class StudentInfoSerializer(serializers.ModelSerializer):
     class Meta:
