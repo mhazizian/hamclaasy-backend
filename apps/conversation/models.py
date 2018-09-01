@@ -83,11 +83,16 @@ class ConversationManager(models.Manager):
 
         return conversation
 
+    def delete_klass_co_teacher_conversation(self, co_teacher, klass):
+        for conversation in Conversation.objects.filter(klass=klass):
+            member = ConversationMembers.objects.filter(conversation=conversation, user=co_teacher)
+            member.delete()
+
 
 class ConversationMembersManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, conversation, user, create_join_message=True,**extra_fields):
+    def create(self, conversation, user, create_join_message=True, **extra_fields):
         if self.filter(conversation=conversation, user=user).exists():
             return
 
@@ -255,8 +260,6 @@ class Message(models.Model):
         student_parents_id = self.conversation.student.get_parents_id()
         teacher_receivers = self.conversation.members.all().exclude(id__in=student_parents_id)
         parent_receivers = self.conversation.members.filter(id__in=student_parents_id)
-
-
 
         if self.sender:
             teacher_receivers = teacher_receivers.exclude(id=self.sender_id)
