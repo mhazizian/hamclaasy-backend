@@ -74,7 +74,7 @@ using ELK with docker:
 http://elk-docker.readthedocs.io
 
 for apm-server we used elastic apm-server client for django:  
-https://www.elastic.co/guide/en/apm/agent/python/2.x/django-support.html
+https://www.elastic.co/guide/en/apm/agent/python/current/django-support.html
 
 System-Metrics Doc:  
 https://www.elastic.co/guide/en/beats/metricbeat/6.x/metricbeat-getting-started.html
