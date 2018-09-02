@@ -187,6 +187,10 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
 
 
 class CoTeacherListCreateView(generics.ListCreateAPIView):
+    """
+    Creates a co-teacher or returnes list of class's co-teachers.
+    get_object method returnes Class object
+    """
     permission_classes = (TeacherPermission, ClassOwnerPermission)
     serializer_class = CoTeacherSerializer
 
