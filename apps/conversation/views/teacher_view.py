@@ -14,7 +14,7 @@ class TeacherPerClassConversationList(generics.ListAPIView):
     """
     List all of teacher's conversations
     """
-    # permission_classes = (TeacherPermission,)
+    permission_classes = (TeacherPermission,)
     serializer_class = ConversationSerializer
     lookup_url_kwarg = 'class_id'
 
@@ -36,7 +36,7 @@ class GroupMessage(generics.CreateAPIView):
     """
     Send message to a list of parents
     """
-    permission_classes = (CoTeacherConversationPermission,)
+    permission_classes = (CoTeacherConversationPermission, TeacherPermission)
     serializer_class = GroupMessageSerializer
     lookup_url_kwarg = 'class_id'
 
