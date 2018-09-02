@@ -130,8 +130,8 @@ class Conversation(models.Model):
     )
 
     # TODO : delete following fields
-    teacher = models.ForeignKey(User, related_name='conversations_as_teacher', null=True)
-    parent = models.ForeignKey(User, related_name='conversations_as_parent', null=True)
+    teacher = models.ForeignKey(User, related_name='conversations_as_teacher', null=True, on_delete=models.CASCADE)
+    parent = models.ForeignKey(User, related_name='conversations_as_parent', null=True, on_delete=models.CASCADE)
 
     teacher_last_seen_date = models.DateTimeField(null=True)
     parent_last_seen_date = models.DateTimeField(null=True)
@@ -226,7 +226,7 @@ class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
-    sender = models.ForeignKey('user.User', null=True)
+    sender = models.ForeignKey('user.User', null=True, on_delete=models.SET_NULL)
     conversation = models.ForeignKey(
         Conversation,
         related_name="messages",
@@ -299,8 +299,8 @@ class Message(models.Model):
 
 
 class ConversationMembers(models.Model):
-    conversation = models.ForeignKey(Conversation)
-    user = models.ForeignKey('user.User')
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
+    user = models.ForeignKey('user.User', on_delete=models.CASCADE)
 
     last_seen_date = models.DateTimeField(null=True)
     unread_count = models.PositiveSmallIntegerField(default=0)

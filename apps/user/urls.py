@@ -2,6 +2,8 @@ from django.conf.urls import url
 
 from . import views
 
+app_name = 'app.user'
+
 urlpatterns = [
     # Registration
     url(r'^already-registered/mobile/(?P<mobile>[1-9][0-9]{3,14})/$',

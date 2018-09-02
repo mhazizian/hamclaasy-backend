@@ -85,7 +85,7 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
                     'is_student', 'create_date', 'last_login')
 
-    raw_id_fields = ('mother', 'father')
+    raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
 
     list_filter = ('is_parent', 'is_teacher', 'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
@@ -100,30 +100,28 @@ class UserAdmin(admin.ModelAdmin):
         }),
         ('Parent', {
             'classes': ('collapse',),
-            'fields': ('childes_info', 'parent_conversation'),
+            'fields': ('childes_info', 'parent_conversation',),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان اولیا</h3>',
         }),
         ('Teacher', {
             'classes': ('collapse',),
-            'fields': ('created_classes', 'teacher_conversation'),
+            'fields': ('created_classes', 'teacher_conversation',),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان معلم</h3>',
         }),
         ('Student', {
             'classes': ('collapse',),
-            'fields': ('joined_classes', 'mother', 'father', 'conversations'),
+            'fields': ('joined_classes', 'mother', 'father', 'conversations',),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان دانش‌آموز</h3>',
         }),
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
                 'id', 'is_active', 'is_staff', 'is_superuser',
-                'has_new_password', 'password', 'groups', 'image', 'user_permissions', 'email', 'mother',
-                'father', 'last_login',
+                'has_new_password', 'password', 'groups', 'image', 'user_permissions', 'email',
                 'new_story_count_for_mother', 'new_story_count_for_father',
                 'new_announcement_count_for_mother', 'new_announcement_count_for_father',
                 'new_message_count_for_mother', 'new_message_count_for_father', 'new_content_count',
-                'user_guide_seen_state', 'friend_invite_code', 'score'
-
+                'user_guide_seen_state', 'friend_invite_code', 'score',
             ),
         }),
     )

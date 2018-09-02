@@ -6,13 +6,17 @@ from django.contrib.postgres.fields import JSONField
 from utils import exc
 
 
+def get_empty_dic():
+    return {}
+
+
 class File(models.Model):
     orig_name = models.CharField(_('Original Name'), max_length=255)
     uuid = models.CharField(_('uuid'), unique=True, max_length=36)
     md5sum = models.CharField(_('md5sum'), max_length=32, null=True)
     filesize = models.PositiveIntegerField(_('Filesize'), null=True)
     link = models.CharField(_('link'), max_length=1000)
-    meta = JSONField(default={})
+    meta = JSONField(default=get_empty_dic)
     creator = models.ForeignKey(
         'user.User',
         on_delete=models.SET_DEFAULT,

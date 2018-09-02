@@ -2,6 +2,8 @@ from django.conf.urls import url
 
 from . import views
 
+app_name = 'app.conversation'
+
 urlpatterns = [
     url(r'^class/(?P<class_id>[0-9]+)/$', views.TeacherPerClassConversationList.as_view()),
     url(r'^child/(?P<child_id>[0-9]+)/$', views.ParentPerChildConversationList.as_view()),
