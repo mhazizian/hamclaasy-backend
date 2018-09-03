@@ -73,6 +73,9 @@ https://askubuntu.com/a/443071/398553
 using ELK with docker:  
 http://elk-docker.readthedocs.io
 
+customizing index-pattern mapping in elastic:  
+https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-put-mapping.html
+
 for apm-server we used elastic apm-server client for django:  
 https://www.elastic.co/guide/en/apm/agent/python/current/django-support.html
 
