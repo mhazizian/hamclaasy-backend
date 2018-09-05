@@ -76,7 +76,8 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         error_messages={
             'unique': _("A user with that username already exists."),
         },
-        null=True
+        null=True,
+        blank=True,
     )
     has_new_password = models.BooleanField(default=True)
 
