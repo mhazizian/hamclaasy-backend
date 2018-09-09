@@ -7,7 +7,7 @@ class ContentSerializer(serializers.ModelSerializer):
 
     def get_has_seen(self, content):
         user = self.context['request'].user
-        return Content.objects.all().filter(seen_users=user).exists()
+        return content.seen_users.filter(id=user.id).exists()
 
     class Meta:
         model = Content
