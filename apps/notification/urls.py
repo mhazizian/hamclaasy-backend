@@ -9,4 +9,5 @@ urlpatterns = [
             'post': 'create',
         }
     )),
+    url(r'^send-data-to-other-my-devices/$', views.SendDataToOtherMyDevicesView.as_view())
 ]

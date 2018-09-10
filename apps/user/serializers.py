@@ -223,3 +223,8 @@ class ValidateMobileActivationCodeSerializer(serializers.Serializer):
 class ValidateMobileActivationCodeWithRecapthaSerializer(GoogleRecaptchaSerializer,
                                                          ValidateMobileActivationCodeSerializer):
     pass
+
+
+class SendDataToOtherOwnDevicesSerializer(serializers.Serializer):
+    device_id = serializers.CharField(write_only=True)
+    data = serializers.JSONField()
