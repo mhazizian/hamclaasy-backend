@@ -58,7 +58,8 @@ class Post(models.Model):
         User,
         related_name='written_posts',
         related_query_name='written_post',
-        on_delete=models.CASCADE
+        null=True,
+        on_delete=models.SET_NULL
     )
     klass = models.ForeignKey(
         'klass.Class',

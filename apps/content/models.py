@@ -51,7 +51,8 @@ class Content(models.Model):
         null=True,
         limit_choices_to=limit_files_choices(),
         related_name='+',
-        on_delete=models.CASCADE
+        default=CONTENT_DEFAULT_COVER,
+        on_delete=models.SET_DEFAULT,
     )
 
     title = models.CharField(
