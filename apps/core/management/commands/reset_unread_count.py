@@ -17,7 +17,7 @@ class Command(BaseCommand):
             student.new_message_count_for_mother = 0
             student.new_message_count_for_father = 0
 
-            for conversation in student.conversations.all().exclude(klass=None):
+            for conversation in student.conversations.all().exclude(klass=None).exclude(klass__is_test_class=False):
                 if student.mother:
                     for conv_membership in ConversationMembers.objects.filter(conversation=conversation,
                                                                               user_id=student.mother_id):
@@ -58,7 +58,7 @@ class Command(BaseCommand):
             student.new_announcement_count_for_father = 0
             student.new_announcement_count_for_mother = 0
 
-            for post in Post.objects.filter(klass__in=student.joined_classes.all()):
+            for post in Post.objects.filter(klass__in=student.joined_classes.filter(is_test_class=False)):
                 mother = student.mother
                 father = student.father
 
