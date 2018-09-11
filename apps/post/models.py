@@ -161,7 +161,7 @@ class Post(models.Model):
         if PostUserActivity.objects.filter(post=self, user=user).exists():
             return PostUserActivity.objects.get(post=self, user=user)
         else:
-            res = PostUserActivity.create(user, self)
+            res = PostUserActivity.create(user=user, post=self)
             reduce_post_unread_count(post_id=self.id, user_id=user.id)
             return res
 
