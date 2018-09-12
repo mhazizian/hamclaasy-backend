@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from django.contrib.auth.models import update_last_login
 
 from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
+from django.urls import reverse
 
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
@@ -11,7 +12,7 @@ from django.utils.translation import ugettext_lazy as _
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
-from django.core.urlresolvers import reverse_lazy
+# from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response, render
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
@@ -50,18 +51,18 @@ def redirect_to_consumer_page(request):
     client_id = request.GET.get('client_id')
 
     if client_id is None:
-        return redirect(reverse_lazy('core:profile'))
+        return redirect(reverse('core:profile'))
 
     try:
         application = Application.objects.get(client_id=client_id)
     except Application.DoesNotExist:
         messages.warning(request, _('Application does not exist'))
-        return redirect(reverse_lazy('core:profile'))
+        return redirect(reverse('core:profile'))
 
     redirect_uris = application.redirect_uris
     if not redirect_uris:
         messages.warning(request, _('Redirect URI does not exist'))
-        return redirect(reverse_lazy('core:profile'))
+        return redirect(reverse('core:profile'))
 
     expires = datetime.now() + timedelta(
         seconds=settings.IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS)

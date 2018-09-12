@@ -12,7 +12,7 @@ INVITER_SCORE_INC = 150
 
 class UserInvitations(models.Model):
     """User Invitations Table"""
-    inviter = models.ForeignKey(User)
+    inviter = models.ForeignKey(User, on_delete=models.CASCADE)
     invited_mobile = models.CharField(
         "registered mobile number",
         unique=True,

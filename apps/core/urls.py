@@ -2,6 +2,7 @@ from django.conf.urls import url
 
 from . import views
 from apps.notification.views import FCMDeviceAuthorizedViewSet
+app_name = 'app.core'
 
 urlpatterns = [
     url(r'^$', views.LoginView.as_view(), name="login"),

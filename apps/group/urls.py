@@ -2,6 +2,8 @@ from django.conf.urls import url
 
 from . import views
 
+app_name = 'app.group'
+
 urlpatterns = [
     url(r'^$', views.GroupList.as_view()),
     url(r'^class/(?P<class_id>[0-9]+)/$', views.ClassGroupList.as_view()),

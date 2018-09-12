@@ -79,8 +79,8 @@ class Class(models.Model):
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     description = models.CharField(_('class description'), max_length=500, null=True, default=None)
 
-    image = models.ForeignKey(File, null=True, related_name='+')
-    banner = models.ForeignKey(File, null=True, related_name='+')
+    image = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL)
+    banner = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL)
 
     owner = models.ForeignKey(
         User,
@@ -272,13 +272,13 @@ class ClassStudentMembership(models.Model):
 
     # student global information, used for faster queries
     mother = models.ForeignKey(
-        User, null=True, default=None, blank=True, related_name="+",
+        User, null=True, default=None, blank=True, related_name="+", on_delete=models.SET_NULL
     )
     father = models.ForeignKey(
-        User, null=True, default=None, blank=True, related_name='+',
+        User, null=True, default=None, blank=True, related_name='+', on_delete=models.SET_NULL
     )
     # TODO : change `image` to `image_link` for better performance
-    image = models.ForeignKey(File, null=True)
+    image = models.ForeignKey(File, null=True, on_delete=models.SET_NULL)
 
     invite_code = models.CharField(
         _('invite code for Class Membership'),

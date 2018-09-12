@@ -2,6 +2,8 @@ from django.conf.urls import url
 
 from . import views
 
+app_name = 'app.post'
+
 urlpatterns = [
     url(r'^teacher/class/(?P<class_id>[0-9]+)/$', views.TeacherPostList.as_view()),
     url(r'^teacher/(?P<post_id>[0-9]+)/$', views.TeacherPostDetail.as_view()),

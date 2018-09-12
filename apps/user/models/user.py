@@ -116,6 +116,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         related_name="prev_childes",
         blank=True,
         null=True,
+        on_delete=models.SET_NULL,
     )
 
     mother = models.ForeignKey(
@@ -123,6 +124,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         related_name="childes_of_mother",
         blank=True,
         null=True,
+        on_delete=models.SET_NULL,
     )
 
     father = models.ForeignKey(
@@ -130,10 +132,11 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         related_name="childes_of_father",
         blank=True,
         null=True,
+        on_delete=models.SET_NULL,
     )
 
-    image = models.ForeignKey(File, null=True, related_name='+')
-    banner = models.ForeignKey(File, null=True, related_name='+')
+    image = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL,)
+    banner = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL,)
 
     score = models.PositiveIntegerField(default=0)
 

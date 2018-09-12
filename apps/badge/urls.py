@@ -2,6 +2,8 @@ from django.conf.urls import url
 
 from . import views
 
+app_name = 'app.badge'
+
 urlpatterns = [
     url(r'^class/(?P<class_id>[0-9]+)/$', views.ClassBadgeList.as_view()),
     url(r'^(?P<badge_id>[0-9]+)/$', views.BadgeDetail.as_view()),
