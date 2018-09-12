@@ -51,6 +51,7 @@ class Content(models.Model):
         null=True,
         limit_choices_to=limit_files_choices(),
         related_name='+',
+        default=None,
         on_delete=models.SET_DEFAULT,
     )
 
