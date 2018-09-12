@@ -9,5 +9,5 @@ urlpatterns = [
             'post': 'create',
         }
     )),
-    url(r'^send-data-to-other-my-devices/$', views.SendDataToOtherMyDevicesView.as_view())
+    url(r'^class-view/notification-data/$', views.SendNotificationDataView.as_view())
 ]

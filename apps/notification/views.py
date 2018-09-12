@@ -94,21 +94,21 @@ class UnregisterDeviceView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class SendDataToOtherMyDevicesView(generics.GenericAPIView):
+class SendNotificationDataView(generics.GenericAPIView):
     permission_classes = (IsAuthenticated, TeacherPermission)
     serializer_class = SendDataToOtherOwnDevicesSerializer
 
-    def post(self, request):
-        serializer = self.get_serializer_class(data=request.data)
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         data = serializer.validated_data['data']
-        device_id = serializer.validated_data['device_id']
-        kwargs = dict(
+        [device_id] = serializer.validated_data['device_id']
+        notification_data = dict(
             key="ClassViewData",
             data=data
         )
         user_id = self.request.user.id,
-        send_message_to_user(user_id=user_id, excluded_device_ids=device_id, **kwargs)
+        send_message_to_user(user_id=user_id, excluded_device_ids=device_id, **notification_data)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
