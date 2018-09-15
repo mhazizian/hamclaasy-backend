@@ -45,6 +45,13 @@ def gen_random_string(length=5):
     )
 
 
+def gen_random_digit(length=5):
+    return _get_random_string(
+        length=length,
+        allowed_chars='123456789',
+    )
+
+
 def get_md5sum(directory_name):
     command = 'md5sum "{}"'.format(directory_name)
     process = subprocess.Popen(command,
@@ -298,4 +305,3 @@ def normalize_mobile(mobile):
     if len(mobile) != 12 or (not mobile[:2] == '98'):
         raise exc.MobileInvalidException
     return mobile
-

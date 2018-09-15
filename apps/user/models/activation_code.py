@@ -9,7 +9,7 @@ from apps.core.models import BanAccessToModel
 from utils import exc
 from utils.common import get_random_5_digit
 from utils.exc import AppException
-from utils.sms import sms_send
+from utils.sms import send_class_invite_code_sms
 
 
 class BaseVerificationCode(BanAccessToModel):
@@ -75,7 +75,7 @@ class BaseVerificationCode(BanAccessToModel):
         return self.last_generated_date + self.expiry_duration
 
     def send_via_sms(self):
-        sms_send(self.identity, self.code)
+        send_class_invite_code_sms(self.identity, self.code)
 
     def is_valid(self, code, raise_exception=True):
         if self.is_expired():

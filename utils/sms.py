@@ -3,16 +3,34 @@ from hamclassy import settings
 import requests
 
 
-def sms_send(mobile, code):
+def send_class_invite_code_sms(mobile, code):
+    payload = {
+        'username': settings.SMS_SERVER_USERNAME,
+        'password': settings.SMS_SERVER_PASS,
+        'mobile': mobile,
+        'message': code,
+        'type': 2,
+        'template': 1
+    }
+    return sms_send(payload)
+
+
+def send_signup_sms(mobile, code):
+    payload = {
+        'username': settings.SMS_SERVER_USERNAME,
+        'password': settings.SMS_SERVER_PASS,
+        'mobile': mobile,
+        'message': code,
+        'type': 2,
+        'template': 0
+    }
+    return sms_send(payload)
+
+
+def sms_send(payload):
     r = requests.post(
         settings.SMS_SERVER_ADDR,
-        {
-            'username': settings.SMS_SERVER_USERNAME,
-            'password': settings.SMS_SERVER_PASS,
-            'mobile': mobile,
-            'message': code,
-            'type': 2
-        }
+        payload,
     )
 
     res = r.json()

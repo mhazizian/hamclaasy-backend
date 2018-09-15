@@ -11,7 +11,7 @@ from apps.file.models import File
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
 from utils import exc
-from utils.common import dict_fetchall, gen_random_string
+from utils.common import dict_fetchall, gen_random_string, gen_random_digit
 from .managers import ClassManager, ClassStudentMembershipManager
 from .raw_queries import get_student_info_raw_query
 
@@ -65,7 +65,7 @@ def gen_class_invite_code():
 
 def gen_class_membership_invite_code():
     while True:
-        invite_code = gen_random_string(length=5)
+        invite_code = gen_random_digit(length=5)
         if not ClassStudentMembership.objects.filter(invite_code=invite_code).exists():
             return invite_code
 

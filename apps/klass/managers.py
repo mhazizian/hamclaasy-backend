@@ -10,6 +10,7 @@ from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.user.models import User
 from utils import exc
 from utils.common import normalize_mobile
+from utils.sms import send_class_invite_code_sms
 
 
 class ClassManager(models.Manager):
@@ -86,7 +87,12 @@ class ClassStudentMembershipManager(models.Manager):
         if announce_posts_to_new_student:
             announce_class_posts_to_new_student(klass_id=klass.id, student_id=student.id)
 
-        # TODO : send class invite code through sms to given parents mobiles
+        # TODO : send class invite code through Celery.
+        if mother_mobile:
+            send_class_invite_code_sms(mother_mobile, membership.invite_code)
+        if father_mobile:
+            send_class_invite_code_sms(father_mobile, membership.invite_code)
+
 
         Conversation.objects.create(
             klass=klass,
