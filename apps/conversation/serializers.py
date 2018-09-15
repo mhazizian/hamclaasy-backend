@@ -1,22 +1,38 @@
 from rest_framework import serializers
 
 from apps.conversation.models import Conversation, Message
-from apps.user.serializers import BaseUserSerializer, BaseUserSerializerWithBusyStatus
-from hamclassy import settings
+from apps.klass.serializers import ParentClassSerializer
+from apps.user.serializers import StudentInConversationSerializer, BaseUserSerializer
+from django.conf import settings
 
 
 class ConversationSerializer(serializers.ModelSerializer):
-    teacher = BaseUserSerializerWithBusyStatus(many=False, read_only=True)
-    parent = BaseUserSerializer(many=False, read_only=True)
+    student = StudentInConversationSerializer(many=False, read_only=True)
+    klass = ParentClassSerializer(many=False, read_only=True)
     unread_count = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Conversation
-        fields = ('id', 'teacher', 'parent',
+        fields = ('id', 'student', 'klass',
                   'last_message', 'last_message_time',
-                  'teacher_last_seen_date', 'parent_last_seen_date',
-                  'teacher_unread_message_count', 'parent_unread_message_count',
                   'unread_count')
+
+    def get_unread_count(self, conversation):
+        user = self.context['request'].user
+        return conversation.unread_count(user)
+
+
+class ConversationTeacherDetailSerializer(serializers.ModelSerializer):
+    student = StudentInConversationSerializer(many=False, read_only=True)
+    klass = ParentClassSerializer(many=False, read_only=True)
+    members = BaseUserSerializer(many=True, read_only=True)
+    unread_count = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = Conversation
+        fields = ('id', 'student', 'klass',
+                  'last_message', 'last_message_time',
+                  'unread_count', 'members')
 
     def get_unread_count(self, conversation):
         user = self.context['request'].user
@@ -25,36 +41,18 @@ class ConversationSerializer(serializers.ModelSerializer):
 
 class MessageSerializer(serializers.ModelSerializer):
     is_mine = serializers.SerializerMethodField(read_only=True)
-    file_uuid = serializers.CharField(write_only=True, allow_blank=True, default=None)
+    sender = BaseUserSerializer(many=False, read_only=True)
 
     class Meta:
         model = Message
-        fields = ('id', 'text', 'file_data', 'create_date', 'file_uuid', 'is_mine')
-        read_only_fields = ('file_data', 'create_date', 'is_mine')
+        fields = ('id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message')
+        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message')
 
     def get_is_mine(self, message):
         user = self.context['request'].user
         return message.is_mine(user)
 
 
-class FirstMessageGetSerializer(MessageSerializer):
-    class Meta:
-        model = Message
-        fields = MessageSerializer.Meta.fields + ('conversation_id',)
-        read_only_fields = MessageSerializer.Meta.read_only_fields + ('conversation_id',)
-
-    def get_is_mine(self, message):
-        return True
-
-
-class FirstMessageCreateSerializer(serializers.Serializer):
-    text = serializers.CharField(max_length=settings.MESSAGE_MAX_TEXT_LENGTH, required=True)
-    file_uuid = serializers.CharField(write_only=True, allow_blank=True)
-    teacher_id = serializers.IntegerField(required=True)
-    parent_id = serializers.IntegerField(required=True)
-
-
 class GroupMessageSerializer(serializers.Serializer):
-    text = serializers.CharField(max_length=settings.MESSAGE_MAX_TEXT_LENGTH, default=None)
-    file_uuid = serializers.CharField(write_only=True, allow_blank=True, default=None)
-    parents_id = serializers.ListField(write_only=True)
+    text = serializers.CharField(max_length=settings.MESSAGE_TEXT_MAX_LENGTH, default=None)
+    students_id = serializers.ListField(write_only=True)

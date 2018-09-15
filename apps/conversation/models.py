@@ -2,6 +2,7 @@ from django.contrib.postgres.fields import JSONField
 from django.utils import timezone
 from django.db import models
 
+from apps.conversation.tasks import announce_new_message_to_members, see_conversation
 from apps.file.models import File
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
@@ -15,8 +16,9 @@ def get_empty_dic():
 class MessageManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, sender, conversation, text=None, file_uuid=None, send_notification=True, **extra_fields):
-        if ((not text) or text == '') and (not file_uuid):
+    def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True,
+               **extra_fields):
+        if (not text) or text == '':
             raise exc.CreateMessageNoDataException
 
         message = self.model(
@@ -25,12 +27,6 @@ class MessageManager(models.Manager):
             sender=sender,
             **extra_fields,
         )
-        if file_uuid:
-            try:
-                file = File.objects.get(uuid=file_uuid)
-                message.file = file
-            except File.DoesNotExist:
-                raise exc.FileNotFoundException
 
         message.save(using=self._db)
         conversation.add_message(message=message)
@@ -38,15 +34,104 @@ class MessageManager(models.Manager):
         if send_notification:
             message.send_notification()
 
+        if sender and announce_new_message:
+            announce_new_message_to_members(conversation_id=conversation.id, sender_id=sender.id)
+
         return message
 
 
+class ConversationManager(models.Manager):
+    use_in_migrations = False
+
+    def create(self, student, klass, has_welcome_message=True, add_default_members=True, **extra_fields):
+        conversation = self.model(
+            student=student,
+            klass=klass,
+            **extra_fields,
+        )
+        conversation.save(using=self._db)
+
+        # Add default members to conversation:
+        if add_default_members:
+            ConversationMembers.objects.create(conversation=conversation, user=klass.owner,
+                                               send_join_message_notification=False)
+            # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
+
+            if student.mother:
+                ConversationMembers.objects.create(conversation=conversation, user=student.mother,
+                                                   send_join_message_notification=(not klass.is_test_class))
+            if student.father:
+                ConversationMembers.objects.create(conversation=conversation, user=student.father,
+                                                   send_join_message_notification=(not klass.is_test_class))
+
+        # Create Welcome message:
+        if has_welcome_message:
+            Message.objects.create(
+                conversation=conversation,
+                text=klass.welcome_message,
+                sender=klass.owner,
+                send_notification=False
+            )
+
+        return conversation
+
+
+class ConversationMembersManager(models.Manager):
+    use_in_migrations = False
+
+    def create(self, conversation, user, send_join_message_notification=True, **extra_fields):
+        if self.filter(conversation=conversation, user=user).exists():
+            return
+
+        Message.objects.create(
+            conversation=conversation,
+            text=conversation.get_join_message_text(user),
+            sender=None,
+            is_system_message=True,
+            send_notification=send_join_message_notification
+        )
+
+        conversation_membership = self.model(
+            conversation=conversation,
+            user=user,
+            **extra_fields,
+        )
+        conversation_membership.save(using=self._db)
+
+        return conversation_membership
+
+
 class Conversation(models.Model):
-    teacher = models.ForeignKey(User, related_name='conversations_as_teacher')
-    parent = models.ForeignKey(User, related_name='conversations_as_parent')
+    # TODO : set null=False in production
+    klass = models.ForeignKey(
+        'klass.Class',
+        related_name='conversations',
+        db_index=True,
+        null=True,
+        on_delete=models.CASCADE,
+    )
+    student = models.ForeignKey(
+        'user.User',
+        related_name='conversations',
+        db_index=True,
+        null=True,
+        on_delete=models.CASCADE,
+    )
 
     last_message = JSONField(null=True)
     last_message_time = models.DateTimeField(null=True)
+
+    members = models.ManyToManyField(
+        'user.User',
+        through='ConversationMembers',
+        through_fields=('conversation', 'user'),
+        related_name="conversations_of_parent",
+        blank=True,
+    )
+
+    # TODO : delete following fields
+    teacher = models.ForeignKey(User, related_name='conversations_as_teacher', null=True, on_delete=models.CASCADE)
+    parent = models.ForeignKey(User, related_name='conversations_as_parent', null=True, on_delete=models.CASCADE)
 
     teacher_last_seen_date = models.DateTimeField(null=True)
     parent_last_seen_date = models.DateTimeField(null=True)
@@ -54,82 +139,82 @@ class Conversation(models.Model):
     teacher_unread_message_count = models.IntegerField(default=0)
     parent_unread_message_count = models.IntegerField(default=0)
 
+    objects = ConversationManager()
+
     class Meta:
-        unique_together = ("teacher", "parent")
+        unique_together = ("klass", "student")
+        ordering = ['-last_message_time']
 
     def unread_count(self, user):
-        if user.id == self.teacher_id:
-            return self.teacher_unread_message_count
-        if user.id == self.parent_id:
-            return self.parent_unread_message_count
+        try:
+            participant_detail = ConversationMembers.objects.get(conversation=self, user=user)
+        except ConversationMembers.DoesNotExist:
+            raise exc.UserNotInConversationException
 
-        raise exc.UserNotInConversationException
+        return participant_detail.unread_count
 
     def add_message(self, message):
         self.last_message = {
             'text': message.text,
             'sender_id': message.sender_id,
-            'file_data': message.file_data
         }
         self.last_message_time = message.create_date
-
-        if message.sender_id == self.teacher_id:
-            self.teacher_unread_message_count = 0
-            self.parent_unread_message_count += 1
-
-            self.parent.new_parent_message_count += 1
-            self.parent.save()
-
-            self.teacher_last_seen_date = message.create_date
-        else:
-            self.parent_unread_message_count = 0
-            self.teacher_unread_message_count += 1
-
-            self.teacher.new_teacher_message_count += 1
-            self.teacher.save()
-
-            self.parent_last_seen_date = message.create_date
-
         self.save()
 
     def update_last_seen(self, user):
-        if user.id != self.teacher_id and user.id != self.parent_id:
-            raise exc.UserNotInConversationException
+        see_conversation(conversation_id=self.id, user_id=user.id)
 
-        if user.id == self.teacher_id:
-            self.teacher_last_seen_date = timezone.now()
-
-            self.teacher.new_teacher_message_count -= self.teacher_unread_message_count
-            self.teacher.save()
-
-            self.teacher_unread_message_count = 0
-
-        if user.id == self.parent_id:
-            self.parent_last_seen_date = timezone.now()
-
-            self.parent.new_parent_message_count -= self.parent_unread_message_count
-            self.parent.save()
-
-            self.parent_unread_message_count = 0
-        self.save()
+    def get_join_message_text(self, user):
+        if user.id == self.student.mother_id:
+            return "مادر {student_name} به روزنگار کلاس {klass_caption} پیوست".format(
+                klass_caption=self.klass.caption,
+                student_name=self.student.get_full_name()
+            )
+        if user.id == self.student.father_id:
+            return "پدر {student_name} به روزنگار کلاس {klass_caption} پیوست".format(
+                klass_caption=self.klass.caption,
+                student_name=self.student.get_full_name()
+            )
+        if user.gender == 'M':
+            return "آقای {user} به روزنگار کلاس {klass_caption} پیوست".format(
+                klass_caption=self.klass.caption,
+                user=user.get_full_name()
+            )
+        return "خانم {user} به روزنگار کلاس {klass_caption} پیوست".format(
+            klass_caption=self.klass.caption,
+            user=user.get_full_name()
+        )
 
     def __str__(self):
-        return 'conv_members: ({teacher_id}, {parent_id})'.format(
+        return 'conv_detail: (klass_id: {klass_id}, student: {student_id})'.format(
             conversation_id=self.id,
-            teacher_id=self.teacher_id,
-            parent_id=self.parent_id)
+            klass_id=self.klass_id,
+            student_id=self.student_id
+        )
+
+    def get_notification_title_for_parents(self):
+        return "پیام جدید از کلاس {}".format(self.klass.caption)
+
+    def get_notification_title_for_system_message(self):
+        return "پیام جدید از کلاس {}".format(self.klass.caption)
+
+    def get_notification_title_for_teachers(self, sender_id):
+        if sender_id == self.student.mother_id:
+            return "پیام جدید از مادر {}".format(str(self.student))
+        else:
+            return "پیام جدید از پدر {}".format(str(self.student))
 
     @classmethod
-    def send_group_messages(cls, teacher, parents_id, text, file_uuid=None):
-        for parent_id in parents_id:
+    def send_group_messages(cls, sender, klass_id, students_id, text, send_notification=False):
+        for student_id in students_id:
             try:
-                conversation = cls.objects.get(parent_id=int(parent_id), teacher_id=teacher.id)
+                conversation = cls.objects.get(klass_id=klass_id, student_id=int(student_id))
 
                 Message.objects.create(
-                    sender=teacher,
+                    sender=sender,
                     conversation=conversation,
                     text=text,
-                    file_uuid=file_uuid,
+                    send_notification=send_notification
                 )
             except Conversation.DoesNotExist:
                 pass
@@ -141,26 +226,18 @@ class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
-    sender = models.ForeignKey(User)
+    sender = models.ForeignKey('user.User', null=True, on_delete=models.SET_NULL)
     conversation = models.ForeignKey(
         Conversation,
         related_name="messages",
         on_delete=models.CASCADE
     )
-    file = models.ForeignKey(File, null=True, default=None)
+    is_system_message = models.BooleanField(default=False)
 
     objects = MessageManager()
 
-    @property
-    def file_data(self):
-        if self.file:
-            return {
-                'uuid': self.file.uuid,
-                'link': self.file.link,
-                'orig_name': self.file.orig_name,
-                'meta': self.file.meta,
-            }
-        return None
+    class Meta:
+        ordering = ['-create_date']
 
     def is_mine(self, user):
         if user.id == self.sender_id:
@@ -168,39 +245,20 @@ class Message(models.Model):
         return False
 
     def send_notification(self):
-        audience = self.conversation.teacher
-        if self.conversation.teacher_id == self.sender_id:
-            audience = self.conversation.parent
+        student_parents_id = self.conversation.student.get_parents_id()
+        teacher_receivers = self.conversation.members.all().exclude(id__in=student_parents_id)
+        parent_receivers = self.conversation.members.filter(id__in=student_parents_id)
 
-        if self.conversation.teacher_id == self.conversation.parent_id:
-            return
+        if self.sender:
+            teacher_receivers = teacher_receivers.exclude(id=self.sender_id)
+            parent_receivers = parent_receivers.exclude(id=self.sender_id)
 
         NotificationSender.NewMessage(
-            receiver_id=audience.id,
-            message_text=self.text,
-            message_file=self.file,
-            message_create_date=self.create_date,
-            sender=self.sender,
-            conversation_id=self.conversation_id
+            parent_receivers=parent_receivers,
+            teacher_receivers=teacher_receivers,
+            message=self,
+            conversation=self.conversation,
         )
-
-        # notification.send_message_to_user(
-        #     user_id=audience.id,
-        #     title="پیام جدید از {}".format(str(self.sender)),
-        #     body=self.text,
-        #     data={
-        #         "key": "NewMessage",
-        #         "text": self.text,
-        #         "sender": {
-        #             "id": self.sender_id,
-        #             "first_name": self.sender.first_name,
-        #             "last_name": self.sender.last_name,
-        #             "link": self.sender.image_link
-        #         },
-        #         "file": file_data,
-        #         "conversation_id": self.conversation_id,
-        #     }
-        # )
 
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,
@@ -238,3 +296,16 @@ class Message(models.Model):
             message.send_notification()
 
         return message
+
+
+class ConversationMembers(models.Model):
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
+    user = models.ForeignKey('user.User', on_delete=models.CASCADE)
+
+    last_seen_date = models.DateTimeField(null=True)
+    unread_count = models.PositiveSmallIntegerField(default=0)
+
+    objects = ConversationMembersManager()
+
+    class Meta:
+        db_table = 'conversation_conversation_members'

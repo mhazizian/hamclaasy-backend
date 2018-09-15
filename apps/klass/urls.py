@@ -2,19 +2,29 @@ from django.conf.urls import url
 
 from . import views
 
+app_name = 'app.klass'
+
 urlpatterns = [
     url(r'^teacher/$', views.TeacherClassList.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/$', views.TeacherClassDetail.as_view()),
-    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassStudentMembership.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/$', views.CreateStudentView.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.StudentDetail.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/profile/$', views.StudentProfile.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/unread-count/$', views.TeacherClassUnreadCount.as_view()),
 
     url(r'^student/$', views.StudentClassList.as_view()),
     url(r'^student/(?P<class_id>[0-9]+)/$', views.StudentClassDetail.as_view()),
-    url(r'^student/join/$', views.StudentJoinClass.as_view()),
+    url(r'^student/join/$', views.StudentJoinClassRequest.as_view()),
 
     url(r'^parent/childes/(?P<child_id>[0-9]+)/$', views.ParentClassList.as_view()),
     url(r'^parent/(?P<class_id>[0-9]+)/$', views.ParentClassDetail.as_view()),
-    url(r'^parent/childes/(?P<child_id>[0-9]+)/join/$', views.ParentJoinClass.as_view()),
+
+    # url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/$', views.InviteCodeInfo.as_view()),
+    url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/web/$', views.InviteCodeInfoWithRecaptcha.as_view()),
+    url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/android/$', views.InviteCodeInfoWithOAuth.as_view()),
+
+    url(r'^parent/join/by-info/$', views.ParentJoinClassByChildInfo.as_view()),
+    url(r'^parent/join/by-id/$', views.ParentJoinClassByChildId.as_view()),
 
     url(r'^(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.ClassDetailPerStudent.as_view()),
 

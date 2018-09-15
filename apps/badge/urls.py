@@ -2,6 +2,8 @@ from django.conf.urls import url
 
 from . import views
 
+app_name = 'app.badge'
+
 urlpatterns = [
     url(r'^class/(?P<class_id>[0-9]+)/$', views.ClassBadgeList.as_view()),
     url(r'^(?P<badge_id>[0-9]+)/$', views.BadgeDetail.as_view()),
@@ -15,4 +17,6 @@ urlpatterns = [
     url(r'^parent/child/(?P<child_id>[0-9]+)/badge-list/$', views.ClassBadgeForParentList.as_view()),
     url(r'^parent/child/(?P<child_id>[0-9]+)/$', views.ChildBadgesList.as_view()),
     url(r'^parent/child/(?P<child_id>[0-9]+)/count/$', views.ChildBadgesListCount.as_view()),
+
+    url(r'^parent/child/(?P<child_id>[0-9]+)/with-detail/$', views.ChildBadgesWithBadgeInfoList.as_view()),
 ]

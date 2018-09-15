@@ -9,7 +9,7 @@ from ..models import Class, ClassJoinMethod
 
 class StudentClassList(generics.ListAPIView):
     """
-    List all of user's classes, or create a new class.
+    List all of student's classes.
     """
     permission_classes = (StudentPermission,)
     serializer_class = StudentClassSerializer
@@ -21,7 +21,7 @@ class StudentClassList(generics.ListAPIView):
 
 class StudentClassDetail(generics.RetrieveAPIView):
     """
-    Retrieve a class instance.
+    Retrieve a class instance for student
     """
     permission_classes = (StudentPermission, ClassStudentPermission)
     serializer_class = StudentClassSerializer
@@ -30,7 +30,10 @@ class StudentClassDetail(generics.RetrieveAPIView):
     lookup_url_kwarg = 'class_id'
 
 
-class StudentJoinClass(APIView):
+class StudentJoinClassRequest(APIView):
+    """
+    submit JoinClassRequest for student
+    """
     permission_classes = [StudentPermission, ]
     serializer_class = JoinClassSerializer
 

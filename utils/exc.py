@@ -64,7 +64,7 @@ class VerificationCodeIsNotValidException(AppException):
 
 class VerificationCodeIsExpiredException(AppException):
     code = 1019
-    message = "کد تایید منقضی شده‌است"
+    message = "زمان زیادی گذشته و کد تایید شما منقضی شده است، لطفا از ابتدا شروع کنید."
     status = 410
 
 
@@ -252,3 +252,69 @@ class UpdateInProgressException(AppException):
     code = 1050
     message = "هم‌کلاسی در حال بروزرسانی میباشد، لطفا چند دقیقه دیگر مجددا تلاش کنید."
     status = 503
+
+
+class StudentGenderIsRequiredForMixedClassesException(AppException):
+    code = 1051
+    message = "برای افزودن دانش‌آموز در کلاس های مختلط، انتخاب جنیست دانش‌آموز ضروری هست."
+    status = 400
+
+
+class InvalidInviteCodeException(AppException):
+    code = 1052
+    message = "کددعوت وارد شده جهت عضویت در کلاس معتبر نمی‌باشد"
+    status = 404
+
+
+class ChildAlreadyHasFatherException(AppException):
+    code = 1053
+    message = "فرزند مورد نظر از قبل دارای پدر هست"
+    status = 400
+
+
+class ChildAlreadyHasMotherException(AppException):
+    code = 1054
+    message = "فرزند مورد نظر از قبل دارای مادر هست"
+    status = 400
+
+
+class ChildNotFoundException(AppException):
+    code = 1055
+    message = "فرزند مورد نظر یافت نشد"
+    status = 404
+
+
+class InviteCodeExpiredException(AppException):
+    code = 1056
+    message = "این کد دعوت به کلاس، منقضی شده‌است و دیگر اعتبار ندارد."
+    status = 400
+
+
+class StudentAlreadyHasMotherException(AppException):
+    code = 1057
+    message = "این دانش‌آموز دارای مادر هست و امکان ویرایش شماره موبایل مادر وجود ندارد"
+    status = 400
+
+
+class StudentAlreadyHasFatherException(AppException):
+    code = 1058
+    message = "این دانش‌آموز دارای پدر هست و امکان ویرایش شماره موبایل پدر وجود ندارد"
+    status = 400
+
+
+class InvalidRecapthcaException(AppException):
+    code = 1059
+    message = "اطلاعات وارد شده برای recaptcha معتبر نمیباشد"
+    status = 403
+
+
+class TooManyAttemptsException(AppException):
+    code = 1060
+    message = "تعداد تلاش های ناموفق شما زیاد هست، لطفا بعدا مجددا تلاش کنید"
+    status = 429
+
+
+class TwoStudentHaveClassesInCommonException(AppException):
+    code = 1061
+    message = "فرزند مورد نظر شما، قبلا در این کلاس عضو شده‌است، لطفا فرزند دیگری را انتخاب کنید."
+    status = 400

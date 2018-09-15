@@ -5,7 +5,7 @@ from django.db.models import Count
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.contrib.admin import AdminSite
-from django.contrib import admin, messages
+from django.contrib import messages
 from django.conf.urls import url
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -149,7 +149,7 @@ class MyAdminSite(AdminSite):
             title=self.index_title,
 
             total=OrderedDict([
-                ("تعداد کل کلاس ها", Class.objects.all().count()),
+                ("تعداد کل کلاس ها", Class.objects.filter(is_test_class=False).count()),
                 ("مجموع جمعیت دانش‌آموزان در کلاس", ClassStudentMembership.objects.all().count()),
             ]),
 

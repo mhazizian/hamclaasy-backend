@@ -2,47 +2,25 @@ import hashlib
 import binascii
 import random
 import time
-import os
 
 import re
 from django.db import models
+from django.conf import settings
 from django.contrib.auth.base_user import BaseUserManager
 from django.utils import timezone
 
 from apps.file.models import File
 from apps.file import public_files
+from apps.file.public_files import user_banner_category
 from apps.user.signals import new_user
 from utils import exc
-
-
-def represents_int(s):
-    try:
-        int(s)
-        return True
-    except ValueError:
-        return False
+from utils.common import normalize_mobile
 
 
 def hash_password(created_date, password):
-    salt = os.environ.get('HAMCLASSY_PUB_SALT') + str(time.mktime(created_date.timetuple()))[:-2]
+    salt = settings.PUB_SALT + str(time.mktime(created_date.timetuple()))[:-2]
     res = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
-    return binascii.hexlify(res)
-
-
-def normalize_mobile(mobile):
-    """
-    Normalize the mobile number.
-    """
-    if not represents_int(mobile):
-        raise exc.MobileInvalidException
-
-    if len(mobile) == 11 and mobile[0] == '0':
-        mobile = '98' + mobile[1:]
-    if len(mobile) == 10 and mobile[0] == '9':
-        mobile = '98' + mobile[:]
-    if len(mobile) != 12 or (not mobile[:2] == '98'):
-        raise exc.MobileInvalidException
-    return mobile
+    return binascii.hexlify(res).decode('utf-8')
 
 
 def normalize_email(email):
@@ -67,20 +45,26 @@ def normalize_email(email):
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
-    def _create_user(self, username, password, mobile=None, email=None, **extra_fields):
+    def _create_user(self, username, password, mobile=None, email=None, image=None, banner=None, **extra_fields):
         """
         Creates and saves a User with the given password, mobile and email.
         """
-        username = self.model.normalize_username(username)
+        if not (username is None):
+            username = self.model.normalize_username(username)
 
         if mobile:
             mobile = normalize_mobile(mobile)
         if email:
             email = normalize_email(email)
-        image = self.get_rnd_image(
-            extra_fields.get('gender', "F"),
-            is_student=extra_fields.get('is_student', False)
-        )
+        if not image:
+            image = self.get_rnd_image(
+                extra_fields.get('gender', "F"),
+                is_student=extra_fields.get('is_student', False)
+            )
+        if extra_fields.get('is_student', False) and not banner:
+            banner_uuid = random.choice(user_banner_category['student'][extra_fields.get('gender', "M")])['uuid']
+            banner = File.get_by_uuid(banner_uuid)
+
         now = timezone.now()
         user = self.model(username=username,
                           password=hash_password(now, password),
@@ -89,9 +73,14 @@ class UserManager(BaseUserManager):
                           create_date=now,
                           last_login=now,
                           image=image,
+                          banner=banner,
                           **extra_fields)
         user.save(using=self._db)
         new_user.send(sender=self.__class__, user=user, is_created=True)
+
+        from apps.user.models import UserInvitations
+        if UserInvitations.objects.filter(invited_mobile=user.mobile).exists():
+            UserInvitations.objects.get(invited_mobile=user.mobile).apply_score()
 
         return user
 

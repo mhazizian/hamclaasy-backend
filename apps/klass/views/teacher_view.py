@@ -7,10 +7,10 @@ from apps.badge.serializers import BadgeCountsForStudentSerializer
 from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
-from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer,\
-    ClassStudentSerializer
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission
-from ..models import Class
+from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
+    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission
+from ..models import Class, ClassJoinMethod, ClassStudentMembership
 
 
 class TeacherClassList(generics.ListCreateAPIView):
@@ -46,15 +46,36 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
         if klass.students.count() != 0:
             raise exc.UpdateClassInfoDeniedPermission
 
+        if 'gender' in serializer.validated_data and klass.gender != serializer.validated_data['gender']:
+            banner = Class.objects.get_banner_file(
+                gender=serializer.validated_data['gender'],
+                is_test_class=klass.is_test_class
+            )
+            serializer.save(banner=banner)
+            pass
+
         serializer.save()
 
     def perform_destroy(self, instance):
         instance.delete()
 
 
-class ClassStudentMembership(GenericAPIView):
+class TeacherClassUnreadCount(generics.RetrieveAPIView):
+    """
+    Retrieve, unread_counts of given class.
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = ClassUnreadCountSerializer
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+
+class ClassMembershipRequestView(GenericAPIView):
     """
     Accept student or Decline them
+
+    class_id and student_id should be presented in requested endpoint
     """
     permission_classes = (TeacherPermission, ClassOwnerPermission)
     queryset = Class.objects.all()
@@ -85,6 +106,10 @@ class ClassStudentMembership(GenericAPIView):
 
 
 class StudentProfile(GenericAPIView):
+    """
+    View Student profile inside given class
+    profile include student's badges and groups which he is a member of them
+    """
     permission_classes = (TeacherPermission,)
     queryset = Class.objects.all()
     lookup_field = 'id'
@@ -115,3 +140,49 @@ class StudentProfile(GenericAPIView):
                 "groups": GroupListSerializer(groups, many=True).data
             }
         )
+
+
+class CreateStudentView(generics.CreateAPIView):
+    """
+    for creating new student inside of class
+    only accepts POST.
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = CreateStudentSerializer
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def perform_create(self, serializer):
+        serializer.save(
+            klass=self.get_object(),
+            join_method=ClassJoinMethod.BY_TEACHER.value
+        )
+
+
+class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Retrieve, Update or Delete a ClassStudentMembership object.
+    """
+    permission_classes = (TeacherPermission, ClassMembershipOwnerPermission)
+    serializer_class = StudentInfoSerializer
+
+    def get_object(self):
+        obj = get_object_or_404(
+            ClassStudentMembership.objects.all(),
+            klass_id=self.kwargs['class_id'],
+            student_id=self.kwargs['student_id'],
+        )
+
+        self.check_object_permissions(self.request, obj)
+        return obj
+
+    def perform_update(self, serializer):
+        obj = self.get_object()
+        if obj.mother and 'mother_mobile' in serializer.validated_data:
+            raise exc.StudentAlreadyHasMotherException
+
+        if obj.father and 'father_mobile' in serializer.validated_data:
+            raise exc.StudentAlreadyHasFatherException
+
+        serializer.save()

@@ -2,18 +2,17 @@ import json
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import update_last_login
-from django.contrib.auth.views import deprecate_current_app
-from django.http import JsonResponse, HttpResponse
 
 from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
+from django.urls import reverse
 
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.utils.translation import ugettext_lazy as _
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth import login, logout, REDIRECT_FIELD_NAME
-from django.core.urlresolvers import reverse_lazy
+from django.contrib.auth import login, logout
+# from django.core.urlresolvers import reverse_lazy
 from django.shortcuts import redirect, render_to_response, render
 from django.template.context_processors import csrf
 from django.views.generic import TemplateView, View
@@ -28,7 +27,6 @@ from oauthlib.oauth2.rfc6749.tokens import random_token_generator
 from urllib import parse
 
 from rest_framework import status, permissions, generics
-from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -37,6 +35,7 @@ from apps.core.serializers import FAQSerializer, LogoutSerializer
 from apps.file.models import File
 from apps.notification.models import delete_device_by_id
 from apps.user.permissions import has_class_permission, ConversationPermission
+from apps.user.serializers import UserSerializer
 from hamclassy.settings import LOGOUT_REDIRECT_URL
 from utils.aes_cipher import decrypt, encrypt
 
@@ -52,18 +51,18 @@ def redirect_to_consumer_page(request):
     client_id = request.GET.get('client_id')
 
     if client_id is None:
-        return redirect(reverse_lazy('core:profile'))
+        return redirect(reverse('core:profile'))
 
     try:
         application = Application.objects.get(client_id=client_id)
     except Application.DoesNotExist:
         messages.warning(request, _('Application does not exist'))
-        return redirect(reverse_lazy('core:profile'))
+        return redirect(reverse('core:profile'))
 
     redirect_uris = application.redirect_uris
     if not redirect_uris:
         messages.warning(request, _('Redirect URI does not exist'))
-        return redirect(reverse_lazy('core:profile'))
+        return redirect(reverse('core:profile'))
 
     expires = datetime.now() + timedelta(
         seconds=settings.IMPLICIT_ACCESS_TOKEN_EXPIRE_SECONDS)
@@ -192,6 +191,7 @@ class InitialView(APIView):
         update_last_login(None, user)
 
         response = {
+            # TODO : remove following fields after a while
             'id': user.id,
             'first_name': user.first_name,
             'last_name': user.last_name,
@@ -201,6 +201,8 @@ class InitialView(APIView):
             'is_parent': user.is_parent,
             'user_guide_seen_state': user.user_guide_seen_state,
 
+            'user': UserSerializer(instance=user).data,
+
             'android_force_update': settings.ANDROID_FORCE_UPDATE,
             'android_min_valid_version': settings.ANDROID_MIN_VALID_VERSION,
             'android_latest_version': settings.ANDROID_LATEST_VERSION,
@@ -209,9 +211,9 @@ class InitialView(APIView):
             'android_latest_ver': settings.ANDROID_LATEST_VER,
             'android_download_link': settings.ANDROID_DOWNLOAD_LINK,
 
-            'story_max_text_length': settings.STORY_MAX_TEXT_LENGTH,
-            'announcement_max_text_length': settings.ANNOUNCEMENT_MAX_TEXT_LENGTH,
-            'message_max_text_length': settings.MESSAGE_MAX_TEXT_LENGTH,
+            'story_max_text_length': settings.STORY_TEXT_MAX_LENGTH,
+            'announcement_max_text_length': settings.ANNOUNCEMENT_TEXT_MAX_LENGTH,
+            'message_max_text_length': settings.MESSAGE_TEXT_MAX_LENGTH,
         }
         return Response(data=response, status=status.HTTP_200_OK)
 

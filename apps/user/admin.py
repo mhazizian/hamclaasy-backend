@@ -1,11 +1,41 @@
 from django.contrib import admin
+from django.contrib.admin import SimpleListFilter
 from django.db import models
+from django.db.models import F, Case, When, Value
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
 from apps.user.managers import hash_password
-from .models import User, ActivationCode, MobileResetCode
+from .models import User, ActivationCode, MobileResetCode, UserInvitations
+
+
+class CommonNameFilter(SimpleListFilter):
+    title = 'حذف کاربران با نام های پرکاربرد'
+    parameter_name = 'CommonNameFilter'
+    common_names = [
+        'مهدی', 'مریم', 'سارا', 'مبینا', 'حسن', 'حسین', 'رضا', 'علیرضا', 'امیر', 'محمدرضا',
+        'محمد رضا', 'زینب', 'علیرضا', 'رضا', 'محمد', 'زهرا', 'فاطمه', 'محمدحسین', 'محمد حسین', 'ابوالفضل',
+        'ریحانه', 'محدثه', 'نرگس', 'معصومه', 'علی', 'ستایش', 'مهسا', 'نازنین',
+        'عسل', '', 'مهدیه', 'محمد مهدی', 'محمدمهدی', 'محسن', 'کوثر'
+    ]
+
+    def lookups(self, request, model_admin):
+        return [
+            ('T', 'بله'),
+            ('F', 'خیر')
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == 'T':
+                return queryset.exclude(
+                    first_name__in=self.common_names
+                )
+            if self.value() == 'F':
+                return queryset.filter(
+                    first_name__in=self.common_names
+                )
 
 
 def klass_list_to_html(class_queryset):
@@ -28,14 +58,37 @@ def klass_list_to_html(class_queryset):
     )
 
 
+def conversation_list_to_html(conversations):
+    s = ""
+    for conversation in conversations:
+        s += '<li style="list-style-type: square;">' \
+             '<a href="/admin/conversation/conversation/{id}/change/"> {caption}</a> ' \
+             'message_count : {message_count}' \
+             '</li>'.format(
+            id=str(conversation.id),
+            caption=str(conversation),
+            message_count=conversation.messages.count(),
+        )
+
+    if s == "":
+        return "بدون مکالمه"
+
+    return format_html(
+        '<ul>' + s + '</ul>'
+    )
+
+
 class UserAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = ['username', 'first_name', 'last_name']
-    list_display = ('detail_link', 'username', 'first_name', 'last_name', 'gender',
-                    'is_student', 'new_items_count', 'create_date', 'last_login')
 
-    list_filter = ('is_parent', 'is_teacher', 'is_student', 'last_login', 'create_date')
-    raw_id_fields = ('_parent',)
+    list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
+                    'is_student', 'create_date', 'last_login')
+
+    raw_id_fields = ('mother', 'father',)
+    actions = ['toggle_gender', ]
+
+    list_filter = ('is_parent', 'is_teacher', 'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
 
     fieldsets = (
         (None, {
@@ -47,34 +100,35 @@ class UserAdmin(admin.ModelAdmin):
         }),
         ('Parent', {
             'classes': ('collapse',),
-            'fields': ('childes_info', 'parent_conversation'),
+            'fields': ('childes_info', 'parent_conversation',),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان اولیا</h3>',
         }),
         ('Teacher', {
             'classes': ('collapse',),
-            'fields': ('created_classes', 'teacher_conversation'),
+            'fields': ('created_classes', 'teacher_conversation',),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان معلم</h3>',
         }),
         ('Student', {
             'classes': ('collapse',),
-            'fields': ('joined_classes', 'parent'),
+            'fields': ('joined_classes', 'mother', 'father', 'conversations',),
             'description': '<h3>اطلاعات مرتبط با این کاربر به عنوان دانش‌آموز</h3>',
         }),
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
                 'id', 'is_active', 'is_staff', 'is_superuser',
-                'has_new_password', 'password', 'groups', 'image', '_parent', 'user_permissions', 'email',
-                'is_busy', 'last_login', 'new_story_count', 'new_announcement_count',
-                'new_parent_message_count', 'new_teacher_message_count', 'user_guide_seen_state',
-                'new_content_count',
+                'has_new_password', 'password', 'groups', 'image', 'user_permissions', 'email',
+                'new_story_count_for_mother', 'new_story_count_for_father',
+                'new_announcement_count_for_mother', 'new_announcement_count_for_father',
+                'new_message_count_for_mother', 'new_message_count_for_father', 'new_content_count',
+                'user_guide_seen_state', 'friend_invite_code', 'score',
             ),
         }),
     )
     readonly_fields = (
         'image_view', 'childes_info', 'id', 'created_classes',
-        'joined_classes', 'parent', 'teacher_conversation', 'parent_conversation',
-        'create_date', 'last_login'
+        'joined_classes', 'teacher_conversation', 'parent_conversation',
+        'create_date', 'last_login', 'conversations'
     )
 
     formfield_overrides = {
@@ -87,6 +141,16 @@ class UserAdmin(admin.ModelAdmin):
             form.instance.has_new_password = True
 
         super().save_model(request, obj, form, change)
+
+    def toggle_gender(self, request, queryset):
+        num = queryset.update(gender=Case(
+            When(gender='F', then=Value('M')),
+            When(gender='M', then=Value('F')),
+            default=None
+        ))
+        self.message_user(request, "successfully toggled %s user." % num)
+
+    toggle_gender.short_description = "جنسیت افراد انتخاب شده را تغییر بده"
 
     def id(self, obj):
         return str(obj.id)
@@ -151,19 +215,8 @@ class UserAdmin(admin.ModelAdmin):
     def joined_classes(self, obj):
         return klass_list_to_html(obj.joined_classes.all())
 
-    def parent(self, obj):
-        if not obj._parent:
-            return "بدون والدین"
-
-        parent = obj._parent
-        print(parent.first_name)
-
-        return format_html(
-            '<a href="/admin/user/user/{}/change/">{}</a>'.format(
-                parent.id,
-                parent.username,
-            )
-        )
+    def conversations(self, obj):
+        return conversation_list_to_html(obj.conversations.all())
 
     def detail_link(self, obj):
         return format_html(u'<a href="/admin/user/user/%s/change/">مشاهده جزئیات</a>' % obj.id)
@@ -178,8 +231,13 @@ class UserAdmin(admin.ModelAdmin):
         )
 
 
+class UserInvitationsAdmin(admin.ModelAdmin):
+    pass
+
+
 class ActivationCodeAdmin(admin.ModelAdmin):
     search_fields = ['identity', '_code']
+    list_display = ('identity', '_code', 'is_used', 'produced_count', 'create_date')
 
 
 class MobileResetCodeAdmin(admin.ModelAdmin):
@@ -187,5 +245,6 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
 
 
 admin_site.register(User, UserAdmin)
+admin_site.register(UserInvitations, UserInvitationsAdmin)
 admin_site.register(ActivationCode, ActivationCodeAdmin)
 admin_site.register(MobileResetCode, MobileResetCodeAdmin)

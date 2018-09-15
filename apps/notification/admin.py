@@ -1,8 +1,8 @@
 from django.contrib import admin
+from django.conf import settings
 from fcm_django.models import FCMDevice
 
 from apps.my_admin.admin import admin_site
-from hamclassy.settings import ANDROID_LATEST_VER
 from .models import MulticastNotification
 from fcm_django.admin import DeviceAdmin as FCMDeviceAdmin
 from django.contrib.admin import SimpleListFilter
@@ -19,7 +19,7 @@ class AppVersionFilter(SimpleListFilter):
         if self.value() == 'last':
             return queryset.filter(
                 type="android",
-                name__regex=r'^' + ANDROID_LATEST_VER + r'',
+                name__regex=r'^' + settings.ANDROID_LATEST_VER + r'',
             )
 
 

@@ -1,11 +1,20 @@
 from rest_framework import serializers
+from django.conf import settings
 from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
 from apps.file.models import File
+from apps.user.models import GENDER_CHOICES
 from utils import exc
-from .models import Class
-from apps.user.serializers import StudentSerializer, BaseUserSerializer
+from .models import Class, ClassStudentMembership
+from apps.user.serializers import BaseUserSerializer
+
+
+class ClassUnreadCountSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Class
+        fields = ('new_message_count',)
+        read_only_fields = ('new_message_count',)
 
 
 class ClassBasicInfoSerializer(serializers.ModelSerializer):
@@ -13,31 +22,32 @@ class ClassBasicInfoSerializer(serializers.ModelSerializer):
         model = Class
         fields = (
             'id', 'title', 'school_name', 'grade',
-            'grade_caption', 'gender', 'image_link',
+            'grade_caption', 'gender', 'image_link', 'owner_id'
         )
         read_only_fields = (
             'id', 'title', 'school_name', 'grade',
-            'grade_caption', 'gender', 'image_link',
+            'grade_caption', 'gender', 'image_link', 'owner_id'
         )
 
 
 class TeacherClassSerializer(serializers.ModelSerializer):
-    owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
 
     class Meta:
         model = Class
-        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'invite_code',
-                  'gender', 'owner', 'students_count', 'pending_students_count',
-                  'image_link', 'image_uuid', 'grade_caption')
-        read_only_fields = ('id', 'owner', 'create_date', 'invite_code',
-                            'students_count', 'pending_students_count',
-                            'image_link', 'grade_caption')
+        fields = (
+            'id', 'title', 'school_name', 'description', 'grade', 'create_date',
+            'gender', 'students_count', 'pending_students_count',
+            'image_link', 'image_uuid', 'grade_caption', 'new_message_count', 'banner_link',
+        )
+        read_only_fields = (
+            'id', 'owner', 'create_date', 'students_count', 'pending_students_count',
+            'image_link', 'grade_caption', 'new_message_count', 'banner_link',
+        )
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
     students = serializers.SerializerMethodField(read_only=True)
-    pending_students = StudentSerializer(many=True, read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
 
@@ -71,36 +81,103 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Class
         fields = (
-            'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'invite_code', 'gender',
-            'owner', 'students', 'pending_students', 'image_link', 'image_uuid', 'grade_caption'
+            'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
+            'owner', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count', 'banner_link'
         )
 
-        read_only_fields = ('id', 'owner', 'create_date', 'invite_code', 'grade_caption')
+        read_only_fields = ('id', 'owner', 'create_date', 'grade_caption', 'new_message_count', 'banner_link')
 
 
 class StudentClassSerializer(serializers.ModelSerializer):
-    owner = BaseUserSerializer(many=False, read_only=True)
-
     class Meta:
         model = Class
-        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender', 'owner',
+        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
                   'image_link', 'grade_caption')
 
         read_only_fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
-                            'owner', 'image_link', 'grade_caption')
+                            'image_link', 'grade_caption')
 
 
 class ParentClassSerializer(serializers.ModelSerializer):
-    owner = BaseUserSerializer(many=False, read_only=True)
-
     class Meta:
         model = Class
-        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender', 'owner',
-                  'students_count', 'image_link', 'grade_caption')
+        fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
+                  'image_link', 'grade_caption', 'owner_id', 'banner_link')
 
         read_only_fields = ('id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
-                            'owner', 'students_count', 'image_link', 'grade_caption')
+                            'image_link', 'grade_caption', 'owner_id', 'banner_link')
 
+
+class CreateStudentSerializer(serializers.Serializer):
+    image_link = serializers.CharField(read_only=True)
+    invite_code = serializers.CharField(read_only=True)
+    mother_id = serializers.IntegerField(allow_null=True, read_only=True)
+    father_id = serializers.IntegerField(allow_null=True, read_only=True)
+    id = serializers.IntegerField(read_only=True, source='student_id')
+
+    first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
+    last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
+
+    gender = serializers.ChoiceField(choices=GENDER_CHOICES, allow_blank=True, required=False, default=None)
+    mother_mobile = serializers.CharField(
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        required=False,
+        default=None,
+        allow_blank=True,
+        allow_null=True
+    )
+    father_mobile = serializers.CharField(
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        required=False,
+        default=None,
+        allow_blank=True,
+        allow_null=True
+    )
+
+    def create(self, validated_data):
+        return ClassStudentMembership.objects.create_student(**validated_data)
+
+    def update(self, instance, validated_data):
+        pass
+
+    # def get_image_link(self, obj):
+    #     return obj.image.link
+
+
+class StudentInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClassStudentMembership
+        fields = (
+            'student_id', 'first_name', 'last_name', 'gender', 'mother_id', 'father_id', 'mother_mobile',
+            'father_mobile', 'invite_code',)
+        read_only_fields = ('student_id', 'mother_id', 'father_id')
+
+
+class ClassInviteCodeSerializer(serializers.ModelSerializer):
+    klass = ClassBasicInfoSerializer(many=False, read_only=True)
+    klass_owner = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = ClassStudentMembership
+        fields = ('first_name', 'last_name', 'gender', 'klass', 'klass_owner')
+        read_only_fields = fields
+
+
+class ParentJoinClassSerializer(serializers.Serializer):
+    invite_code = serializers.CharField(label='Invite code for Class', max_length=10)
+
+    first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, required=True)
+    last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, required=True)
+    gender = serializers.ChoiceField(choices=GENDER_CHOICES, required=True)
+    image_uuid = serializers.CharField(allow_blank=True, default=None, required=False)
+
+
+class ParentJoinClassByIdSerializer(serializers.Serializer):
+    invite_code = serializers.CharField(label='Invite code for Class', max_length=10)
+    child_id = serializers.IntegerField(required=True)
+
+
+# Serializers used for old API:
 
 class JoinClassSerializer(serializers.Serializer):
     invite_code = serializers.CharField(label='Invite code for Class', max_length=10)

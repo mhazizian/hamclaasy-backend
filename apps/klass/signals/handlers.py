@@ -1,13 +1,14 @@
 import random
 
-from apps.conversation.models import Conversation, Message
+from apps.conversation.models import Conversation, Message, ConversationMembers
+from apps.klass.signals import student_info_updated
 from apps.post.models import Post
 from apps.user.signals import new_user
 from django.dispatch import receiver
 
 from apps.group.models import Group
 from apps.user.models import User
-from apps.klass.models import Class
+from apps.klass.models import Class, ClassStudentMembership, ClassJoinMethod
 from apps.klass.class_test_info import class_test_students, class_test_info, class_test_image, class_test_groups, \
     class_test_posts, class_test_messages
 
@@ -29,10 +30,10 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
         # Add test student to created class
         for student_info in class_test_students:
             student = User.objects.get(username=student_info['username'])
-            klass.accept_student(
+            ClassStudentMembership.objects.create(
                 student=student,
-                check_for_join_class_request=False,
-                send_first_message_notification=False,
+                klass=klass,
+                join_method=ClassJoinMethod.BY_TEACHER.value,
                 announce_posts_to_new_student=False
             )
 
@@ -57,17 +58,19 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
         # Create Conversations and their messages for test class
         for message_data in class_test_messages:
             if message_data['type'] == 'group_message':
-                parents_id = [parent.id for parent in
-                              User.objects.filter(username__in=message_data['parents_username'])]
+                students_id = [student.id for student in
+                               User.objects.filter(username__in=message_data['students_username'])]
                 Conversation.send_group_messages(
+                    sender=klass.owner,
                     text=message_data['text'],
-                    teacher=user,
-                    parents_id=parents_id
+                    klass_id=klass.id,
+                    students_id=students_id,
+                    send_notification=False
                 )
 
             if message_data['type'] == 'teacher_message':
-                conversation = Conversation.objects.get(parent__username=message_data['parent_username'],
-                                                        teacher_id=user.id)
+                conversation = Conversation.objects.get(student__username=message_data['student_username'],
+                                                        klass=klass)
 
                 Message.objects.create(
                     sender=user,
@@ -77,12 +80,24 @@ def create_test_class(sender, user=None, is_created=True, **kwargs):
                 )
 
             if message_data['type'] == 'parent_message':
-                parent = User.objects.get(username=message_data['parent_username'])
-                conversation = Conversation.objects.get(parent_id=parent.id, teacher_id=user.id)
+                sender = User.objects.get(username=message_data['sender_username'])
+                conversation = Conversation.objects.get(student__username=message_data['student_username'], klass=klass)
 
                 Message.objects.create(
-                    sender=parent,
+                    sender=sender,
                     conversation=conversation,
                     text=message_data['text'],
                     send_notification=False,
                 )
+
+
+@receiver(student_info_updated)
+def update_student_info_inside_classes(sender, student=None, **kwargs):
+    if not student:
+        return
+
+    ClassStudentMembership.objects.filter(student_id=student.id).update(
+        image=student.image,
+        mother_id=student.mother_id,
+        father_id=student.father_id
+    )

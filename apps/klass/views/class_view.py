@@ -19,6 +19,8 @@ class ClassDetailPerStudent(GenericAPIView):
     """
     Remove Student from class,
     return nothing on destroy
+
+    available to class owner(Teacher) and parents
     """
     permission_classes = (permissions.IsAuthenticated, TeacherStudentPermission)
 
@@ -40,7 +42,7 @@ class ClassDetailPerStudent(GenericAPIView):
         obj = self.get_object()
 
         klass = obj.klass
-        klass.student_remove(obj.student)
+        klass.remove_student(obj.student)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

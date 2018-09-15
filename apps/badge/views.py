@@ -2,10 +2,11 @@ from rest_framework import generics, exceptions, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.settings import api_settings
 
 from apps.badge.models import UserBadge, GroupBadge, Badge
 from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer, BadgeRelationForGroupSerializer, \
-    BadgeCountsForStudentSerializer
+    BadgeCountsForStudentSerializer, BadgeRelationForStudentWithBadgeInfoSerializer
 from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
@@ -22,6 +23,9 @@ class ClassBadgeList(generics.ListCreateAPIView):
     serializer_class = BadgeSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
+
+    # TODO disabel pagination for this view
+    # pagination_class = None
 
     def _get_klass(self):
         klass = get_object_or_404(
@@ -163,6 +167,11 @@ class ChildBadgesList(generics.ListAPIView):
             user_id=self.get_child_id()
         )
         return queryset
+
+
+class ChildBadgesWithBadgeInfoList(ChildBadgesList):
+    serializer_class = BadgeRelationForStudentWithBadgeInfoSerializer
+    pagination_class = api_settings.DEFAULT_PAGINATION_CLASS
 
 
 class ChildBadgesListCount(generics.ListAPIView):

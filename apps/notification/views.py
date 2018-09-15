@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 from apps.notification.models import delete_device_by_id
-from hamclassy.settings import FCM_MAX_DEVICE_PER_USER
+from django.conf import settings
 from utils import exc
 from .serializers import FCMDeviceSerializer, DeviceIDSerializer
 
@@ -30,7 +30,7 @@ class FCMDeviceAuthorizedViewSet(AuthorizedMixin, FCMDeviceViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        if FCMDevice.objects.filter(user=request.user).count() > FCM_MAX_DEVICE_PER_USER:
+        if FCMDevice.objects.filter(user=request.user).count() > settings.FCM_MAX_DEVICE_PER_USER:
             raise exc.TooManyDevicesException
 
         device_id = serializer.validated_data.get('device_id', None)

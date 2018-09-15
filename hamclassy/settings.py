@@ -32,12 +32,14 @@ DEBUG = False
 
 ALLOWED_HOSTS = ['195.201.13.227',
                  '82.102.12.207',
+                 '82.102.12.207:8080',
                  '94.182.227.193',
                  'hamclassy-test',
                  'backend.hamclassy.ir']
 
 CORS_ORIGIN_WHITELIST = (
     'web.hamclassy.ir',
+    '82.102.12.207:8080',
     'localhost',
 )
 
@@ -59,6 +61,8 @@ INSTALLED_APPS = [
     'ckeditor',
     'corsheaders',
     'captcha',
+    'raven.contrib.django.raven_compat',
+    'elasticapm.contrib.django',
 
     # internal apps
     'apps.core',
@@ -115,6 +119,7 @@ CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localho
 
 MIDDLEWARE = [
     # corsheaders middleware
+    'elasticapm.contrib.django.middleware.TracingMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
@@ -208,7 +213,7 @@ BACKTORY_STORAGE_ID = '5a3ba343e4b01a2811282b85'
 BACKTORY_STORAGE_SERVICE_PREFIX = 'https://storage.backtory.com'
 BACKTORY_STORAGE_SERVE_PREFIX = 'https://storage.backtory.com/hamclassy'
 
-AUTHORIZATION_TOKEN_CRYPTO_KEY = os.environ.get('AUTHORIZATION_TOKEN_CRYPTO_KEY')
+AUTHORIZATION_TOKEN_CRYPTO_KEY = os.environ.get('AUTHORIZATION_TOKEN_CRYPTO_KEY', 'auth_token_crypt')
 
 # TODO: Remove `ANDROID_FORCE_UPDATE`, `ANDROID_LATEST_VERSION`
 # `ANDROID_MIN_VALID_VERSION` after a long time
@@ -216,16 +221,25 @@ ANDROID_FORCE_UPDATE = True
 ANDROID_LATEST_VERSION = float(os.environ.get('ANDROID_LATEST_VERSION', '2.6'))
 ANDROID_MIN_VALID_VERSION = float(os.environ.get('ANDROID_MIN_VALID_VERSION', '2.6'))
 
-ANDROID_LATEST_VER = os.environ.get('ANDROID_LATEST_VER')
-ANDROID_MIN_VALID_VER = os.environ.get('ANDROID_MIN_VALID_VER')
+ANDROID_LATEST_VER = os.environ.get('ANDROID_LATEST_VER', '2.9.1')
+ANDROID_MIN_VALID_VER = os.environ.get('ANDROID_MIN_VALID_VER', '2.9.1')
 ANDROID_DOWNLOAD_LINK = os.environ.get(
     'ANDROID_DOWNLOAD_LINK',
     'http://hamclassy.ir/app/hamclassy.apk'
 )
 
-STORY_MAX_TEXT_LENGTH = os.environ.get('STORY_MAX_TEXT_LENGTH', 600)
-ANNOUNCEMENT_MAX_TEXT_LENGTH = os.environ.get('ANNOUNCEMENT_MAX_TEXT_LENGTH', 600)
-MESSAGE_MAX_TEXT_LENGTH = os.environ.get('MESSAGE_MAX_TEXT_LENGTH', 600)
+STORY_TEXT_MAX_LENGTH = os.environ.get('STORY_TEXT_MAX_LENGTH', 600)
+ANNOUNCEMENT_TEXT_MAX_LENGTH = os.environ.get('ANNOUNCEMENT_TEXT_MAX_LENGTH', 600)
+MESSAGE_TEXT_MAX_LENGTH = os.environ.get('MESSAGE_TEXT_MAX_LENGTH', 600)
+
+USER_FIRST_NAME_MAX_LENGTH = os.environ.get('USER_FIRST_NAME_MAX_LENGTH', 60)
+USER_LAST_NAME_MAX_LENGTH = os.environ.get('USER_LAST_NAME_MAX_LENGTH', 60)
+USER_MOBILE_MAX_LENGTH = os.environ.get('USER_LAST_NAME_MAX_LENGTH', 12)
+
+GOOGLE_RECAPTCHA_SECRET_KEY = os.environ.get('GOOGLE_RECAPTCHA_SECRET_KEY', '')
+
+ACTIVATION_CODE_MIN_REGENERATION_INTERVAL_SECONDS = 2 * 60
+ACTIVATION_CODE_EXPIRATION_INTERVAL_SECONDS = 2 * 60
 
 CKEDITOR_CONFIGS = {
     'default': {
@@ -249,4 +263,54 @@ CKEDITOR_CONFIGS = {
     }
 }
 
+RAVEN_CONFIG = {
+    'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
+}
+
 FCM_MAX_DEVICE_PER_USER = 15
+
+ELASTIC_APM = {
+    'SERVICE_NAME': 'apm-server',
+
+    # for disabling apm service in development settings:
+    # 'DEBUG': True,
+}
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': True,
+    'formatters': {
+        'verbose': {
+            'format': '%(levelname)s %(asctime)s %(module)s %(process)d %(thread)d %(message)s'
+        },
+    },
+    'handlers': {
+        'elasticapm': {
+            'level': 'INFO',
+            'class': 'elasticapm.contrib.django.handlers.LoggingHandler',
+        },
+        'console': {
+            'level': 'DEBUG',
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose'
+        }
+    },
+    'loggers': {
+        'django.db.backends': {
+            'level': 'ERROR',
+            'handlers': ['console'],
+            'propagate': False,
+        },
+        'notification': {
+            'level': 'INFO',
+            'handlers': ['elasticapm'],
+            # 'propagate': False,
+        },
+        # Log errors from the Elastic APM module to the console (recommended)
+        'elasticapm.errors': {
+            'level': 'ERROR',
+            'handlers': ['console'],
+            'propagate': False,
+        },
+    },
+}

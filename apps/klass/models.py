@@ -1,18 +1,18 @@
 from enum import Enum
-
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.db import connection
+from django.core import validators
 
-from apps.conversation.models import Message
+from apps.conversation.models import Message, Conversation
 from apps.file.models import File
-from apps.klass.tasks import announce_class_posts_to_new_student
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
 from utils import exc
-from utils.common import dict_fetchall
-from .managers import ClassManager
+from utils.common import dict_fetchall, gen_random_string, gen_random_digit
+from .managers import ClassManager, ClassStudentMembershipManager
 from .raw_queries import get_student_info_raw_query
 
 
@@ -56,6 +56,20 @@ for grade in GRADE_CHOICES:
     GRADE_CHOICES_CAPTION[grade[0]] = grade[1]
 
 
+def gen_class_invite_code():
+    while True:
+        invite_code = gen_random_string(length=5)
+        if not Class.objects.filter(invite_code=invite_code).exists():
+            return invite_code
+
+
+def gen_class_membership_invite_code():
+    while True:
+        invite_code = gen_random_digit(length=5)
+        if not ClassStudentMembership.objects.filter(invite_code=invite_code).exists():
+            return invite_code
+
+
 class Class(models.Model):
     school_name = models.CharField(max_length=100, null=True, default=None)
     title = models.CharField(max_length=100, null=True, default=None)
@@ -65,7 +79,8 @@ class Class(models.Model):
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     description = models.CharField(_('class description'), max_length=500, null=True, default=None)
 
-    image = models.ForeignKey(File, null=True)
+    image = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL)
+    banner = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL)
 
     owner = models.ForeignKey(
         User,
@@ -76,6 +91,7 @@ class Class(models.Model):
     students = models.ManyToManyField(
         User,
         through='ClassStudentMembership',
+        through_fields=('klass', 'student'),
         related_name="joined_classes",
         related_query_name='joined_class',
         blank=True,
@@ -93,22 +109,31 @@ class Class(models.Model):
         _('invite code for Class'),
         max_length=10,
         unique=True,
+        default=gen_class_invite_code,
     )
 
     is_test_class = models.BooleanField(default=False)
+    new_message_count = models.PositiveSmallIntegerField(default=0)
+
     objects = ClassManager()
 
     @property
     def students_count(self):
+        # TODO : if necessary, user an integer field for it
         return self.students.count()
 
     @property
     def pending_students_count(self):
+        # TODO : if necessary, user an integer field for it
         return self.pending_students.count()
 
     @property
     def image_link(self):
         return self.image.link
+
+    @property
+    def banner_link(self):
+        return self.banner.link
 
     @property
     def parents_list(self):
@@ -121,62 +146,56 @@ class Class(models.Model):
 
     @property
     def welcome_message(self):
-        return """‎ولی گرامی سلام
-‎در این بخش قرار است همدیگر را از عملکرد فرزند عزیزتان در مدرسه و خانه مطلع کنیم.
-‎تلاش کنیم هر دو در موفقیت او سهیم باشیم.
-‎متشکرم"""
+        return "ولی گرامی سلام\n" \
+               "در این بخش قرار است همدیگر را از عملکرد فرزند عزیزتان در مدرسه و خانه مطلع کنیم.\n" \
+               "تلاش کنیم هر دو در موفقیت او سهیم باشیم.\n" \
+               "متشکرم"
 
     @property
     def caption(self):
-        if self.title:
+        if self.title and not self.school_name:
+            return self.title
+
+        if self.title and self.school_name:
             return (self.school_name or '') + " ، " + self.title
+
         return self.school_name + " ، " + self.grade_caption
 
-    def update_parents_list(self):
-        pass
-
-    def student_remove(self, student):
+    def remove_student(self, student):
         try:
             membership = ClassStudentMembership.objects.get(klass=self, student=student)
         except ClassStudentMembership.DoesNotExist:
             raise exc.StudentIsNotInClassException()
 
         membership.delete()
-        student.update_joined_classes_list()
-        self.update_parents_list()
 
-    def accept_student(self, student, check_for_join_class_request=True, send_first_message_notification=True,
+    def accept_student(self, student, send_first_message_notification=True,
                        announce_posts_to_new_student=True):
-        join_method = ClassJoinMethod.BY_PARENT.value
-        request_date = timezone.now()
 
-        if check_for_join_class_request:
-            try:
-                request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
-            except ClassStudentMembershipRequest.DoesNotExist:
-                raise exc.StudentIsNotInClassException
+        try:
+            request_obj = ClassStudentMembershipRequest.objects.get(student=student, klass=self)
+        except ClassStudentMembershipRequest.DoesNotExist:
+            raise exc.StudentIsNotInClassException
 
-            join_method = request_obj.join_method
-            request_date = request_obj.request_date
+        join_method = request_obj.join_method
+        request_date = request_obj.request_date
 
-            request_obj.delete()
+        request_obj.delete()
 
-        ClassStudentMembership.create(
+        ClassStudentMembership.objects.create(
             student=student,
             klass=self,
             join_method=join_method,
-            request_date=request_date,
+            joined_date=request_date,
+            announce_posts_to_new_student=announce_posts_to_new_student,
         )
 
-        student.update_joined_classes_list()
-        self.update_parents_list()
-
-        if announce_posts_to_new_student:
-            announce_class_posts_to_new_student(klass_id=self.id, student_id=student.id)
-
+        # TODO : can be overwritten using signals
+        # TODO : in new scenario for handling conversation, this part need to be overwritten:
         Message.create_first_message(
             text=self.welcome_message,
-            parent_id=student._parent_id,
+            # TODO : change following line after redevelopment of conversation app
+            parent_id=(student.mother_id if student.mother else student.father_id),
             teacher_id=self.owner_id,
             sender=self.owner,
             force_first_message=True,
@@ -246,24 +265,93 @@ class ClassStudentMembership(models.Model):
     klass = models.ForeignKey(Class, on_delete=models.CASCADE)
     student = models.ForeignKey(User, on_delete=models.CASCADE)
 
-    joined_date = models.DateTimeField(default=timezone.now)
+    # local information of student inside of class:
+    first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
+    last_name = models.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, null=True, blank=True)
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
+
+    # student global information, used for faster queries
+    mother = models.ForeignKey(
+        User, null=True, default=None, blank=True, related_name="+", on_delete=models.SET_NULL
+    )
+    father = models.ForeignKey(
+        User, null=True, default=None, blank=True, related_name='+', on_delete=models.SET_NULL
+    )
+    # TODO : change `image` to `image_link` for better performance
+    image = models.ForeignKey(File, null=True, on_delete=models.SET_NULL)
+
+    invite_code = models.CharField(
+        _('invite code for Class Membership'),
+        max_length=6,
+        unique=True,
+        default=gen_class_membership_invite_code,
+    )
+
+    mother_mobile = models.CharField(
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        validators=[validators.MinLengthValidator(settings.USER_MOBILE_MAX_LENGTH)],
+        null=True,
+        blank=True
+    )
+    father_mobile = models.CharField(
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        validators=[validators.MinLengthValidator(settings.USER_MOBILE_MAX_LENGTH)],
+        null=True,
+        blank=True
+    )
+
+    joined_date = models.DateTimeField(
+        verbose_name='زمان متصل شدن دانش‌آموز به اولیا خود',
+        null=True,
+        blank=True,
+    )
+    create_date = models.DateTimeField(
+        verbose_name='زمان ایجاد دانش آموز در کلاس',
+        default=timezone.now,
+    )
     join_method = models.CharField(max_length=1, choices=CLASS_JOIN_METHOD_CHOICES)
 
-    @classmethod
-    def create(cls, student, klass, join_method, request_date):
-        class_student = ClassStudentMembership(
-            klass=klass,
-            student=student,
-            join_method=join_method,
-            joined_date=request_date,
-        )
-        class_student.save()
+    objects = ClassStudentMembershipManager()
 
     class Meta:
         db_table = 'klass_class_student_membership'
         unique_together = ("klass", "student")
-        # ordering = ['-joined_date']
-        # student's should be sorted by their last_name
+        ordering = ['last_name']
+
+    @property
+    def klass_owner(self):
+        return self.klass.owner
+
+    @property
+    def image_link(self):
+        return self.image.link
+
+    def update_join_date(self):
+        if not self.joined_date:
+            ClassStudentMembership.objects.filter(id=self.id).update(joined_date=timezone.now())
+            # self.joined_date = timezone.now()
+            # self.save()
+
+    def delete(self, **kwargs):
+        student = self.student
+        self.student.update_joined_classes_list()
+        Conversation.objects.filter(student=self.student, klass=self.klass).delete()
+        # TODO : complete deleting a student from class
+
+        res = super(ClassStudentMembership, self).delete(**kwargs)
+        if (not student.mother) and (not student.father):
+            student.delete()
+
+        return res
+
+    @classmethod
+    def get_by_invite_code(cls, invite_code):
+        try:
+            membership = cls.objects.get(invite_code=invite_code)
+        except cls.DoesNotExist:
+            raise exc.InvalidInviteCodeException
+
+        return membership
 
 
 class ClassStudentMembershipRequest(models.Model):

@@ -3,7 +3,7 @@ from django.forms import Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
-from .models import Conversation, Message
+from .models import Conversation, Message, ConversationMembers
 from django.contrib import admin
 
 
@@ -12,21 +12,20 @@ from django.contrib import admin
 class ConversationAdmin(admin.ModelAdmin):
     date_hierarchy = 'last_message_time'
     search_fields = [
-        'teacher__username', 'teacher__first_name', 'teacher__last_name',
-        'parent__username', 'parent__first_name', 'parent__last_name'
+        'student__id', 'klass__id'
     ]
-    list_display = ('detail_link', 'teacher', 'parent', 'message_count', 'last_message_time')
-    raw_id_fields = ('teacher', 'parent')
+    list_display = ('detail_link', 'klass', 'student', 'message_count', 'last_message_time')
+    raw_id_fields = ('student', 'klass')
 
     readonly_fields = (
-        'message_count', 'last_message', 'id', 'conversation_teacher',
-        'conversation_parent', 'messages', 'last_message_time'
+        'message_count', 'last_message', 'id', 'conversation_student',
+        'conversation_klass', 'messages', 'last_message_time'
     )
 
     fieldsets = (
         (None, {
             'fields': (
-                'conversation_teacher', 'conversation_parent', 'message_count', 'last_message_time'
+                'conversation_student', 'conversation_klass', 'message_count', 'last_message_time'
             )
         }),
         ('Messages', {
@@ -37,14 +36,10 @@ class ConversationAdmin(admin.ModelAdmin):
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'teacher', 'parent', 'last_message', 'teacher_last_seen_date',
-                'parent_last_seen_date', 'teacher_unread_message_count', 'parent_unread_message_count',
-                'id'
+                'student', 'klass', 'last_message', 'id'
             ),
         }),
     )
-
-    # parent.short_description = 'پیام های این مکالمه(پایم های آبی رنگ مربوط به معلم هستند)'
 
     def messages(self, obj):
         s = ""
@@ -52,8 +47,8 @@ class ConversationAdmin(admin.ModelAdmin):
             s += '<a href="/admin/conversation/message/{}/change/"> جزییات </a>' \
                  'محتوا: {} </br>'.format(
                 str(message.id),
-                message.text if message.sender == obj.parent else ('<b style="color : blue">' + message.text + '</b>')
-            )
+                (
+                        '<b style="color : blue">' + message.text + '</b>')) if message.sender == obj.klass.owner else message.text
         if s == "":
             return "بدون پیام"
         return format_html(
@@ -63,35 +58,31 @@ class ConversationAdmin(admin.ModelAdmin):
     def message_count(self, obj):
         return obj.messages.count()
 
-    def conversation_teacher(self, obj):
+    def conversation_student(self, obj):
         return format_html(
-            '<a href="/admin/user/user/{}/change/"> {} {} {}</a>'.format(
-                str(obj.teacher.id),
-                obj.teacher.username,
-                obj.teacher.first_name,
-                obj.teacher.last_name,
+            '<a href="/admin/user/user/{}/change/">{} {}</a>'.format(
+                str(obj.student.id),
+                obj.student.first_name,
+                obj.student.last_name,
 
             )
         )
 
-    def conversation_parent(self, obj):
+    def conversation_klass(self, obj):
         return format_html(
-            '<a href="/admin/user/user/{}/change/"> {} {} {}</a>'.format(
-                str(obj.parent.id),
-                obj.parent.username,
-                obj.parent.first_name,
-                obj.parent.last_name,
-
+            '<a href="/admin/klass/class/{}/change/">{}</a>'.format(
+                str(obj.klass.id),
+                obj.klass.caption,
             )
         )
 
     def has_change_permission(self, request, obj=None):
         return (
-            request.user.is_superuser
-            or (
-                request.method in ['GET', 'HEAD']
-                and super().has_change_permission(request, obj)
-            )
+                request.user.is_superuser
+                or (
+                        request.method in ['GET', 'HEAD']
+                        and super().has_change_permission(request, obj)
+                )
         )
 
     def detail_link(self, obj):
@@ -104,19 +95,19 @@ class MessageAdmin(admin.ModelAdmin):
     list_display = ('conversation', 'text', 'create_date', 'sender')
 
     readonly_fields = (
-        'conversation_detail', 'id', 'writer', 'file_link'
+        'conversation_detail', 'id', 'writer'
     )
 
     fieldsets = (
         (None, {
             'fields': (
-                'text', 'create_date', 'conversation_detail', 'writer', 'file_link'
+                'text', 'create_date', 'conversation_detail', 'writer'
             )
         }),
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'sender', 'file', 'conversation', 'id'
+                'sender', 'conversation', 'id'
             ),
         }),
     )
@@ -136,28 +127,25 @@ class MessageAdmin(admin.ModelAdmin):
             )
         )
 
-    def file_link(self, obj):
-        if not obj.file:
-            return 'بدون پرونده'
-        return format_html(
-            '<a href="{}">{}</a>',
-            obj.file.link,
-            obj.file.orig_name
-        )
-
     def conversation_detail(self, obj):
         return format_html(
             u'<a href="/admin/conversation/conversation/%s/change/">مشاهده مکالمه</a>' % obj.conversation.id)
 
     def has_change_permission(self, request, obj=None):
         return (
-            request.user.is_superuser
-            or (
-                request.method in ['GET', 'HEAD']
-                and super().has_change_permission(request, obj)
-            )
+                request.user.is_superuser
+                or (
+                        request.method in ['GET', 'HEAD']
+                        and super().has_change_permission(request, obj)
+                )
         )
 
 
+class ConversationMembersAdmin(admin.ModelAdmin):
+    search_fields = ['conversation__id', 'conversation__klass__id', 'conversation__student__id', 'user__username']
+    list_display = ('conversation', 'user', 'unread_count', 'last_seen_date')
+
+
 admin_site.register(Conversation, ConversationAdmin)
+admin_site.register(ConversationMembers, ConversationMembersAdmin)
 admin_site.register(Message, MessageAdmin)

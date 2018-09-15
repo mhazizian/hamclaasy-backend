@@ -3,17 +3,20 @@ from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.password_validation import get_default_password_validators
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core import validators
-from django.db import models, transaction
+from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.contrib.postgres.fields import JSONField
 
+from apps.core.models import BanAccessToModel
 from apps.file import public_files
 from apps.file.models import File
-from utils.common import get_random_5_digit
-from .managers import UserManager, hash_password, normalize_mobile
-from utils.sms import sms_send
+from apps.klass.signals import student_info_updated, parent_joined_classes
+from .activation_code import ActivationCode, MobileResetCode
+from utils.common import gen_random_string
+from ..managers import UserManager, hash_password, normalize_mobile
 from utils import exc
+from django.conf import settings
 
 GENDER_CHOICES = (
     ('M', 'Male'),
@@ -23,8 +26,8 @@ TEACHER_KEYWORD = "teacher"
 PARENT_KEYWORD = "parent"
 STUDENT_KEYWORD = "student"
 
-INVITED_USER_SCORE_INC = 1
-INVITER_SCORE_INC = 1
+INVITED_USER_SCORE_INC = 100
+INVITER_SCORE_INC = 150
 
 
 def get_default_user_guide_state():
@@ -54,7 +57,14 @@ def get_default_user_guide_state():
     return DEFAULT_USER_GUIDE_STATE
 
 
-class User(PermissionsMixin, AbstractBaseUser):
+def gen_user_friend_invite_code():
+    while True:
+        invite_code = gen_random_string(length=5)
+        if not User.objects.filter(friend_invite_code=invite_code).exists():
+            return invite_code
+
+
+class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     username_validator = UnicodeUsernameValidator()
 
     username = models.CharField(
@@ -66,23 +76,25 @@ class User(PermissionsMixin, AbstractBaseUser):
         error_messages={
             'unique': _("A user with that username already exists."),
         },
-        null=True
+        null=True,
+        blank=True,
     )
     has_new_password = models.BooleanField(default=True)
+
+    # TODO : remove null=True for gender field
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True)
-    __original_gender = None
 
     email = models.EmailField(blank=True, null=True)
     mobile = models.CharField(
         unique=True,
         db_index=True,
-        max_length=12,
-        validators=[validators.MinLengthValidator(12)],
+        max_length=settings.USER_MOBILE_MAX_LENGTH,
+        validators=[validators.MinLengthValidator(settings.USER_MOBILE_MAX_LENGTH)],
         null=True,
         blank=True
     )
-    first_name = models.CharField(max_length=60, null=True, blank=True)
-    last_name = models.CharField(max_length=60, null=True, blank=True)
+    first_name = models.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, null=True, blank=True)
+    last_name = models.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, null=True, blank=True)
     is_staff = models.BooleanField(
         'staff status',
         default=False,
@@ -98,14 +110,42 @@ class User(PermissionsMixin, AbstractBaseUser):
     )
     create_date = models.DateTimeField(_('create date'), default=timezone.now)
 
+    # TODO : remove following field on migrating in production database
     _parent = models.ForeignKey(
         "User",
-        related_name="childes",
+        related_name="prev_childes",
         blank=True,
         null=True,
+        on_delete=models.SET_NULL,
     )
-    image = models.ForeignKey(File, null=True)
+
+    mother = models.ForeignKey(
+        "User",
+        related_name="childes_of_mother",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+
+    father = models.ForeignKey(
+        "User",
+        related_name="childes_of_father",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+
+    image = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL,)
+    banner = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL,)
+
     score = models.PositiveIntegerField(default=0)
+
+    friend_invite_code = models.CharField(
+        _("invite code user's friends"),
+        max_length=5,
+        default=gen_user_friend_invite_code,
+        unique=True,
+    )
 
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
@@ -113,13 +153,19 @@ class User(PermissionsMixin, AbstractBaseUser):
 
     is_busy = models.BooleanField(default=False)
 
-    new_story_count = models.PositiveSmallIntegerField(default=0)
-    new_announcement_count = models.PositiveSmallIntegerField(default=0)
-    new_parent_message_count = models.PositiveSmallIntegerField(default=0)
-    new_teacher_message_count = models.PositiveSmallIntegerField(default=0)
+    new_story_count_for_mother = models.PositiveSmallIntegerField(default=0)
+    new_story_count_for_father = models.PositiveSmallIntegerField(default=0)
+
+    new_announcement_count_for_mother = models.PositiveSmallIntegerField(default=0)
+    new_announcement_count_for_father = models.PositiveSmallIntegerField(default=0)
+
+    new_message_count_for_mother = models.PositiveSmallIntegerField(default=0)
+    new_message_count_for_father = models.PositiveSmallIntegerField(default=0)
+
     new_content_count = models.PositiveSmallIntegerField(default=0)
 
     user_guide_seen_state = JSONField(default=get_default_user_guide_state)
+    has_rated_in_bazaar = models.BooleanField(default=False)
 
     objects = UserManager()
 
@@ -128,23 +174,24 @@ class User(PermissionsMixin, AbstractBaseUser):
     REQUIRED_FIELDS = []
 
     def get_full_name(self):
-        full_name = '%s %s' % (self.first_name, self.last_name)
+        full_name = '%s %s' % (self.first_name or '', self.last_name or '')
         return full_name.strip()
 
     def get_short_name(self):
         return self.username
 
     @property
-    def parent(self):
-        if self.is_student:
-            return self._parent
-        raise exc.UserShouldBeStudentException(False)
+    def childes(self):
+        return self.childes_of_father if self.gender == 'M' else self.childes_of_mother
 
-    @property
-    def new_items_count(self):
-        return self.new_announcement_count + self.new_story_count + \
-               self.new_parent_message_count + self.new_teacher_message_count + \
-               self.new_content_count
+    def new_story_count_for_parent(self, user):
+        return self.new_story_count_for_mother if user.id == self.mother_id else self.new_story_count_for_father
+
+    def new_announcement_count_for_parent(self, user):
+        return self.new_announcement_count_for_mother if user.id == self.mother_id else self.new_announcement_count_for_father
+
+    def new_message_count_for_parent(self, user):
+        return self.new_message_count_for_mother if user.id == self.mother_id else self.new_message_count_for_father
 
     @property
     def roles(self):
@@ -163,6 +210,19 @@ class User(PermissionsMixin, AbstractBaseUser):
         if self.image:
             return self.image.link
         return None
+
+    @property
+    def banner_link(self):
+        if self.banner:
+            return self.banner.link
+        return None
+
+    @property
+    def invite_link(self):
+        # TODO : change invite_link in production server
+
+        return "https://backend.hamclassy.ir/api/users/invite-code/{}/".format(self.friend_invite_code)
+        # return "http://82.102.12.207/api/users/invite-code/{}/".format(self.friend_invite_code)
 
     @property
     def joined_classes_list(self):
@@ -184,6 +244,16 @@ class User(PermissionsMixin, AbstractBaseUser):
         # TODO: Implement redis cashing for klass_list
         pass
 
+    def get_parents_id(self):
+        res = []
+        if self.mother:
+            res.append(self.mother_id)
+        if self.father:
+            res.append(self.father_id)
+
+        return res
+
+    # TODO : remove create_child func because it's been deprecated
     def create_child(self, first_name, last_name, gender, image_uuid, *args, **kwargs):
         uuid_found = False
         if gender == 'M':
@@ -231,11 +301,11 @@ class User(PermissionsMixin, AbstractBaseUser):
         return cls.objects.filter(mobile=normalized_mobile).exists()
 
     @classmethod
-    def signup(cls, mobile, password, code, first_name=None, last_name=None,
+    def signup(cls, mobile, password, code, image_uuid, first_name=None, last_name=None,
                gender=None, is_teacher=False, is_parent=False, is_busy=False):
-
         normalized_mobile = normalize_mobile(mobile)
-        activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code)
+        activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code, raise_exception=True)
+        image = File.get_by_uuid(image_uuid)
 
         user = cls.objects.create_user(
             username=normalized_mobile,
@@ -248,6 +318,7 @@ class User(PermissionsMixin, AbstractBaseUser):
             is_teacher=is_teacher,
             is_parent=is_parent,
             is_busy=is_busy,
+            image=image
         )
 
         # Mark ActivationCode as used
@@ -260,7 +331,7 @@ class User(PermissionsMixin, AbstractBaseUser):
     def reset_password(cls, mobile, password, code):
         normalized_mobile = normalize_mobile(mobile)
 
-        mobile_reset_code = MobileResetCode.get_valid_code(identity=normalized_mobile, code=code)
+        mobile_reset_code = MobileResetCode.get_valid_code(identity=normalized_mobile, code=code, raise_exception=True)
         try:
             user = cls.objects.get(mobile=normalized_mobile)
         except cls.DoesNotExist:
@@ -301,170 +372,37 @@ class User(PermissionsMixin, AbstractBaseUser):
             return self.username or ''
         return (self.first_name or '') + ' ' + (self.last_name or '')
 
-    def __init__(self, *args, **kwargs):
-        super(User, self).__init__(*args, **kwargs)
-        self.__original_gender = self.gender
+    def add_parent(self, parent, first_name, last_name, gender, image_uuid):
+        """
+        for students to add a new parent
+        :return: None
+        """
 
-    def save(self, force_update=False, *args, **kwargs):
-        if self.id and self.is_student and not force_update:
-            if self.joined_classes.count() > 0 and self.gender != self.__original_gender:
-                raise exc.UpdateStudentInfoDeniedPermission
+        if parent.gender == 'M' and self.father:
+            raise exc.ChildAlreadyHasFatherException
 
-        super(User, self).save(*args, **kwargs)
-        self.__original_gender = self.gender
+        if parent.gender == 'F' and self.mother:
+            raise exc.ChildAlreadyHasMotherException
 
+        if parent.gender == 'M':
+            self.father_id = parent.id
+        else:
+            self.mother_id = parent.id
 
-class BaseVerificationCode(models.Model):
-    """Base Verification Code"""
+        self.first_name = first_name
+        self.last_name = last_name
+        self.gender = gender
 
-    code_range = (10000, 99999)
-    expiry_duration = timezone.timedelta(minutes=10)
-    min_regeneration_interval = timezone.timedelta(minutes=10)
-    limit_number = 100
-    code_length = 5
-    sms_message = '{}'
+        if image_uuid:
+            self.image = File.get_by_uuid(uuid=image_uuid)
+        else:
+            self.image = User.objects.get_rnd_image(self.gender, True)
+        self.save(common_data_with_classes_is_changed=True)
 
-    identity = models.CharField(max_length=254, unique=True)
-    create_date = models.DateTimeField(default=timezone.now)
-    last_generated_date = models.DateTimeField(default=timezone.now)
-    _code = models.PositiveIntegerField(
-        validators=[
-            validators.MinValueValidator(10000),
-            validators.MaxValueValidator(99999)
-        ],
-        default=get_random_5_digit, )
-    produced_count = models.PositiveIntegerField(default=1)
-    is_used = models.BooleanField(default=False)
+        parent_joined_classes.send(sender=None, klass_ids=self.joined_classes.all(), parent=parent, student=self)
 
-    @property
-    def code(self):
-        return self._code
+    def save(self, common_data_with_classes_is_changed=False, *args, **kwargs):
+        if common_data_with_classes_is_changed and self.is_student:
+            student_info_updated.send(sender=self.__class__, student=self)
 
-    @code.setter
-    def code(self, value):
-        self.produced_count += 1
-        self._code = value
-
-    def __str__(self):
-        return self.identity + ', ' + str(self.last_generated_date)
-
-    def generate_code(self):
-        return random.randint(*self.code_range)
-
-    def is_expired(self):
-        return self.last_generated_date < timezone.now() - self.expiry_duration
-
-    def check_reached_limitation_number(self):
-        return self.produced_count >= self.limit_number
-
-    def check_reached_limitation_time(self):
-        return self.last_generated_date > timezone.now() - self.min_regeneration_interval
-
-    def has_regenerate_permission(self):
-        return (
-                not self.check_reached_limitation_number() and
-                not self.check_reached_limitation_time()
-        )
-
-    def regenerate(self):
-        self.code = self.generate_code()
-        self.is_used = False
-        self.last_generated_date = timezone.now()
-        self.save()
-
-    def get_expiration_date_time(self):
-        return self.last_generated_date + self.expiry_duration
-
-    def send_via_sms(self):
-        sms_send(self.identity, self.code)
-
-    @classmethod
-    def get_valid_code(cls, identity, code):
-        try:
-            verification_code = cls.objects.get(identity=identity, _code=code)
-        except cls.DoesNotExist:
-            raise exc.VerificationCodeIsNotValidException
-
-        if verification_code.is_used:
-            raise exc.VerificationCodeAlreadyUsedException
-
-        if verification_code.is_expired():
-            raise exc.VerificationCodeIsExpiredException
-
-        return verification_code
-
-    class Meta:
-        abstract = True
-
-
-class ActivationCode(BaseVerificationCode):
-    """ActivationCode for user registration"""
-    sms_message = 'لطفا جهت ورود به «هم‌كلاسي» از كد {} استفاده نماييد.'
-
-    class Meta:
-        db_table = 'user_activation_code'
-
-    def is_valid(self, code, raise_exception=True):
-        if self.get_expiration_date_time() < timezone.now():
-            raise exc.VerificationCodeIsExpiredException
-
-        if str(self.code) != code:
-            if raise_exception:
-                raise exc.VerificationCodeIsNotValidException
-            return False
-        return True
-
-
-class MobileResetCode(BaseVerificationCode):
-    """MobileResetCode for user mobile rest """
-    sms_message = 'کد جدید شما: {}'
-
-    class Meta:
-        db_table = 'user_mobile_reset_code'
-
-
-class UserInvitations(models.Model):
-    """User Invitations Table"""
-    inviter = models.ForeignKey(User)
-    invited_mobile = models.CharField(
-        "registered mobile number",
-        unique=True,
-        db_index=True,
-        max_length=12,
-        validators=[validators.MinLengthValidator(12)],
-    )
-    # is_active = models.BooleanField(default=True)
-    create_date = models.DateTimeField(_('create date'), default=timezone.now)
-
-    def apply_score(self):
-        # if self.is_active:
-
-        with transaction.atomic():
-            locked_inviter = User.objects.select_for_update().get(id=self.inviter_id)
-            locked_new_user = User.objects.select_for_update().get(username=self.invited_mobile)
-
-            locked_inviter.score += INVITER_SCORE_INC
-            locked_new_user.score += INVITER_SCORE_INC
-
-            locked_inviter.save()
-            locked_new_user.save()
-
-        self.delete()
-        # self.is_active = False
-        # self.save()
-
-    @classmethod
-    def create(cls, user, mobile_number):
-        if User.objects.filter(mobile=mobile_number).exists():
-            raise exc.MobileAlreadyTakenException
-
-        if cls.objects.filter(invited_mobile=mobile_number).exists():
-            raise exc.MobileAlreadyTakenException
-
-        user_invitations = cls(
-            inviter=user,
-            invited_mobile=mobile_number
-        )
-        user_invitations.save()
-
-        return user_invitations
+        return super(User, self).save(*args, **kwargs)

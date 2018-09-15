@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.notification.tasks import send_message_to_user, send_multicast_notification_using_query_filter, \
-    send_multicast_notification_using_user_type
+    send_multicast_notification_using_user_type, send_message_to_users
 
 
 class NotificationSender:
@@ -12,44 +12,76 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/{type}/conversation/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, receiver_id, message_text, message_file, message_create_date, sender, conversation_id):
-            file_data = None
-            if message_file:
-                file_data = {
-                    'uuid': message_file.uuid,
-                    "orig_name": message_file.orig_name,
-                    "link": message_file.link,
-                    'meta': message_file.meta,
-                }
+        def __init__(self, parent_receivers, teacher_receivers, message, conversation):
+            teacher_web_click_action = self.WEB_CLICK_ACTION.format(type='teacher', id=conversation.id)
+            parent_web_click_action = self.WEB_CLICK_ACTION.format(type='parent', id=conversation.id)
 
             notification_data = dict(
                 key=self.KEY,
-                sender={
-                    "id": sender.id,
-                    "first_name": sender.first_name,
-                    "last_name": sender.last_name,
-                    "gender": sender.gender,
-                    "link": sender.image_link
-                },
-                file=file_data,
-                conversation_id=conversation_id,
-                create_date=serializers.DateTimeField().to_representation(message_create_date),
+                sender=None,
+                conversation_id=conversation.id,
+                create_date=serializers.DateTimeField().to_representation(message.create_date),
+            )
+            if message.sender:
+                notification_data['sender'] = dict(
+                    id=message.sender_id,
+                    first_name=message.sender.first_name,
+                    last_name=message.sender.last_name,
+                    gender=message.sender.gender,
+                    link=message.sender.image_link
+                )
+            if not message.sender:
+                notification_dict = dict(
+                    # TODO : when sender is father or mother, show appropriate message related to student info
+                    title=conversation.get_notification_title_for_system_message(),
+                    body=message.text,
+                )
+
+                self.send_new_message_android(
+                    receivers=(parent_receivers | teacher_receivers),
+                    notification_data=notification_data,
+                    notification_dict=notification_dict
+                )
+                self.send_new_message_web(
+                    receivers=teacher_receivers,
+                    notification_data=notification_data,
+                    notification_dict=notification_dict,
+                    web_click_action=teacher_web_click_action
+                )
+                self.send_new_message_web(
+                    receivers=parent_receivers,
+                    notification_data=notification_data,
+                    notification_dict=notification_dict,
+                    web_click_action=parent_web_click_action
+                )
+                return
+
+            notification_dict_for_parents = dict(
+                # TODO : when sender is father or mother, show appropriate message related to student info
+                title=conversation.get_notification_title_for_parents(),
+                body=message.text,
             )
 
-            notification_dict = dict(
-                title="پیام جدید از {}".format(str(sender)),
-                body=message_text,
+            notification_dict_for_teachers = dict(
+                # TODO : when sender is father or mother, show appropriate message related to student info
+                title=conversation.get_notification_title_for_teachers(sender_id=message.sender_id),
+                body=message.text,
             )
 
-            self.send_new_message_android(receiver_id, notification_data, notification_dict)
-            self.send_new_message_web(receiver_id, notification_data, notification_dict)
+            self.send_new_message_android(parent_receivers, notification_data, notification_dict_for_parents)
+            self.send_new_message_web(parent_receivers, notification_data, notification_dict_for_parents,
+                                      web_click_action=parent_web_click_action)
 
-        def send_new_message_android(self, receiver_id, notification_data, notification_dict):
-            send_message_to_user(
-                user_id=receiver_id,
+            self.send_new_message_android(teacher_receivers, notification_data, notification_dict_for_teachers)
+            self.send_new_message_web(teacher_receivers, notification_data, notification_dict_for_teachers,
+                                      web_click_action=teacher_web_click_action)
+
+        def send_new_message_android(self, receivers, notification_data, notification_dict):
+            send_message_to_users(
+                users=receivers,
                 client_type='android',
                 click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
@@ -59,11 +91,11 @@ class NotificationSender:
                 **notification_dict
             )
 
-        def send_new_message_web(self, receiver_id, notification_data, notification_dict):
-            send_message_to_user(
-                user_id=receiver_id,
+        def send_new_message_web(self, receivers, notification_data, notification_dict, web_click_action=None):
+            send_message_to_users(
+                users=receivers,
                 client_type='web',
-                click_action=self.WEB_CLICK_ACTION,
+                click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
                 icon=self.WEB_ICON,
                 data=notification_data,
                 **notification_dict
@@ -177,7 +209,7 @@ class NotificationSender:
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
 
-        WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
         def __init__(self, content_id, title, body, audience_type):
@@ -199,7 +231,7 @@ class NotificationSender:
             )
 
             web_notification_content = dict(
-                click_action=self.WEB_CLICK_ACTION,
+                click_action=self.WEB_CLICK_ACTION.format(id=content_id),
                 icon=self.WEB_ICON,
                 data=notification_data,
                 **notification_dict

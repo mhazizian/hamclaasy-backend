@@ -10,11 +10,19 @@ from os.path import splitext, basename, join
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
-from django.utils.crypto import get_random_string
+from django.utils.crypto import get_random_string as _get_random_string
 
 from apps.file.models import File
 from utils import exc
 from utils.optimizer import image_optimizer
+
+
+def represents_int(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
 
 
 def get_random_5_digit():
@@ -23,9 +31,25 @@ def get_random_5_digit():
 
 
 def get_random_32_digit_string():
-    random_string = get_random_string(
-        length=32, allowed_chars='abcdefghijklmnopqrstuvwxyz0123456789')
+    random_string = _get_random_string(
+        length=32,
+        allowed_chars='abcdefghijklmnopqrstuvwxyz0123456789',
+    )
     return random_string
+
+
+def gen_random_string(length=5):
+    return _get_random_string(
+        length=length,
+        allowed_chars='123456789QWERTYUPASDFGHJKLZXCVBNM',
+    )
+
+
+def gen_random_digit(length=5):
+    return _get_random_string(
+        length=length,
+        allowed_chars='123456789',
+    )
 
 
 def get_md5sum(directory_name):
@@ -265,3 +289,19 @@ def clean_html_tags(raw_html, add_enter_instead_br=True):
 def fix_extra_enter_ckeditor(data):
     temp = data.replace('\n', '')
     return temp.replace('\r', '')
+
+
+def normalize_mobile(mobile):
+    """
+    Normalize the mobile number.
+    """
+    if not represents_int(mobile):
+        raise exc.MobileInvalidException
+
+    if len(mobile) == 11 and mobile[0] == '0':
+        mobile = '98' + mobile[1:]
+    if len(mobile) == 10 and mobile[0] == '9':
+        mobile = '98' + mobile[:]
+    if len(mobile) != 12 or (not mobile[:2] == '98'):
+        raise exc.MobileInvalidException
+    return mobile

@@ -15,7 +15,7 @@ class Badge(models.Model):
         max_length=100
     )
     create_date = models.DateTimeField(default=timezone.now)
-    image = models.ForeignKey(File)
+    image = models.ForeignKey(File, null=True, on_delete=models.SET_NULL)
 
     creator = models.ForeignKey(
         User,
@@ -52,7 +52,7 @@ class Badge(models.Model):
         return self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
 
     def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
-        return UserBadge.create(user=user, badge=self, assigner=assigner, 
+        return UserBadge.create(user=user, badge=self, assigner=assigner,
                                 group=group, assign_date=assign_date)
 
     @classmethod

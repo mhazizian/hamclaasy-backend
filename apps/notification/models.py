@@ -13,14 +13,15 @@ def delete_device_by_id(user, device_id):
 
 
 class MulticastNotification(models.Model):
-    creator = models.ForeignKey(User)
-    icon = models.ForeignKey('file.File', null=True, default=None, blank=True)
+    creator = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
+    icon = models.ForeignKey('file.File', null=True, default=None, blank=True, on_delete=models.SET_NULL)
     image = models.ForeignKey(
         'file.File',
         related_name="multicast_notifications",
         null=True,
         default=None,
-        blank=True
+        blank=True,
+        on_delete=models.CASCADE
     )
     title = models.CharField(_('Notification title'), max_length=200)
     body = models.CharField(_('Notification title'), max_length=600, null=True)

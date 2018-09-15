@@ -1,7 +1,10 @@
-from django.contrib.auth import get_user_model, logout
+from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.contrib.auth.models import update_last_login
+from django.shortcuts import render
 
 from rest_framework import permissions, status, generics
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,10 +12,13 @@ from rest_framework.views import APIView
 from apps.user.managers import normalize_mobile
 from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
+from utils.exc import AppException
+from utils.recaptcha import validate_google_recapcha
 from .serializers import UserSerializer, SignUpSerializer, BaseUserSerializer, \
     MobileResetPasswordSerializer, ChangePasswordSerializer, ProfileSerializer, \
-    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer
-from .models import User, ActivationCode, MobileResetCode
+    ChildSerializer, UserUnreadCountSerializer, ChildUnreadCountSerializer, UserGuideStateSerializer, UserIdSerializer, \
+    ValidateMobileActivationCodeSerializer, ValidateMobileActivationCodeWithRecapthaSerializer
+from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
 from utils import exc
 
@@ -52,10 +58,33 @@ class MobileActivationCodeView(APIView):
         response = {
             'mobile': activation_code.identity,
             'expires_at': activation_code.get_expiration_date_time(),
-            # 'code': activation_code.code,  # since we have no mail/sms server
+            'regeneration_interval': activation_code.min_regeneration_interval.seconds
         }
+        if settings.DEBUG:
+            response['code'] = activation_code.code  # since we have no mail/sms server
 
         activation_code.send_via_sms()
+        return Response(data=response, status=status.HTTP_200_OK)
+
+
+class ValidateMobileActivationCodeView(GenericAPIView):
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = ValidateMobileActivationCodeSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response = dict(is_valid=False)
+
+        activation_code = ActivationCode.get_valid_code(
+            identity=normalize_mobile(serializer.validated_data['mobile']),
+            code=serializer.validated_data['activation_code'],
+            raise_exception=True
+        )
+        if activation_code:
+            response['is_valid'] = True
+
         return Response(data=response, status=status.HTTP_200_OK)
 
 
@@ -89,8 +118,10 @@ class MobileResetPasswordCodeView(APIView):
         response = {
             'mobile': mobile_reset_code.identity,
             'expires_at': mobile_reset_code.get_expiration_date_time(),
-            # 'code': mobile_reset_code.code,  # since we have no mail/sms server
+            'regeneration_interval': mobile_reset_code.min_regeneration_interval.seconds
         }
+        if settings.DEBUG:
+            response['code'] = mobile_reset_code.code  # since we have no mail/sms server
 
         mobile_reset_code.send_via_sms()
         return Response(data=response, status=status.HTTP_200_OK)
@@ -158,9 +189,9 @@ class SelfView(generics.RetrieveAPIView):
         return user
 
 
-class ChildesView(generics.ListCreateAPIView):
+class ChildesView(generics.ListAPIView):
     """
-    API endpoint for creating new child.
+    API endpoint for getting list of childes.
     """
     permission_classes = (ParentPermission,)
     serializer_class = ChildSerializer
@@ -248,3 +279,38 @@ class UserInfoView(APIView):
             data=BaseUserSerializer(queryset, many=True).data,
             status=status.HTTP_200_OK
         )
+
+
+def invite_friends(request, invite_code):
+    if request.method == 'GET':
+        context = dict(
+            is_valid=True,
+            invite_code=invite_code
+        )
+
+        try:
+            user = User.objects.get(friend_invite_code=invite_code)
+            context['user'] = user
+        except User.DoesNotExist:
+            context['is_valid'] = False
+
+        return render(request, 'user/invite.html', context=context)
+
+    if request.method == 'POST':
+        context = dict(response_code=exc.MobileInvalidException.code)
+
+        if request.POST['phone_number']:
+            try:
+                user = User.objects.get(friend_invite_code=invite_code)
+                UserInvitations.create(
+                    user=user,
+                    mobile_number=normalize_mobile(request.POST['phone_number'])
+                )
+                context['response_code'] = 200
+
+            except User.DoesNotExist:
+                context['response_code'] = exc.InvalidInviteCodeException.code
+            except exc.AppException as e:
+                context['response_code'] = e.code
+
+        return render(request, 'user/invite_response.html', context=context)

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="description" content="بستری برای افزایش مشارکت معلمان، اولیاء و دانش‌آموزان در یادگیری"/>
+    <meta name="keywords" content="HamClassy, هم‌کلاسی, مدرسه, آموزش, کلاس, اولیاء, دانش‌آموز, همکلاسی"/>
+    <link rel='shortcut icon' type="image/png" href='https://web.hamclassy.ir/assets/images/favicon.png'/>
+
+    <meta property="og:title" content="هم‌کلاسی"/>
+    <meta property="og:description" content="بستری برای افزایش مشارکت معلمان، اولیاء و دانش‌آموزان در یادگیری"/>
+    <meta property="og:image" content="https://web.hamclassy.ir/assets/images/logo.jpg"/>
+
+    <title>دعوت به هم‌کلاسی</title>
+
+    <link href="https://web.hamclassy.ir/dist/app.min.css" type="text/css" rel="stylesheet">
+    <style>
+        body, .hamclassy-container {
+            height: 100%;
+        }
+
+        .hamclassy-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0;
+            padding-top: 80px;
+        }
+
+        .hamclassy-contents .hamclassy-content-container {
+            padding: 16px;
+        }
+
+        .links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            flex-direction: row;
+        }
+
+        .links a {
+            margin: 8px;
+            max-width: 200px;
+        }
+
+        .links a img:hover {
+            transform: scale(1.03, 1.03);
+            box-shadow: 0 3px 6px rgba(39, 52, 56, 0.2);
+        }
+
+        .links a img {
+            border-radius: 100px;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body onload="init()">
+<div class="hamclassy-header-container">
+    <div class="hamclassy-header">
+        <div class="right">
+
+        </div>
+        <div class="title">
+            دعوت به هم‌کلاسی
+        </div>
+        <div class="left">
+        </div>
+    </div>
+</div>
+<div class="hamclassy-container">
+    {% if response_code == 200 %}
+        <div class="hamclassy-contents">
+            <div class="hamclassy-content-container">
+                <h3>به خانواده <span class="primary-text-color">هم‌کلاسی</span> خوش آمدید!</h3>
+                <h2>اکنون می‌توانید هم‌کلاسی را دریافت و از آن استفاده کنید.</h2>
+                <br>
+                <div class="links">
+                    <a href="https://cafebazaar.ir/app/co.app_tech.hamkelasi/?l=fa">
+                        <img class="animated-fast" src="https://web.hamclassy.ir/assets/images/bazaar.png">
+                    </a>
+                    <a href="https://web.hamclassy.ir/signin">
+                        <img class="animated-fast" src="https://web.hamclassy.ir/assets/images/webapp.png">
+                    </a>
+                </div>
+                <br>
+            </div>
+        </div>
+    {% endif %}
+    {% if response_code == 1014 %}
+        <div class="hamclassy-contents">
+            <div class="hamclassy-content-container">
+                <h2>
+                    <i class="icon exclamation triangle"></i>
+                    خطا!
+                </h2>
+                <h3>شماره تلفن وارد شده معتبر نمی‌باشد. </h3>
+                <h4>لطفا با دقت بیشتری شماره را وارد کنید. </h4>
+                <br>
+            </div>
+        </div>
+    {% endif %}
+    {% if  response_code == 1012 %}
+        <div class="hamclassy-contents">
+            <div class="hamclassy-content-container">
+                <h2>
+                    <i class="icon exclamation triangle"></i>
+                    خطا!
+                </h2>
+                <h3>این شماره قبلا در هم‌کلاسی ثبت‌نام شده است. </h3>
+                <h4>می‌توانید از راه‌های زیر به هم‌کلاسی وارد شوید. </h4>
+                <br>
+                <div class="links">
+                    <a href="https://cafebazaar.ir/app/co.app_tech.hamkelasi/?l=fa">
+                        <img class="animated-fast" src="https://web.hamclassy.ir/assets/images/bazaar.png">
+                    </a>
+                    <a href="https://web.hamclassy.ir/signin">
+                        <img class="animated-fast" src="https://web.hamclassy.ir/assets/images/webapp.png">
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% if response_code == 1052 %}
+        <div class="hamclassy-contents">
+            <div class="hamclassy-content-container">
+                <h2>
+                    <i class="icon exclamation triangle"></i>
+                    خطا!
+                </h2>
+                <h3>کد دعوت ارسالی فاقد اعتبار می‌باشد. </h3>
+                <h4>لطفا از کد دیگری استفاده نمایید. </h4>
+                <br>
+            </div>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>
