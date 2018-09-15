@@ -29,7 +29,7 @@ class AuthBackend(object):
 
         if user.has_new_password:
             hashed_pass = hash_password(user.create_date, password)
-            if user.password == hashed_pass.decode('utf-8') and self.user_can_authenticate(user):
+            if user.password == hashed_pass and self.user_can_authenticate(user):
                 user.access_approved()
                 return user
 

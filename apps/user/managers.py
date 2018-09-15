@@ -20,7 +20,7 @@ from utils.common import normalize_mobile
 def hash_password(created_date, password):
     salt = settings.PUB_SALT + str(time.mktime(created_date.timetuple()))[:-2]
     res = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000)
-    return binascii.hexlify(res)
+    return binascii.hexlify(res).decode('utf-8')
 
 
 def normalize_email(email):
