@@ -80,6 +80,8 @@ class NotificationSender:
                                       web_click_action=teacher_web_click_action)
 
         def send_new_message_android(self, receivers, notification_data, notification_dict):
+            if len(receivers) == 0:
+                return
             send_message_to_users(
                 users=receivers,
                 client_type='android',
@@ -92,6 +94,8 @@ class NotificationSender:
             )
 
         def send_new_message_web(self, receivers, notification_data, notification_dict, web_click_action=None):
+            if len(receivers) == 0:
+                return
             send_message_to_users(
                 users=receivers,
                 client_type='web',

@@ -67,7 +67,8 @@ def send_multicast_notification_using_query_filter(query_filter, android_notific
         extra=dict(
             users_id=[user.id for user in user_list],
             user_query_filter=query_filter,
-            result=(android_res | web_res),
+            result_android=android_res,
+            result_web=web_res,
             web_notification_data=web_notification_content,
             android_notification_data=android_notification_content,
         )
@@ -104,7 +105,8 @@ def send_multicast_notification_using_user_type(user_type, android_notification_
         extra=dict(
             users_id=[user.id for user in user_list],
             user_query_filter=filter_context,
-            result=(android_res | web_res),
+            result_android=android_res,
+            result_web=web_res,
             web_notification_data=web_notification_content,
             android_notification_data=android_notification_content,
         )
