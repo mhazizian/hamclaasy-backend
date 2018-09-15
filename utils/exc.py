@@ -64,7 +64,7 @@ class VerificationCodeIsNotValidException(AppException):
 
 class VerificationCodeIsExpiredException(AppException):
     code = 1019
-    message = "کد تایید منقضی شده‌است"
+    message = "زمان زیادی گذشته و کد تایید شما منقضی شده است، لطفا از ابتدا شروع کنید."
     status = 410
 
 
