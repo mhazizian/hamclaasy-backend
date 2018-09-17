@@ -157,7 +157,7 @@ class Class(models.Model):
             return self.title
 
         if self.title and self.school_name:
-            return (self.school_name or '') + " ، " + self.title
+            return self.title + " ، " + (self.school_name or '')
 
         return self.school_name + " ، " + self.grade_caption
 
