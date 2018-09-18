@@ -52,7 +52,7 @@ class SmsServerNotRespondingException(AppException):
 
 class VerificationCodeTooManyException(AppException):
     code = 1017
-    message = 'درخواست دریافت کد تایید بیش از حد مجاز ارسال‌شده'
+    message = 'درخواست دریافت کد تایید بیش از حد مجاز ارسال‌شده، لطفا برای درخواست ارسال مجدد بعدا تلاش کنید.'
     status = 429
 
 
