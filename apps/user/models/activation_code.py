@@ -35,6 +35,9 @@ class BaseVerificationCode(BanAccessToModel):
     produced_count = models.PositiveIntegerField(default=1)
     is_used = models.BooleanField(default=False)
 
+    class Meta:
+        abstract = True
+
     @property
     def code(self):
         return self._code
@@ -66,9 +69,11 @@ class BaseVerificationCode(BanAccessToModel):
         )
 
     def regenerate(self):
-        self.code = self.generate_code()
+        if self.is_expired():
+            self.code = self.generate_code()
+            self.last_generated_date = timezone.now()
+
         self.is_used = False
-        self.last_generated_date = timezone.now()
         self.save()
 
     def get_expiration_date_time(self):
@@ -96,7 +101,7 @@ class BaseVerificationCode(BanAccessToModel):
     @classmethod
     def get_valid_code(cls, identity, code, raise_exception=True):
         try:
-            verification_code = cls.objects.get(identity=identity)
+            verification_code = cls.objects.get(identity=identity, _code=code)
         except cls.DoesNotExist:
             if raise_exception:
                 raise exc.VerificationCodeIsNotValidException
@@ -117,15 +122,12 @@ class BaseVerificationCode(BanAccessToModel):
         verification_code.access_denied()
         return False
 
-    class Meta:
-        abstract = True
-
 
 class ActivationCode(BaseVerificationCode):
     """ActivationCode for user registration"""
     sms_message = 'لطفا جهت ورود به «هم‌كلاسي» از كد {} استفاده نماييد.'
 
-    class Meta:
+    class Meta(BaseVerificationCode.Meta):
         db_table = 'user_activation_code'
 
 
@@ -133,5 +135,5 @@ class MobileResetCode(BaseVerificationCode):
     """MobileResetCode for user mobile rest """
     sms_message = 'کد جدید شما: {}'
 
-    class Meta:
+    class Meta(BaseVerificationCode.Meta):
         db_table = 'user_mobile_reset_code'

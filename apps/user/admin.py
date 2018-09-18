@@ -242,6 +242,7 @@ class ActivationCodeAdmin(admin.ModelAdmin):
 
 class MobileResetCodeAdmin(admin.ModelAdmin):
     search_fields = ['identity', '_code']
+    list_display = ('identity', '_code', 'is_used', 'produced_count', 'create_date')
 
 
 admin_site.register(User, UserAdmin)
