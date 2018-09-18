@@ -69,7 +69,7 @@ class BaseVerificationCode(BanAccessToModel):
         )
 
     def regenerate(self):
-        if self.is_expired():
+        if self.is_expired() or self.is_used:
             self.code = self.generate_code()
             self.last_generated_date = timezone.now()
 
