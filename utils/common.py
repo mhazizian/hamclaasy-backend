@@ -83,7 +83,7 @@ def get_meta_info(filename):
 
     pop_keys = ['SourceFile', 'FileName', 'Directory', 'FilePermissions',
                 'FileModifyDate', 'FileAccessDate', 'FileInodeChangeDate',
-                'ExifToolVersion', 'Directory', 'Error']
+                'ExifToolVersion', 'Directory', 'Error', 'UserComment']
     for key in pop_keys:
         if key in meta.keys():
             meta.pop(key)
