@@ -5,6 +5,7 @@ from django.contrib.auth.models import update_last_login
 
 from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
+from django.utils import timezone
 
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
@@ -119,7 +120,10 @@ class LogoutView(APIView):
             delete_device_by_id(request.user, device_id)
 
         user, token = OAuth2Authentication().authenticate(request)
-        AccessToken.objects.filter(token=token).delete()
+
+        token_object = AccessToken.objects.get(token=token)
+        token_object.expires = timezone.now()
+        token_object.save()
 
         # return self.get(request, *args, **kwargs)
         return Response(status=status.HTTP_204_NO_CONTENT)
