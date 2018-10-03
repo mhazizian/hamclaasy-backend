@@ -9,6 +9,8 @@ def get_student_info_raw_query(klass_id):
           info.father_id,
           info.image_link,
           info.invite_code,
+          info.mother_mobile,
+          info.father_mobile,
           COALESCE(badge.badge_count, 0) AS "badge_count"
         FROM
           (SELECT
@@ -19,7 +21,9 @@ def get_student_info_raw_query(klass_id):
              klass_class_student_membership.first_name,
              klass_class_student_membership.last_name,
              klass_class_student_membership.mother_id,
+             klass_class_student_membership.mother_mobile,
              klass_class_student_membership.father_id,
+             klass_class_student_membership.father_mobile,
              file_file.link AS "image_link"
            FROM klass_class_student_membership
              JOIN file_file
