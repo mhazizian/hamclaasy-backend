@@ -318,3 +318,9 @@ class TwoStudentHaveClassesInCommonException(AppException):
     code = 1061
     message = "فرزند مورد نظر شما، قبلا در این کلاس عضو شده‌است، لطفا فرزند دیگری را انتخاب کنید."
     status = 400
+
+
+class InvalidClientIDException(AppException):
+    code = 1062
+    message = "Invalid Client ID"
+    status = 403

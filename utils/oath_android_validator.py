@@ -7,7 +7,7 @@ from utils import exc
 def validate_oath_for_android(client_id, client_secret, raise_exception=True):
     if not client_id:
         if raise_exception:
-            raise exc.InvalidRecapthcaException
+            raise exc.InvalidClientIDException
         return False
 
     try:
@@ -17,13 +17,13 @@ def validate_oath_for_android(client_id, client_secret, raise_exception=True):
             authorization_grant_type='password'
         )
         if application.name.find('android') != -1:
-            return False
+            return True
 
     except Application.DoesNotExist:
         pass
 
     if raise_exception:
-        raise exc.InvalidRecapthcaException
+        raise exc.InvalidClientIDException
     return False
 
 
