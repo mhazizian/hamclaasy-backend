@@ -278,7 +278,11 @@ class MyAccessTokenAdmin(AccessTokenAdmin):
     search_fields = ['user__username', 'user__first_name', 'user__last_name', 'token']
 
 
+class MyRefreshTokenAdmin(RefreshTokenAdmin):
+    search_fields = ['user__username', 'user__first_name', 'user__last_name', 'token']
+
+
 admin_site.register(Application, ApplicationAdmin)
 admin_site.register(Grant, GrantAdmin)
 admin_site.register(AccessToken, MyAccessTokenAdmin)
-admin_site.register(RefreshToken, RefreshTokenAdmin)
+admin_site.register(RefreshToken, MyRefreshTokenAdmin)
