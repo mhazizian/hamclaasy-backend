@@ -1,6 +1,8 @@
 from celery import shared_task
+from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+
 
 
 @shared_task
@@ -13,7 +15,8 @@ def announce_new_message_to_members(conversation_id, sender_id):
         .exclude(user_id=sender_id) \
         .update(unread_count=F('unread_count') + 1)
 
-    sender_conversation_membership = ConversationMembers.objects.filter(conversation_id=conversation_id, user_id=sender_id)
+    sender_conversation_membership = ConversationMembers.objects.filter(conversation_id=conversation_id,
+                                                                        user_id=sender_id)
     sender_unread_count = sender_conversation_membership.first().unread_count
 
     sender_conversation_membership.update(unread_count=0, last_seen_date=timezone.now())
@@ -42,6 +45,8 @@ def announce_new_message_to_members(conversation_id, sender_id):
 @shared_task
 def see_conversation(user_id, conversation_id):
     from apps.conversation.models import ConversationMembers
+    from apps.klass.models import Class
+    from apps.user.models import User
 
     participant_detail = ConversationMembers.objects.filter(conversation_id=conversation_id, user_id=user_id)
 
@@ -49,22 +54,25 @@ def see_conversation(user_id, conversation_id):
     if user_unread_count == 0:
         return
 
-    student = participant_detail.first().conversation.student
-    klass = participant_detail.first().conversation.klass
-
     participant_detail.update(
         unread_count=0,
         last_seen_date=timezone.now()
     )
 
-    if student.mother_id == user_id:
-        student.new_message_count_for_mother -= user_unread_count
-        student.save()
+    conversation = participant_detail.first().conversation
 
-    elif student.father_id == user_id:
-        student.new_message_count_for_father -= user_unread_count
-        student.save()
+    with transaction.atomic():
+        student = User.objects.select_for_update().get(id=conversation.student_id)
+        klass = Class.objects.select_for_update().get(id=conversation.klass_id)
 
-    if klass.owner_id == user_id:
-        klass.new_message_count -= user_unread_count
-        klass.save()
+        if student.mother and student.mother_id == user_id:
+            student.new_message_count_for_mother -= user_unread_count
+            student.save()
+
+        elif student.father and student.father_id == user_id:
+            student.new_message_count_for_father -= user_unread_count
+            student.save()
+
+        if klass.owner_id == user_id:
+            klass.new_message_count -= user_unread_count
+            klass.save()
