@@ -129,15 +129,6 @@ class Conversation(models.Model):
         blank=True,
     )
 
-    # TODO : delete following fields
-    teacher = models.ForeignKey(User, related_name='conversations_as_teacher', null=True, on_delete=models.CASCADE)
-    parent = models.ForeignKey(User, related_name='conversations_as_parent', null=True, on_delete=models.CASCADE)
-
-    teacher_last_seen_date = models.DateTimeField(null=True)
-    parent_last_seen_date = models.DateTimeField(null=True)
-
-    teacher_unread_message_count = models.IntegerField(default=0)
-    parent_unread_message_count = models.IntegerField(default=0)
 
     objects = ConversationManager()
 
