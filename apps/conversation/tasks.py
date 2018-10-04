@@ -4,7 +4,6 @@ from django.db.models import F
 from django.utils import timezone
 
 
-
 @shared_task
 def announce_new_message_to_members(conversation_id, sender_id):
     # system messages will not be announced to users.
@@ -69,9 +68,15 @@ def see_conversation(user_id, conversation_id):
             student.new_message_count_for_mother -= user_unread_count
             student.save()
 
+            conversation.mother_last_seen_date = timezone.now()
+            conversation.save()
+
         elif student.father and student.father_id == user_id:
             student.new_message_count_for_father -= user_unread_count
             student.save()
+
+            conversation.father_last_seen_date = timezone.now()
+            conversation.save()
 
         if klass.owner_id == user_id:
             klass.new_message_count -= user_unread_count

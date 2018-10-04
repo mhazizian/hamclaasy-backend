@@ -129,6 +129,8 @@ class Conversation(models.Model):
         blank=True,
     )
 
+    mother_last_seen_date = models.DateTimeField(null=True)
+    father_last_seen_date = models.DateTimeField(null=True)
 
     objects = ConversationManager()
 

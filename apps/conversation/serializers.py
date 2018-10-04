@@ -15,6 +15,7 @@ class ConversationSerializer(serializers.ModelSerializer):
         model = Conversation
         fields = ('id', 'student', 'klass',
                   'last_message', 'last_message_time',
+                  'mother_last_seen_date', 'father_last_seen_date',
                   'unread_count')
 
     def get_unread_count(self, conversation):
@@ -32,6 +33,7 @@ class ConversationTeacherDetailSerializer(serializers.ModelSerializer):
         model = Conversation
         fields = ('id', 'student', 'klass',
                   'last_message', 'last_message_time',
+                  'mother_last_seen_date', 'father_last_seen_date',
                   'unread_count', 'members')
 
     def get_unread_count(self, conversation):
