@@ -101,6 +101,11 @@ class BaseVerificationCode(BanAccessToModel):
     @classmethod
     def get_valid_code(cls, identity, code, raise_exception=True):
         try:
+            code = int(code)
+        except ValueError:
+            raise exc.InvalidActivationCode
+
+        try:
             verification_code = cls.objects.get(identity=identity, _code=code)
         except cls.DoesNotExist:
             if raise_exception:

@@ -324,3 +324,9 @@ class InvalidClientIDException(AppException):
     code = 1062
     message = "Invalid Client ID"
     status = 403
+
+
+class InvalidActivationCode(AppException):
+    code = 1063
+    message = "کد پیامکی وارد شده معتبر نمی‌باشد، این کد یک عدد هست که برای شماره همراه وارد شده پیامک میشود."
+    status = 400
