@@ -86,7 +86,7 @@ class BaseVerificationCode(BanAccessToModel):
         if self.is_expired():
             raise exc.VerificationCodeIsExpiredException
 
-        if str(self.code) != code:
+        if str(self.code) != str(code):
             if raise_exception:
                 raise exc.VerificationCodeIsNotValidException
             return False
@@ -106,6 +106,7 @@ class BaseVerificationCode(BanAccessToModel):
             raise exc.InvalidActivationCode
 
         try:
+            print(code)
             verification_code = cls.objects.get(identity=identity, _code=code)
         except cls.DoesNotExist:
             if raise_exception:
