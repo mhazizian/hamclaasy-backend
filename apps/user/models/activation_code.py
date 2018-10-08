@@ -106,7 +106,6 @@ class BaseVerificationCode(BanAccessToModel):
             raise exc.InvalidActivationCode
 
         try:
-            print(code)
             verification_code = cls.objects.get(identity=identity, _code=code)
         except cls.DoesNotExist:
             if raise_exception:
