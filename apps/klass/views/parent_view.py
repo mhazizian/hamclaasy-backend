@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from apps.user.merge_utility import merge_students
 from apps.user.serializers import ChildSerializer, BaseUserSerializer
 from utils import exc
+from utils.common import replace_persian_digit
 from utils.oath_android_validator import OauthAppSerializer, validate_oath_for_android
 from utils.recaptcha import validate_google_recapcha, GoogleRecaptchaSerializer
 from ..serializers import JoinClassSerializer, ParentClassSerializer, ClassInviteCodeSerializer, \
@@ -71,6 +72,9 @@ class InviteCodeInfoBaseView(GenericAPIView):
     permission_classes = (AllowAny,)
 
     def get_invite_code_info(self, invite_code):
+        # TODO : remove applying 'replace_persian_digit' function to given invite_code
+        invite_code = replace_persian_digit(invite_code)
+
         try:
             obj = ClassStudentMembership.objects.get(invite_code=invite_code.upper())
         except ClassStudentMembership.DoesNotExist:
@@ -134,8 +138,10 @@ class ParentJoinClassByChildInfo(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        invite_code = replace_persian_digit(serializer.validated_data['invite_code'])
+
         membership = ClassStudentMembership.get_by_invite_code(
-            invite_code=serializer.validated_data['invite_code'].upper())
+            invite_code=invite_code.upper())
         membership.student.add_parent(
             parent=request.user,
             first_name=serializer.validated_data['first_name'],
@@ -162,8 +168,10 @@ class ParentJoinClassByChildId(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        invite_code = replace_persian_digit(serializer.validated_data['invite_code'])
+
         membership = ClassStudentMembership.get_by_invite_code(
-            invite_code=serializer.validated_data['invite_code'].upper())
+            invite_code=invite_code.upper())
 
         try:
             child = request.user.childes.get(id=serializer.validated_data['child_id'])

@@ -305,3 +305,18 @@ def normalize_mobile(mobile):
     if len(mobile) != 12 or (not mobile[:2] == '98'):
         raise exc.MobileInvalidException
     return mobile
+
+
+def replace_persian_digit(number):
+    temp = number.replace('۱', '1')
+    temp = temp.replace('۲', '2')
+    temp = temp.replace('۳', '3')
+    temp = temp.replace('۴', '4')
+    temp = temp.replace('۵', '5')
+    temp = temp.replace('۶', '6')
+    temp = temp.replace('۷', '7')
+    temp = temp.replace('۸', '8')
+    temp = temp.replace('۹', '9')
+    temp = temp.replace('۰', '0')
+
+    return temp
