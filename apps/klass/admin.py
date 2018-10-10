@@ -18,7 +18,7 @@ class ClassAdmin(admin.ModelAdmin):
         'std_count', 'story_count', 'Announcement_count', 'create_date'
     )
     list_filter = ('create_date', 'grade', 'gender',)
-    raw_id_fields = ('owner', 'image')
+    raw_id_fields = ('owner', 'image', 'banner')
 
     fieldsets = (
         (None, {
@@ -40,7 +40,7 @@ class ClassAdmin(admin.ModelAdmin):
         ('Advanced options', {
             'classes': ('collapse',),
             'fields': (
-                'description', 'image', 'owner', 'id', 'is_test_class', 'new_message_count'
+                'description', 'image', 'owner', 'id', 'is_test_class', 'new_message_count', 'banner'
             ),
         }),
     )
