@@ -83,6 +83,9 @@ class InviteCodeInfoBaseView(GenericAPIView):
         if obj.mother and obj.father:
             raise exc.InviteCodeExpiredException
 
+        if obj.klass.is_test_class:
+            raise exc.JoinClassTestException
+
         return Response(
             data=ClassInviteCodeSerializer(instance=obj).data,
             status=status.HTTP_200_OK
@@ -142,6 +145,10 @@ class ParentJoinClassByChildInfo(APIView):
 
         membership = ClassStudentMembership.get_by_invite_code(
             invite_code=invite_code.upper())
+
+        if membership.klass.is_test_class:
+            raise exc.JoinClassTestException
+
         membership.student.add_parent(
             parent=request.user,
             first_name=serializer.validated_data['first_name'],
@@ -172,6 +179,9 @@ class ParentJoinClassByChildId(APIView):
 
         membership = ClassStudentMembership.get_by_invite_code(
             invite_code=invite_code.upper())
+
+        if membership.klass.is_test_class:
+            raise exc.JoinClassTestException
 
         try:
             child = request.user.childes.get(id=serializer.validated_data['child_id'])
