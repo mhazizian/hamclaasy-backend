@@ -16,31 +16,31 @@ class AppException(Exception):
 
 class UsernameAlreadyTakenException(AppException):
     code = 1011
-    message = 'نام کاربری پیش از این انتخاب شده است'
+    message = 'نام کاربری پیش از این انتخاب شده است.'
     status = 409
 
 
 class MobileAlreadyTakenException(AppException):
     code = 1012
-    message = 'شماره موبایل پیش از این در هم‌کلاسی ثبت شده‌است'
+    message = 'شماره موبایل پیش از این در هم‌کلاسی ثبت شده‌است.'
     status = 409
 
 
 class EmailAlreadyTakenException(AppException):
     code = 1013
-    message = 'ایمیل پیش از این انتخاب شده‌است'
+    message = 'ایمیل پیش از این انتخاب شده‌است.'
     status = 409
 
 
 class MobileInvalidException(AppException):
     code = 1014
-    message = 'شماره موبایل وارد شده معتبر نمی‌باشد'
+    message = 'شماره موبایل وارد شده معتبر نمی‌باشد.'
     status = 400
 
 
 class EmailInvalidException(AppException):
     code = 1015
-    message = 'ایمیل وارد شده معتبر نمی‌باشد'
+    message = 'ایمیل وارد شده معتبر نمی‌باشد.'
     status = 400
 
 
@@ -58,7 +58,7 @@ class VerificationCodeTooManyException(AppException):
 
 class VerificationCodeIsNotValidException(AppException):
     code = 1018
-    message = "کد تایید معتبر نمی‌باشد"
+    message = "کد تایید معتبر نمی‌باشد."
     status = 404
 
 
@@ -70,133 +70,133 @@ class VerificationCodeIsExpiredException(AppException):
 
 class VerificationCodeAlreadyUsedException(AppException):
     code = 1020
-    message = "کد تایید پیش از این استفاده شده‌است"
+    message = "کد تایید پیش از این استفاده شده‌است."
     status = 410
 
 
 class PasswordValidationException(AppException):
     code = 1021
-    message = "رمز عبور وارد شده قابل قبول نیست"
+    message = "رمز عبور وارد شده قابل قبول نیست."
     status = 400
 
 
 class CurrentPasswordIncorrectException(AppException):
     code = 1022
-    message = "رمز عبور جاری صحیح نمی‌باشد"
+    message = "رمز عبور جاری صحیح نمی‌باشد."
     status = 400
 
 
 class UserShouldBeStudentException(AppException):
     code = 1023
-    message = 'این بخش برای دانش آموزان قابل دسترس می‌باشد'
+    message = 'این بخش برای دانش آموزان قابل دسترس می‌باشد.'
     status = 403
 
 
 class StudentIsNotInClassException(AppException):
     code = 1024
-    message = "این بخش برای دانش آموزان عضو کلاس قابل دسترس است"
+    message = "این بخش برای دانش آموزان عضو کلاس قابل دسترس است."
     status = 400
 
 
 class UserGenderDoesNotMatchWithClassException(AppException):
     code = 1025
-    message = "جنسیت دانش آموز با کلاس مطابقت ندارد"
+    message = "جنسیت دانش آموز با کلاس مطابقت ندارد."
     status = 400
 
 
 class UserIsNotStudentException(AppException):
     code = 1026
-    message = "کاربر به عنوان دانش آموز ثبت نشده‌است"
+    message = "کاربر به عنوان دانش آموز ثبت نشده‌است."
     status = 400
 
 
 class ClassNotFoundException(AppException):
     code = 1027
-    message = "کلاس مورد نظر یافت نشد"
+    message = "کلاس مورد نظر یافت نشد."
     status = 404
 
 
 class UserNotFoundException(AppException):
     code = 1028
-    message = "کاربر مورد نظر یافت نشد"
+    message = "کاربر مورد نظر یافت نشد."
     status = 404
 
 
 class UpdateClassInfoDeniedPermission(AppException):
     code = 1029
-    message = "با توجه به اینکه دانش آموزانی در کلاس ثبت نام نموده اند، امکان ویرایش کلاس وجود ندارد"
+    message = "با توجه به اینکه دانش آموزانی در کلاس ثبت نام نموده اند، امکان ویرایش کلاس وجود ندارد."
     status = 403
 
 
 class BacktoryException(AppException):
     code = 1030
-    message = "خطای سرور ذخیره‌سازی فایل ها رخ داد"
+    message = "خطای سرور ذخیره‌سازی فایل ها رخ داد."
     status = 400
 
 
 class NullFilesRequestException(AppException):
     code = 1031
-    message = "در درخواست ارسال شده فایلی وجود ندارد"
+    message = "در درخواست ارسال شده فایلی وجود ندارد."
     status = 400
 
 
 class MemberNotFoundException(AppException):
     code = 1032
-    message = "کاربر عضو گروه نمی‌باشد"
+    message = "کاربر عضو گروه نمی‌باشد."
     status = 404
 
 
 class FileNotFoundException(AppException):
     code = 1033
-    message = "فایل مورد نظر یافت نشد"
+    message = "فایل مورد نظر یافت نشد."
     status = 404
 
 
 class BadgeDoesNotMatchWithClassException(AppException):
     code = 1034
-    message = "مدال برای این کلاس ثبت نشده‌است"
+    message = "مدال برای این کلاس ثبت نشده‌است."
     status = 404
 
 
 class BadgeDoesNotMatchWithGroupException(AppException):
     code = 1035
-    message = "مدال برای این گروه ثبت نشده‌است"
+    message = "مدال برای این گروه ثبت نشده‌است."
     status = 400
 
 
 class UserNotInConversationException(AppException):
     code = 1036
-    message = "کاربر به این گفتگو تعلق ندارد"
+    message = "کاربر به این گفتگو تعلق ندارد."
     status = 403
 
 
 class ConnectionErrorException(AppException):
     code = 1037
-    message = "برقراری ارتباط با سرور مورد نظر امکان‌پذیر نمی‌باشد"
+    message = "برقراری ارتباط با سرور مورد نظر امکان‌پذیر نمی‌باشد."
     status = 503
 
 
 class CreateMessageNoDataException(AppException):
     code = 1038
-    message = "حداقل یکی از مقادیر متن یا پرونده باید پر شوند"
+    message = "حداقل یکی از مقادیر متن یا پرونده باید پر شوند."
     status = 400
 
 
 class CreateClassNoDataException(AppException):
     code = 1039
-    message = "حداقل یکی از مقادیر عنوان یا نام کلاس باید پر شوند"
+    message = "حداقل یکی از مقادیر عنوان یا نام کلاس باید پر شوند."
     status = 400
 
 
 class ParametersIsNotValidException(AppException):
     code = 1040
-    message = "پارامترهای ارسال شده معتبر نمی باشند"
+    message = "پارامترهای ارسال شده معتبر نمی باشند."
     status = 400
 
 
 class ConversationNotFoundException(AppException):
     code = 1041
-    message = "مکالمه مورد نظر یافت نشد"
+    message = "مکالمه مورد نظر یافت نشد."
     status = 404
 
 
@@ -232,7 +232,7 @@ class StudentAlreadyRequestedJoinClassException(AppException):
 
 class NonShareableContentException(AppException):
     code = 1047
-    message = "امکان تبدیل این محتوا به داستان یا پوشه وجود ندارد"
+    message = "امکان تبدیل این محتوا به داستان یا پوشه وجود ندارد."
     status = 403
 
 
@@ -262,25 +262,25 @@ class StudentGenderIsRequiredForMixedClassesException(AppException):
 
 class InvalidInviteCodeException(AppException):
     code = 1052
-    message = "کددعوت وارد شده جهت عضویت در کلاس معتبر نمی‌باشد"
+    message = "کددعوت وارد شده جهت عضویت در کلاس معتبر نمی‌باشد."
     status = 404
 
 
 class ChildAlreadyHasFatherException(AppException):
     code = 1053
-    message = "فرزند مورد نظر از قبل دارای پدر هست"
+    message = "فرزند مورد نظر از قبل دارای پدر هست."
     status = 400
 
 
 class ChildAlreadyHasMotherException(AppException):
     code = 1054
-    message = "فرزند مورد نظر از قبل دارای مادر هست"
+    message = "فرزند مورد نظر از قبل دارای مادر هست."
     status = 400
 
 
 class ChildNotFoundException(AppException):
     code = 1055
-    message = "فرزند مورد نظر یافت نشد"
+    message = "فرزند مورد نظر یافت نشد."
     status = 404
 
 
@@ -292,25 +292,25 @@ class InviteCodeExpiredException(AppException):
 
 class StudentAlreadyHasMotherException(AppException):
     code = 1057
-    message = "این دانش‌آموز دارای مادر هست و امکان ویرایش شماره موبایل مادر وجود ندارد"
+    message = "این دانش‌آموز دارای مادر هست و امکان ویرایش شماره موبایل مادر وجود ندارد."
     status = 400
 
 
 class StudentAlreadyHasFatherException(AppException):
     code = 1058
-    message = "این دانش‌آموز دارای پدر هست و امکان ویرایش شماره موبایل پدر وجود ندارد"
+    message = "این دانش‌آموز دارای پدر هست و امکان ویرایش شماره موبایل پدر وجود ندارد."
     status = 400
 
 
 class InvalidRecapthcaException(AppException):
     code = 1059
-    message = "اطلاعات وارد شده برای recaptcha معتبر نمیباشد"
+    message = "اطلاعات وارد شده برای recaptcha معتبر نمی‌باشد."
     status = 403
 
 
 class TooManyAttemptsException(AppException):
     code = 1060
-    message = "تعداد تلاش های ناموفق شما زیاد هست، لطفا بعدا مجددا تلاش کنید"
+    message = "تعداد تلاش های ناموفق شما زیاد هست، لطفا بعدا مجددا تلاش کنید."
     status = 429
 
 
@@ -336,3 +336,27 @@ class MobileAlreadyTakenInSignupException(AppException):
     code = 1064
     message = 'شماره موبایل پیش از این در هم‌کلاسی ثبت شده‌است، درصورتی که این شماره متعلق به شماست، از قسمت ورود استفاده کنید.'
     status = 409
+
+
+class ForbiddenSelfBeingCoTeacher(AppException):
+    code = 1065
+    message = "معلم کلاس نمی‌تواند کمک‌مربی همان کلاس باشد."
+    status = 400
+
+
+class UserIsNotTeacherException(AppException):
+    code = 1066
+    message = "کاربر به عنوان معلم ثبت نشده‌است."
+    status = 400
+
+
+class CoTeacherAlreadyAddedToClass(AppException):
+    code = 1067
+    message = "کاربر قبلا به‌عنوان کمک‌مربی به کلاس اضافه شده است."
+    status = 409
+
+
+class UserIsNotCoTeacherOfTheClass(AppException):
+    code = 1068
+    message = "مربی مورد نظر در کلاس ثبت نشده است."
+    status = 403

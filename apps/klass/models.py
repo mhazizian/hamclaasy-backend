@@ -96,6 +96,11 @@ class Class(models.Model):
         related_query_name='joined_class',
         blank=True,
     )
+    co_teachers = models.ManyToManyField(
+        User,
+        through='ClassCoTeacherMembership',
+        blank=True
+    )
 
     pending_students = models.ManyToManyField(
         User,
@@ -377,3 +382,38 @@ class ClassStudentMembershipRequest(models.Model):
         db_table = 'klass_class_student_membership_request'
         unique_together = ("klass", "student")
         ordering = ['-request_date']
+
+
+class ClassCoTeacherMembership(models.Model):
+    klass = models.ForeignKey(Class, on_delete=models.CASCADE)
+    co_teacher = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    add_student_permission = models.BooleanField(default=True)
+    edit_student_permission = models.BooleanField(default=True)
+    remove_student_permission = models.BooleanField(default=True)
+
+    add_story_permission = models.BooleanField(default=True)
+    edit_story_permission = models.BooleanField(default=True)
+    remove_story_permission = models.BooleanField(default=True)
+
+    add_announcement_permission = models.BooleanField(default=True)
+    edit_announcement_permission = models.BooleanField(default=True)
+    remove_announcement_permission = models.BooleanField(default=True)
+
+    add_badge_permission = models.BooleanField(default=True)
+    edit_badge_permission = models.BooleanField(default=True)
+    remove_badge_permission = models.BooleanField(default=True)
+    assign_badge_permission = models.BooleanField(default=True)
+
+    conversation_access_permission = models.BooleanField(default=True)
+
+    add_group_permission = models.BooleanField(default=True)
+    edit_group_permission = models.BooleanField(default=True)
+    remove_group_permission = models.BooleanField(default=True)
+
+    @classmethod
+    def get_class_co_teacher(cls, user, klass):
+        co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+        if not co_teacher.exists():
+            raise exc.UserIsNotCoTeacherOfTheClass
+        return co_teacher.first()

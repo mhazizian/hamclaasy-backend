@@ -3,11 +3,13 @@ from django.conf import settings
 from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
+from apps.conversation.models import ConversationMembers, Conversation
 from apps.file.models import File
-from apps.user.models import GENDER_CHOICES
+from apps.user.models import GENDER_CHOICES, User
 from utils import exc
-from .models import Class, ClassStudentMembership
+from .models import Class, ClassStudentMembership, ClassCoTeacherMembership
 from apps.user.serializers import BaseUserSerializer
+from django.conf import settings
 
 
 class ClassUnreadCountSerializer(serializers.ModelSerializer):
@@ -47,6 +49,7 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
+    co_teachers = BaseUserSerializer(read_only=True, many=True)
     students = serializers.SerializerMethodField(read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
@@ -82,10 +85,13 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
         model = Class
         fields = (
             'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
-            'owner', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count', 'banner_link'
+            'owner', 'co_teachers', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count',
+            'banner_link'
         )
 
-        read_only_fields = ('id', 'owner', 'create_date', 'grade_caption', 'new_message_count', 'banner_link')
+        read_only_fields = (
+            'id', 'owner', 'co_teachers', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
+        )
 
 
 class StudentClassSerializer(serializers.ModelSerializer):
@@ -142,6 +148,64 @@ class CreateStudentSerializer(serializers.Serializer):
 
     # def get_image_link(self, obj):
     #     return obj.image.link
+
+
+class CoTeacherSerializer(serializers.ModelSerializer):
+    mobile_number = serializers.CharField(max_length=settings.USER_MOBILE_MAX_LENGTH, write_only=True)
+    co_teacher = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = ClassCoTeacherMembership
+        exclude = ('klass',)
+
+    def create(self, validated_data):
+        mobile_number = validated_data['mobile_number']
+        klass = validated_data['klass']
+        teacher = klass.owner
+        probable_co_teacher = User.objects.all().filter(mobile=mobile_number)
+
+        if probable_co_teacher.exists():
+            if teacher == probable_co_teacher.first():
+                raise exc.ForbiddenSelfBeingCoTeacher
+            if not probable_co_teacher.first().is_teacher:
+                raise exc.UserIsNotTeacherException
+            if probable_co_teacher.first() in klass.co_teachers.all():
+                raise exc.CoTeacherAlreadyAddedToClass
+        else:
+            raise exc.UserNotFoundException
+
+        del validated_data['mobile_number']
+
+        if validated_data['conversation_access_permission']:
+            add_to_conversation(klass=klass, user=probable_co_teacher.first())
+
+        return ClassCoTeacherMembership.objects.create(
+            co_teacher=probable_co_teacher.first(),
+            **validated_data
+        )
+
+    def update(self, instance, validated_data):
+        if not instance.conversation_access_permission and \
+                validated_data['conversation_access_permission']:
+            add_to_conversation(klass=instance.klass, user=instance.co_teacher)
+
+        elif instance.conversation_access_permission and \
+                not validated_data['conversation_access_permission']:
+            Conversation.objects.delete_klass_co_teacher_conversation(
+                co_teacher=instance.co_teacher,
+                klass=instance.klass
+            )
+
+        return super().update(instance, validated_data)
+
+
+def add_to_conversation(klass, user):
+    for conversation in Conversation.objects.filter(klass_id=klass.id):
+        ConversationMembers.objects.create(
+            conversation=conversation,
+            user=user,
+            create_join_message=True
+        )
 
 
 class StudentInfoSerializer(serializers.ModelSerializer):

@@ -57,6 +57,17 @@ class ConversationManager(models.Manager):
                                                send_join_message_notification=False)
             # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
 
+            from apps.klass.models import ClassCoTeacherMembership
+
+            co_teacher_memberships = ClassCoTeacherMembership.objects.filter(klass_id=klass.id)
+            for membership in co_teacher_memberships:
+                if membership.conversation_access_permission:
+                    ConversationMembers.objects.create(
+                        conversation=conversation,
+                        user=membership.co_teacher,
+                        create_join_message=False
+                    )
+
             if student.mother:
                 ConversationMembers.objects.create(conversation=conversation, user=student.mother,
                                                    send_join_message_notification=(not klass.is_test_class))
@@ -74,6 +85,11 @@ class ConversationManager(models.Manager):
             )
 
         return conversation
+
+    def delete_klass_co_teacher_conversation(self, co_teacher, klass):
+        for conversation in Conversation.objects.filter(klass=klass):
+            member = ConversationMembers.objects.filter(conversation=conversation, user=co_teacher)
+            member.delete()
 
 
 class ConversationMembersManager(models.Manager):

@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
-from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest
+from .models import Class, ClassStudentMembership, ClassStudentMembershipRequest, ClassCoTeacherMembership
 
 
 # Register your models here.
@@ -136,6 +136,16 @@ class ClassStudentMembershipRequestAdmin(admin.ModelAdmin):
     list_display = ('klass', 'student', 'request_date', 'join_method')
 
 
-admin_site.register(Class, ClassAdmin)
+class ClassCoTeacherMembershipRequestAdmin(admin.ModelAdmin):
+    list_display = (
+        'co_teacher', 'klass', 'add_student_permission', 'edit_student_permission', 'remove_student_permission',
+        'add_story_permission', 'edit_story_permission', 'remove_story_permission',
+        'add_announcement_permission', 'edit_announcement_permission', 'remove_announcement_permission',
+        'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission',
+        'assign_badge_permission', 'conversation_access_permission'
+    )
+
+
+admin_site.register(ClassCoTeacherMembership, ClassCoTeacherMembershipRequestAdmin)
 admin_site.register(ClassStudentMembership, ClassStudentMembershipAdmin)
 admin_site.register(ClassStudentMembershipRequest, ClassStudentMembershipRequestAdmin)
