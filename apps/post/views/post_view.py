@@ -1,5 +1,6 @@
 from rest_framework import generics, status, exceptions
 from rest_framework.generics import GenericAPIView, get_object_or_404
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.post.models import Post, MAX_LIKE_COUNT_FOR_USER, PostUserActivity
@@ -73,7 +74,7 @@ class LikePost(generics.ListCreateAPIView):
     """
     add emoji
     """
-    permission_classes = (SeePostPermission,)
+    permission_classes = (IsAuthenticated, SeePostPermission,)
     serializer_class = LikePostSerializer
 
     lookup_field = 'id'

@@ -210,7 +210,7 @@ class ChildesDetail(generics.RetrieveUpdateDestroyAPIView):
     """
     Retrieve, update or delete a child instance.
     """
-    permission_classes = (ParentChildPermission,)
+    permission_classes = (ParentPermission, ParentChildPermission,)
     serializer_class = ChildSerializer
     queryset = User.objects.all()
     lookup_field = 'id'
@@ -232,7 +232,7 @@ class ChildUnreadCountView(generics.RetrieveUpdateDestroyAPIView):
     """
     Get child's unread counts
     """
-    permission_classes = (ParentChildPermission,)
+    permission_classes = (ParentPermission, ParentChildPermission,)
     serializer_class = ChildUnreadCountSerializer
     queryset = User.objects.all()
     lookup_field = 'id'

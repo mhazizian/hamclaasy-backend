@@ -6,7 +6,7 @@ from apps.conversation.models import Conversation
 from apps.conversation.serializers import MessageSerializer, \
     ConversationSerializer
 from apps.user.permissions import TeacherOrParentPermission, \
-    ConversationPermission, TeacherPermission
+    ConversationPermission, TeacherPermission, ParentPermission
 from utils import exc
 
 
@@ -61,7 +61,7 @@ class SeeConversation(GenericAPIView):
 
 
 class ConversationDetail(generics.RetrieveAPIView):
-    permission_classes = (ConversationPermission,)
+    permission_classes = (ParentPermission, ConversationPermission)
     serializer_class = ConversationSerializer
     queryset = Conversation.objects.all()
     lookup_field = 'id'

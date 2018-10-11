@@ -1,5 +1,6 @@
 from rest_framework import generics, exceptions, status
 from rest_framework.generics import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.group.models import Group
@@ -26,7 +27,7 @@ class ClassGroupList(generics.ListCreateAPIView):
     """
     List all of user's classes, or create a new class.
     """
-    permission_classes = (GroupAdminPermission, TeacherPermission)
+    permission_classes = (TeacherPermission, GroupAdminPermission)
     serializer_class = GroupListSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
@@ -54,7 +55,7 @@ class GroupDetail(generics.RetrieveAPIView):
     """
     List all of user's classes, or create a new class.
     """
-    permission_classes = (GroupPermission,)
+    permission_classes = (IsAuthenticated, GroupPermission,)
     serializer_class = GroupDetailSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
@@ -65,7 +66,7 @@ class GroupAdminDetail(generics.RetrieveUpdateDestroyAPIView):
     """
     List all of user's classes, or create a new class.
     """
-    permission_classes = (GroupAdminPermission,)
+    permission_classes = (TeacherPermission, GroupAdminPermission,)
     serializer_class = GroupDetailSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
@@ -98,7 +99,7 @@ class GroupMembership(generics.DestroyAPIView):
     Group membership endpoint
     """
 
-    permission_classes = (GroupAdminPermission,)
+    permission_classes = (TeacherPermission, GroupAdminPermission,)
     # serializer_class = GroupMembershipSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
@@ -119,7 +120,7 @@ class GroupAddMember(generics.CreateAPIView):
     """
     Add member to group on post method
     """
-    permission_classes = (GroupAdminPermission,)
+    permission_classes = (TeacherPermission, GroupAdminPermission,)
     serializer_class = GroupMembershipSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
