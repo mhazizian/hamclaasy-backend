@@ -119,11 +119,13 @@ class LogoutView(APIView):
         if device_id:
             delete_device_by_id(request.user, device_id)
 
-        user, token = OAuth2Authentication().authenticate(request)
+        auth_result = OAuth2Authentication().authenticate(request)
+        if auth_result:
+            user, token = auth_result
 
-        token_object = AccessToken.objects.get(token=token)
-        token_object.expires = timezone.now()
-        token_object.save()
+            token_object = AccessToken.objects.get(token=token)
+            token_object.expires = timezone.now()
+            token_object.save()
 
         # return self.get(request, *args, **kwargs)
         return Response(status=status.HTTP_204_NO_CONTENT)
