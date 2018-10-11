@@ -344,7 +344,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         mobile_reset_code.save()
 
     def change_password(self, current_password, new_password):
-        if self.password != hash_password(self.create_date, current_password).decode():
+        if self.password != hash_password(self.create_date, current_password):
             raise exc.CurrentPasswordIncorrectException
         self.update_password(new_password)
 
