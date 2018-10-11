@@ -1,3 +1,4 @@
+import logging
 import random
 
 from django.conf import settings
@@ -10,6 +11,8 @@ from utils import exc
 from utils.common import get_random_5_digit
 from utils.exc import AppException
 from utils.sms import send_signup_sms
+
+logger = logging.getLogger('sms_service')
 
 
 class BaseVerificationCode(BanAccessToModel):
@@ -80,7 +83,15 @@ class BaseVerificationCode(BanAccessToModel):
         return self.last_generated_date + self.expiry_duration
 
     def send_via_sms(self):
-        send_signup_sms(self.identity, self.code)
+        try:
+            send_signup_sms(self.identity, self.code)
+        except (ConnectionError, exc.SmsServerNotRespondingException) as e:
+            logger.error(
+                e.message,
+                exc_info=True
+            )
+
+            raise exc.SmsServerNotRespondingException
 
     def is_valid(self, code, raise_exception=True):
         if self.is_expired():

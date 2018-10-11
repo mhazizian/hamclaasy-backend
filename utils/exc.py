@@ -46,7 +46,7 @@ class EmailInvalidException(AppException):
 
 class SmsServerNotRespondingException(AppException):
     code = 1016
-    message = 'سرور ارسال پیامک پاسخ نمی‌دهد'
+    message = 'سرویس پیامکی هم‌اکنون در دسترس نیست، لطفا پس از مدتی، مجددا تلاش کنید.'
     status = 503
 
 

@@ -306,6 +306,11 @@ LOGGING = {
             'handlers': ['elasticapm'],
             # 'propagate': False,
         },
+        'sms_service': {
+            'level': 'INFO',
+            'handlers': ['elasticapm'],
+            # 'propagate': False,
+        },
         # Log errors from the Elastic APM module to the console (recommended)
         'elasticapm.errors': {
             'level': 'ERROR',
