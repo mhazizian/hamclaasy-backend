@@ -11,4 +11,5 @@ urlpatterns = [
             'post': 'create',
         }
     )),
+    url(r'^class-view/notification-data/$', views.SendNotificationDataView.as_view())
 ]

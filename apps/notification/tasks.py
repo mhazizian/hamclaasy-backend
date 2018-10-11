@@ -10,14 +10,18 @@ logger = logging.getLogger('notification')
 
 
 @shared_task
-def send_message_to_user(user_id, client_type=None, **kwargs):
+def send_message_to_user(user_id, client_type=None, excluded_device_ids=None, **kwargs):
     query_context = dict(
         user_id=user_id,
     )
     if client_type:
         query_context['type'] = client_type
 
-    res = FCMDevice.objects.filter(**query_context).send_message(**kwargs)
+    if excluded_device_ids:
+        res = FCMDevice.objects.filter(**query_context).exclude(device_id__in=excluded_device_ids).send_message(
+            **kwargs)
+    else:
+        res = FCMDevice.objects.filter(**query_context).send_message(**kwargs)
     logger.info(
         'notification_log',
         exc_info=False,

@@ -1,13 +1,18 @@
 from django.utils import timezone
 from fcm_django.api.rest_framework import DeviceViewSetMixin, AuthorizedMixin
 from fcm_django.models import FCMDevice
-from rest_framework import permissions, status
+from rest_framework import permissions, status, generics
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 from apps.notification.models import delete_device_by_id
 from django.conf import settings
+
+from apps.notification.tasks import send_message_to_user
+from apps.user.permissions import TeacherPermission
+from apps.user.serializers import SendDataToOtherOwnDevicesSerializer
 from utils import exc
 from .serializers import FCMDeviceSerializer, DeviceIDSerializer
 
@@ -85,5 +90,25 @@ class UnregisterDeviceView(APIView):
         device_id = serializer.validated_data['device_id']
         if device_id:
             delete_device_by_id(self.request.user, device_id)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SendNotificationDataView(generics.GenericAPIView):
+    permission_classes = (IsAuthenticated, TeacherPermission)
+    serializer_class = SendDataToOtherOwnDevicesSerializer
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        data = serializer.validated_data['data']
+        [device_id] = serializer.validated_data['device_id']
+        notification_data = dict(
+            key="ClassViewData",
+            data=data
+        )
+        user_id = self.request.user.id,
+        send_message_to_user(user_id=user_id, excluded_device_ids=device_id, **notification_data)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
