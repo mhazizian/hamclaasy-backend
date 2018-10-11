@@ -18,10 +18,11 @@ def send_message_to_user(user_id, client_type=None, excluded_device_ids=None, **
         query_context['type'] = client_type
 
     if excluded_device_ids:
-        res = FCMDevice.objects.filter(**query_context).exclude(device_id__in=excluded_device_ids).send_message(
-            **kwargs)
+        res = FCMDevice.objects.filter(**query_context).exclude(device_id__in=excluded_device_ids) \
+            .send_message(**kwargs)
     else:
         res = FCMDevice.objects.filter(**query_context).send_message(**kwargs)
+        
     logger.info(
         'notification_log',
         exc_info=False,

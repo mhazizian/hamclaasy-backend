@@ -12,3 +12,7 @@ class FCMDeviceSerializer(serializers.ModelSerializer):
 
 class DeviceIDSerializer(serializers.Serializer):
     device_id = serializers.CharField(default=None, allow_null=True, required=False)
+
+class SendDataToOtherOwnDevicesSerializer(serializers.Serializer):
+    device_id = serializers.CharField(write_only=True)
+    data = serializers.JSONField()

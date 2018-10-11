@@ -12,9 +12,8 @@ from django.conf import settings
 
 from apps.notification.tasks import send_message_to_user
 from apps.user.permissions import TeacherPermission
-from apps.user.serializers import SendDataToOtherOwnDevicesSerializer
 from utils import exc
-from .serializers import FCMDeviceSerializer, DeviceIDSerializer
+from .serializers import FCMDeviceSerializer, DeviceIDSerializer, SendDataToOtherOwnDevicesSerializer
 
 
 class FCMDeviceViewSet(DeviceViewSetMixin, ModelViewSet):
