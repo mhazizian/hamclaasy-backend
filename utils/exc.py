@@ -330,3 +330,9 @@ class InvalidActivationCode(AppException):
     code = 1063
     message = "کد پیامکی وارد شده معتبر نمی‌باشد، این کد یک عدد هست که برای شماره همراه وارد شده پیامک میشود."
     status = 400
+
+
+class MobileAlreadyTakenInSignupException(AppException):
+    code = 1064
+    message = 'شماره موبایل پیش از این در هم‌کلاسی ثبت شده‌است، درصورتی که این شماره متعلق به شماست، از قسمت ورود استفاده کنید.'
+    status = 409

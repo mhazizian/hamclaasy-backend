@@ -304,6 +304,10 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     def signup(cls, mobile, password, code, image_uuid, first_name=None, last_name=None,
                gender=None, is_teacher=False, is_parent=False, is_busy=False):
         normalized_mobile = normalize_mobile(mobile)
+
+        if cls.objects.filter(username=normalized_mobile).exists():
+            raise exc.MobileAlreadyTakenInSignupException
+
         activation_code = ActivationCode.get_valid_code(identity=normalized_mobile, code=code, raise_exception=True)
         image = File.get_by_uuid(image_uuid)
 
