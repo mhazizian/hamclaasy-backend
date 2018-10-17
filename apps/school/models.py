@@ -1,0 +1,35 @@
+from django.db import models
+from django.utils import timezone
+
+from utils.common import gen_random_string
+
+
+def gen_class_invite_code():
+    while True:
+        join_code = gen_random_string(length=5)
+        if not School.objects.filter(join_code=join_code).exists():
+            return join_code
+
+
+class School(models.Model):
+    province = models.CharField(max_length=20)
+    city = models.CharField(max_length=20)
+    address = models.CharField(max_length=200)
+
+    join_code = models.CharField(max_length=6, default=gen_class_invite_code)
+    manager = models.ForeignKey(
+        'apps.User',
+        related_name="owned_schools",
+    )
+
+    create_date = models.DateTimeField(default=timezone.now())
+
+
+class JoinRequestSchool(models.Model):
+    school = models.ForeignKey(School)
+    klass = models.ForeignKey('apps.Class')
+
+    applicant_id = models.ForeignKey('apps.User')
+
+    request_date = models.DateTimeField(default=timezone.now())
+    confirm_date = models.DateTimeField(null=True, default=None)

@@ -1,0 +1,13 @@
+from rest_framework import serializers
+
+from apps.school.models import School
+
+
+class SchoolInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = School
+
+
+class JoinSchoolSerializer(serializers.Serializer):
+    join_code = serializers.CharField(label='Invite code for Class', max_length=10)
+    klass_id = serializers.IntegerField(label='Class id')

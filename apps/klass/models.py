@@ -104,6 +104,12 @@ class Class(models.Model):
         related_query_name='requested_class',
         blank=True,
     )
+    school = models.ForeignKey(
+        'apps.School',
+        null=True,
+        default=None,
+        related_name="klasses"
+    )
 
     invite_code = models.CharField(
         _('invite code for Class'),
