@@ -83,7 +83,7 @@ class UserAdmin(admin.ModelAdmin):
     search_fields = ['username', 'first_name', 'last_name']
 
     list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
-                    'is_student', 'create_date', 'last_login', 'klass_count')
+                    'is_student', 'create_date', 'last_login', 'klass_count', 'post_count')
 
     raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
@@ -137,12 +137,18 @@ class UserAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super(UserAdmin, self).get_queryset(request)
-        return qs.annotate(klass_count=Count('owned_class'))
+        return qs.annotate(klass_count=Count('owned_class', distinct=True))\
+            .annotate(post_count=Count('written_post', distinct=True))
 
     def klass_count(self, obj):
         return obj.klass_count
 
+    def post_count(self, obj):
+        return obj.post_count
+
     klass_count.admin_order_field = '-klass_count'
+
+    post_count.admin_order_field = 'post_count'
 
     def save_model(self, request, obj, form, change):
         if obj and obj.id and ('password' in form.changed_data):
