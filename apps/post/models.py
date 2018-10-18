@@ -64,6 +64,7 @@ class Post(models.Model):
     klass = models.ForeignKey(
         'klass.Class',
         related_name='posts',
+        related_query_name='published_post',
         on_delete=models.CASCADE
     )
     users = models.ManyToManyField(
