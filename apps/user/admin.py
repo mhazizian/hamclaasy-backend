@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.admin import SimpleListFilter
 from django.db import models
-from django.db.models import F, Case, When, Value
+from django.db.models import F, Case, When, Value, Count
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
@@ -83,7 +83,7 @@ class UserAdmin(admin.ModelAdmin):
     search_fields = ['username', 'first_name', 'last_name']
 
     list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
-                    'is_student', 'create_date', 'last_login')
+                    'is_student', 'create_date', 'last_login', 'klass_count')
 
     raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
@@ -134,6 +134,15 @@ class UserAdmin(admin.ModelAdmin):
     formfield_overrides = {
         models.CharField: {'widget': TextInput(attrs={'size': '30'})},
     }
+
+    def get_queryset(self, request):
+        qs = super(UserAdmin, self).get_queryset(request)
+        return qs.annotate(klass_count=Count('owned_class'))
+
+    def klass_count(self, obj):
+        return obj.klass_count
+
+    klass_count.admin_order_field = '-klass_count'
 
     def save_model(self, request, obj, form, change):
         if obj and obj.id and ('password' in form.changed_data):
