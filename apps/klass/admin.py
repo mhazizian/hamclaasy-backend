@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Count
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
@@ -15,7 +16,8 @@ class ClassAdmin(admin.ModelAdmin):
     ]
     list_display = (
         'title', 'school_name', 'gender', 'grade', 'owner',
-        'std_count', 'story_count', 'Announcement_count', 'create_date'
+        'std_count', 'story_count', 'Announcement_count', 'create_date',
+        'post_count'
     )
     list_filter = ('create_date', 'grade', 'gender',)
     raw_id_fields = ('owner', 'image', 'banner')
@@ -49,6 +51,15 @@ class ClassAdmin(admin.ModelAdmin):
         'std_count', 'post_count', 'class_students',
         'id', 'Announcement', 'story'
     )
+
+    def get_queryset(self, request):
+        qs = super(ClassAdmin, self).get_queryset(request)
+        return qs.annotate(post_count=Count('published_post', distinct=True))
+
+    def post_count(self, obj):
+        return obj.post_count
+
+    post_count.admin_order_field = '-post_count'
 
     def id(self, obj):
         return str(obj.id)
