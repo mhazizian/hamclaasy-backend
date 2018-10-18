@@ -73,9 +73,6 @@ class ClassAdmin(admin.ModelAdmin):
     def Announcement_count(self, obj):
         return obj.posts.filter(type='A').count()
 
-    def post_count(self, obj):
-        return obj.posts.count()
-
     def class_students(self, obj):
         s = ""
         for child in obj.students.all():
