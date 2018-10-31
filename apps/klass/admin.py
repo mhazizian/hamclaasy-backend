@@ -19,7 +19,7 @@ class ClassAdmin(admin.ModelAdmin):
         'std_count', 'story_count', 'Announcement_count', 'create_date',
         'post_count'
     )
-    list_filter = ('create_date', 'grade', 'gender',)
+    list_filter = ('create_date', 'grade', 'gender', 'is_test_class')
     raw_id_fields = ('owner', 'image', 'banner')
 
     fieldsets = (
