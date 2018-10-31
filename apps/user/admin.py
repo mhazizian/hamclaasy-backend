@@ -148,7 +148,7 @@ class UserAdmin(admin.ModelAdmin):
 
     klass_count.admin_order_field = '-klass_count'
 
-    post_count.admin_order_field = 'post_count'
+    post_count.admin_order_field = '-post_count'
 
     def save_model(self, request, obj, form, change):
         if obj and obj.id and ('password' in form.changed_data):
