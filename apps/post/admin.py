@@ -16,9 +16,9 @@ class PostAdmin(admin.ModelAdmin):
         'writer__username', 'writer__first_name', 'writer__last_name',
         'klass__title', 'klass__school_name', 'description'
     ]
-    list_display = ('type', 'title', 'writer', 'klass', 'create_date', 'seen_count')
-    list_filter = ('create_date', 'type', )
-    raw_id_fields = ('writer', 'klass', )
+    list_display = ('type', 'title', 'writer', 'klass', 'create_date', 'like_count', 'seen_count')
+    list_filter = ('create_date', 'type',)
+    raw_id_fields = ('writer', 'klass',)
 
     fieldsets = (
         (None, {
