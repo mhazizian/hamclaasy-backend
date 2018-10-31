@@ -161,9 +161,9 @@ class MyAdminSite(AdminSite):
             ]),
 
             active_class=OrderedDict([
-                ("تعداد کلاس ها با بیش از ۵ مطلب", Class.objects.annotate(count=Count('posts')).filter(
+                ("تعداد کلاس ها با بیش از ۵ مطلب", Class.objects.annotate(count=Count('published_post')).filter(
                     count__gt=5, is_test_class=False).count()),
-                ("تعداد کلاس ها با بیش از ۶ دانش‌آموز", Class.objects.annotate(count=Count('posts')).filter(
+                ("تعداد کلاس ها با بیش از ۶ دانش‌آموز", Class.objects.annotate(count=Count('published_post')).filter(
                     count__gt=6, is_test_class=False).count()),
             ])
         )
