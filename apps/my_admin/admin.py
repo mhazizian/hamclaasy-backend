@@ -118,6 +118,7 @@ class MyAdminSite(AdminSite):
                 ("تعداد اولیا", User.objects.filter(is_parent=True).count()),
                 ("تعداد دانش آموزان", User.objects.filter(is_student=True).count()),
                 ("تعداد مشترک بین نقش های معلم و اولیا", User.objects.filter(is_parent=True, is_teacher=True).count()),
+                ("معلمینی که حداقل یک کلاس ساخته اند", Class.objects.filter(is_test_class=False).values('owner_id').annotate(count=Count('owner_id')).count()),
             ]),
 
             new_user=OrderedDict([
