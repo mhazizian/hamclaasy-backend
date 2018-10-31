@@ -17,7 +17,7 @@ class Command(BaseCommand):
             student.new_message_count_for_mother = 0
             student.new_message_count_for_father = 0
 
-            for conversation in student.conversations.all().exclude(klass__is_test_class=True):
+            for conversation in student.conversations.filter(klass__is_test_class=False):
                 if student.mother:
                     for conv_membership in ConversationMembers.objects.filter(conversation=conversation,
                                                                               user_id=student.mother_id):
