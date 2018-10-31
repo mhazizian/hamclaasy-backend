@@ -54,18 +54,17 @@ class ClassAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super(ClassAdmin, self).get_queryset(request)
-        return qs.annotate(post_count=Count('published_post', distinct=True))
+        return qs.annotate(post_count=Count('published_post', distinct=True)) \
+            .annotate(std_count=Count('students', distinct=True))
 
     def post_count(self, obj):
         return obj.post_count
-
-    post_count.admin_order_field = '-post_count'
 
     def id(self, obj):
         return str(obj.id)
 
     def std_count(self, obj):
-        return obj.students.count()
+        return obj.std_count
 
     def story_count(self, obj):
         return obj.posts.filter(type='S').count()
@@ -133,6 +132,9 @@ class ClassAdmin(admin.ModelAdmin):
                         and super().has_change_permission(request, obj)
                 )
         )
+
+    post_count.admin_order_field = '-post_count'
+    std_count.admin_order_field = '-std_count'
 
 
 class ClassStudentMembershipAdmin(admin.ModelAdmin):
