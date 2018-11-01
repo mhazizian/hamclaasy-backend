@@ -221,8 +221,8 @@ class GroupPermission(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         return (
                 obj.members.filter(id=request.user.id).exists()
-                or obj.creator == request.user
-                or request.user in obj.klass.co_teachers
+                or request.user == obj.klass.owner
+                or request.user in User.objects.filter(classes_as_co_teacher=obj.klass)
         )
 
 
