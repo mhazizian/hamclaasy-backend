@@ -336,3 +336,8 @@ class MobileAlreadyTakenInSignupException(AppException):
     code = 1064
     message = 'شماره موبایل پیش از این در هم‌کلاسی ثبت شده‌است، درصورتی که این شماره متعلق به شماست، از قسمت ورود استفاده کنید.'
     status = 409
+
+class RecaptchaServerNotRespondingException(AppException):
+    code = 1016
+    message = 'سرویس بررسی صحت captcha در دسترس نیست، لطفا پس از مدتی، مجددا تلاش کنید.'
+    status = 503
