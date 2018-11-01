@@ -237,7 +237,8 @@ class GroupBadgesList(generics.ListCreateAPIView):
         queryset = GroupBadge.objects.filter(
             group_id=self.get_group_id()
         )
-        klass = Group.objects.filter(id=self.kwargs[self.lookup_url_kwarg]).first().klass
+        klass = self.get_group().klass
+
         if not ClassPermission.has_perm(self.request.user, klass):
             return exceptions.PermissionDenied()
 
