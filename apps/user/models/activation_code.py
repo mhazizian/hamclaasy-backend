@@ -11,7 +11,7 @@ from utils import exc
 from utils.common import get_random_5_digit
 from utils.exc import AppException
 from utils.sms import send_signup_sms
-
+from requests import ConnectionError as RequestConnectionError
 logger = logging.getLogger('sms_service')
 
 
@@ -85,7 +85,7 @@ class BaseVerificationCode(BanAccessToModel):
     def send_via_sms(self):
         try:
             send_signup_sms(self.identity, self.code)
-        except (ConnectionError, exc.SmsServerNotRespondingException) as e:
+        except (RequestConnectionError, exc.SmsServerNotRespondingException) as e:
             logger.error(
                 e.message,
                 exc_info=True
