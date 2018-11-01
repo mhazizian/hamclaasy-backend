@@ -98,6 +98,7 @@ class Class(models.Model):
     )
     co_teachers = models.ManyToManyField(
         User,
+        related_name='classes_as_co_teacher',
         through='ClassCoTeacherMembership',
         blank=True
     )
