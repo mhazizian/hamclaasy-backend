@@ -219,7 +219,12 @@ class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
-    sender = models.ForeignKey('user.User', null=True, on_delete=models.SET_NULL)
+    sender = models.ForeignKey(
+        'user.User',
+        null=True,
+        on_delete=models.SET_NULL,
+        related_query_name='message',
+    )
     conversation = models.ForeignKey(
         Conversation,
         related_name="messages",
