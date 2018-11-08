@@ -59,6 +59,27 @@ class ClassCountFilter(SimpleListFilter):
         return queryset.filter(**applied_filter[self.value()])
 
 
+class PostCountFilter(SimpleListFilter):
+    title = 'مرتب‌سازی بر اساس تعداد پست'
+    parameter_name = 'post_count'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('more than 9', 'بیشتر از ۹ پست'),
+            ('between 3 and 9', 'بین ۳ تا ۹ پست'),
+            ('less than 3', 'کمتر از ۳ پست'),
+        )
+
+    def queryset(self, request, queryset):
+            applied_filter = {
+                None: {},
+                'more than 9': {'post_count__gt': 9},
+                'between 3 and 9': {'post_count__gte': 3, 'post_count__lte': 9},
+                'less than 3': {'post_count__lt': 3},
+            }
+            return queryset.filter(**applied_filter[self.value()])
+
+
 def klass_list_to_html(class_queryset):
     s = ""
     for klass in class_queryset:
@@ -109,8 +130,8 @@ class UserAdmin(admin.ModelAdmin):
     raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
 
-    list_filter = ('is_parent', 'is_teacher', ClassCountFilter, 'is_student', 'gender',\
-                   'last_login', 'create_date', CommonNameFilter)
+    list_filter = ('is_parent', 'is_teacher', ClassCountFilter, PostCountFilter, \
+                   'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
 
     fieldsets = (
         (None, {
