@@ -87,17 +87,27 @@ class ClassStudentMembershipManager(models.Manager):
         if announce_posts_to_new_student:
             announce_class_posts_to_new_student(klass_id=klass.id, student_id=student.id)
 
-        # TODO : send class invite code through Celery.
-        if mother_mobile:
-            send_class_invite_code_sms(mother_mobile, membership.invite_code)
-        if father_mobile:
-            send_class_invite_code_sms(father_mobile, membership.invite_code)
-
-
         Conversation.objects.create(
             klass=klass,
             student=student
         )
+
+        # TODO : send class invite code through Celery.
+        """
+        sending sms must be in try-except block
+        to avoid returning error instead of success message when student is completely created
+        """
+        try:
+            if mother_mobile:
+                send_class_invite_code_sms(mother_mobile, membership.invite_code)
+        except exc.SmsServerNotRespondingException:
+            pass
+
+        try:
+            if father_mobile:
+                send_class_invite_code_sms(father_mobile, membership.invite_code)
+        except exc.SmsServerNotRespondingException:
+            pass
 
         return membership
 

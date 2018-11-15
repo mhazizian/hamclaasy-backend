@@ -118,6 +118,7 @@ class MyAdminSite(AdminSite):
                 ("تعداد اولیا", User.objects.filter(is_parent=True).count()),
                 ("تعداد دانش آموزان", User.objects.filter(is_student=True).count()),
                 ("تعداد مشترک بین نقش های معلم و اولیا", User.objects.filter(is_parent=True, is_teacher=True).count()),
+                ("معلمینی که حداقل یک کلاس ساخته اند", Class.objects.filter(is_test_class=False).values('owner_id').annotate(count=Count('owner_id')).count()),
             ]),
 
             new_user=OrderedDict([
@@ -160,9 +161,9 @@ class MyAdminSite(AdminSite):
             ]),
 
             active_class=OrderedDict([
-                ("تعداد کلاس ها با بیش از ۵ مطلب", Class.objects.annotate(count=Count('posts')).filter(
+                ("تعداد کلاس ها با بیش از ۵ مطلب", Class.objects.annotate(count=Count('published_post')).filter(
                     count__gt=5, is_test_class=False).count()),
-                ("تعداد کلاس ها با بیش از ۶ دانش‌آموز", Class.objects.annotate(count=Count('posts')).filter(
+                ("تعداد کلاس ها با بیش از ۶ دانش‌آموز", Class.objects.annotate(count=Count('published_post')).filter(
                     count__gt=6, is_test_class=False).count()),
             ])
         )

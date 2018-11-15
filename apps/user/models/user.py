@@ -409,4 +409,14 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         if common_data_with_classes_is_changed and self.is_student:
             student_info_updated.send(sender=self.__class__, student=self)
 
+        # TODO : remove following setters:
+
+        self.new_message_count_for_mother = self.new_message_count_for_mother if self.new_message_count_for_mother >= 0 else 0
+        self.new_message_count_for_father = self.new_message_count_for_father if self.new_message_count_for_father >= 0 else 0
+        self.new_story_count_for_mother = self.new_story_count_for_mother if self.new_story_count_for_mother >= 0 else 0
+        self.new_story_count_for_father = self.new_story_count_for_father if self.new_story_count_for_father >= 0 else 0
+        self.new_announcement_count_for_mother = self.new_announcement_count_for_mother if self.new_announcement_count_for_mother >= 0 else 0
+        self.new_announcement_count_for_father = self.new_announcement_count_for_father if self.new_announcement_count_for_father >= 0 else 0
+        self.new_message_count_for_father = self.new_message_count_for_father if self.new_message_count_for_father >= 0 else 0
+
         return super(User, self).save(*args, **kwargs)

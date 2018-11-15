@@ -15,7 +15,11 @@ def validate_google_recapcha(recaptcha_response, raise_exception=True):
         'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
         'response': recaptcha_response
     }
-    r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+    try:
+        r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+    except requests.ConnectionError:
+        raise exc.RecaptchaServerNotRespondingException
+
     result = r.json()
 
     if result['success']:

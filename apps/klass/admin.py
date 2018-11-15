@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Count
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
@@ -15,9 +16,10 @@ class ClassAdmin(admin.ModelAdmin):
     ]
     list_display = (
         'title', 'school_name', 'gender', 'grade', 'owner',
-        'std_count', 'story_count', 'Announcement_count', 'create_date'
+        'std_count', 'story_count', 'Announcement_count', 'create_date',
+        'post_count'
     )
-    list_filter = ('create_date', 'grade', 'gender',)
+    list_filter = ('create_date', 'grade', 'gender', 'is_test_class')
     raw_id_fields = ('owner', 'image', 'banner')
 
     fieldsets = (
@@ -50,20 +52,25 @@ class ClassAdmin(admin.ModelAdmin):
         'id', 'Announcement', 'story'
     )
 
+    def get_queryset(self, request):
+        qs = super(ClassAdmin, self).get_queryset(request)
+        return qs.annotate(post_count=Count('published_post', distinct=True)) \
+            .annotate(std_count=Count('students', distinct=True))
+
+    def post_count(self, obj):
+        return obj.post_count
+
     def id(self, obj):
         return str(obj.id)
 
     def std_count(self, obj):
-        return obj.students.count()
+        return obj.std_count
 
     def story_count(self, obj):
         return obj.posts.filter(type='S').count()
 
     def Announcement_count(self, obj):
         return obj.posts.filter(type='A').count()
-
-    def post_count(self, obj):
-        return obj.posts.count()
 
     def class_students(self, obj):
         s = ""
@@ -125,6 +132,9 @@ class ClassAdmin(admin.ModelAdmin):
                         and super().has_change_permission(request, obj)
                 )
         )
+
+    post_count.admin_order_field = '-post_count'
+    std_count.admin_order_field = '-std_count'
 
 
 class ClassStudentMembershipAdmin(admin.ModelAdmin):

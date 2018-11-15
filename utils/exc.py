@@ -360,3 +360,9 @@ class UserIsNotCoTeacherOfTheClass(AppException):
     code = 1068
     message = "مربی مورد نظر در کلاس ثبت نشده است."
     status = 403
+
+
+class RecaptchaServerNotRespondingException(AppException):
+    code = 1069
+    message = 'سرویس بررسی صحت captcha در دسترس نیست، لطفا پس از مدتی، مجددا تلاش کنید.'
+    status = 503
