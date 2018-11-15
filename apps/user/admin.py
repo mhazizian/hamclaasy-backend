@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.contrib.admin import SimpleListFilter
 from django.db import models
-from django.db.models import F, Case, When, Value, Count
+from django.db.models import F, Case, When, Value, Count, Sum
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
+from apps.post.models import Post
 from apps.user.managers import hash_password
 from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
@@ -126,7 +127,7 @@ class UserAdmin(admin.ModelAdmin):
 
     list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
                     'is_student', 'create_date', 'last_login', 'klass_count', 'post_count',
-                    'message_count',)  # 'like_count',)
+                    'message_count',) #'like_count',)
 
     raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
@@ -183,8 +184,8 @@ class UserAdmin(admin.ModelAdmin):
         qs = super(UserAdmin, self).get_queryset(request)
         return qs.annotate(klass_count=Count('owned_class', distinct=True)) \
             .annotate(post_count=Count('written_post', distinct=True)) \
-            .annotate(message_count=Count('message', distinct=True))  # \
-        # .annotate(like_count='written_post__like_count', distinct=True)
+            .annotate(message_count=Count('message', distinct=True)) #\
+            # .annotate(like_count=Sum('written_post__like_count'))
 
     def klass_count(self, obj):
         return obj.klass_count
