@@ -20,11 +20,12 @@ class GroupList(generics.ListAPIView):
     List all of user's groups, or create a new group.
     """
     serializer_class = GroupListSerializer
+    permission_classes = (TeacherPermission, )
 
     def get_queryset(self):
         co_teacher_memberships = ClassCoTeacherMembership.objects.filter(co_teacher=self.request.user)
         return Group.objects.filter(
-            Q(creator=self.request.user)
+            Q(klass_id__in=self.request.user.owned_classes)
             or Q(klass_id__in=[membership.klass_id for membership in co_teacher_memberships])
         ).order_by('-create_date')
 
