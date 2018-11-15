@@ -16,7 +16,7 @@ def get_empty_dic():
 class MessageManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True,
+    def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True, file_uuid=None,
                **extra_fields):
         if (not text) or text == '':
             raise exc.CreateMessageNoDataException
@@ -27,6 +27,13 @@ class MessageManager(models.Manager):
             sender=sender,
             **extra_fields,
         )
+
+        if file_uuid:
+            try:
+                file = File.get_by_uuid(uuid=file_uuid)
+                message.file = file
+            except File.DoesNotExist:
+                raise exc.FileNotFoundException
 
         message.save(using=self._db)
         conversation.add_message(message=message)
@@ -247,6 +254,7 @@ class Message(models.Model):
         on_delete=models.CASCADE
     )
     is_system_message = models.BooleanField(default=False)
+    file = models.ForeignKey(File, null=True, default=None, on_delete=models.SET_NULL,)
 
     objects = MessageManager()
 
@@ -273,6 +281,17 @@ class Message(models.Model):
             message=self,
             conversation=self.conversation,
         )
+
+    @property
+    def file_data(self):
+        if self.file:
+            return {
+                'uuid': self.file.uuid,
+                'link': self.file.link,
+                'orig_name': self.file.orig_name,
+                'meta': self.file.meta,
+            }
+        return None
 
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,
