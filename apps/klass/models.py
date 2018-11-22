@@ -49,6 +49,7 @@ GRADE_CHOICES = (
     ('E5', "پایه پنجم"),
     ('E6', "پایه ششم"),
     ('SE', "سایر"),
+    ('MP', "چند پایه"),
 )
 
 GRADE_CHOICES_CAPTION = {}
