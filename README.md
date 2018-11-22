@@ -88,6 +88,8 @@ https://www.elastic.co/guide/en/beats/filebeat/6.x/filebeat-installation.html
 we used external volume to store logged data for Persisting log data  
 Volume name: elk-data
 
+to delete logs older than 45 days, use scripts/remove_old_logs_from_logstash.sh script
+
 #### Initializing ELK:
 ```bash
 $ sudo ./elk-DockerConfig/init_container.sh
