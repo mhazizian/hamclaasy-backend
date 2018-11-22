@@ -1,6 +1,8 @@
 from __future__ import absolute_import, unicode_literals
 from celery import shared_task
 from django.db import transaction
+
+from apps.notification.sender import NotificationSender
 from apps.user.models import User
 
 
@@ -10,6 +12,29 @@ def announce_new_post_to_audience(post_id):
     post = Post.objects.get(id=post_id)
 
     announce_new_post_to_students(post)
+    # send_notification_for_new_post(post)
+
+
+def send_notification_for_new_post(post):
+    klass = post.klass
+
+    title = "داستان جدید از کلاس {class_caption}".format(class_caption=klass.caption)
+    if post.type == 'A':
+        title = "پوشه جدید از کلاس {class_caption}".format(class_caption=klass.caption)
+
+    body = post.description[:100] + "..."
+
+    receivers_id = []
+    for student in klass.students.all():
+        if student.mother_id:
+            receivers_id.append(student.mother_id)
+        if student.father_id:
+            receivers_id.append(student.father_id)
+
+    if post.type == 'S':
+        NotificationSender.StoryNotification(post.id, title, body, receivers_id)
+    elif post.type == 'A':
+        NotificationSender.AnnouncementNotification(post.id, title, body, receivers_id)
 
 
 def announce_new_post_to_students(post):
