@@ -91,7 +91,10 @@ Volume name: elk-data
 ##### Delete old logs:
 to delete logs older than 45 days, use scripts/remove_old_logs_from_logstash.sh script  
 related document for curator:
-https://www.elastic.co/guide/en/elasticsearch/client/curator/5.6/index.html
+- doc: https://www.elastic.co/guide/en/elasticsearch/client/curator/5.6/index.html
+- sample config file:https: //www.elastic.co/guide/en/elasticsearch/client/curator/current/configfile.html
+- delete indoces: https://www.elastic.co/guide/en/elasticsearch/client/curator/5.6/delete_indices.html
+
 #### Initializing ELK:
 ```bash
 $ sudo ./elk-DockerConfig/init_container.sh
