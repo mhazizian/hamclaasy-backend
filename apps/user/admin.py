@@ -381,8 +381,7 @@ class UserSummeryAdmin(admin.ModelAdmin):
 
             def check_day(t1, t2):
                 if (check_year(t1, t2) and
-                        check_month(t1, t2) and
-                        check_week(t1, t2)):
+                        check_month(t1, t2)):
                     if t1.day == t2.day:
                         return True
                 return False
