@@ -6,6 +6,7 @@ from django.utils.translation import ugettext_lazy as _
 from apps.badge.managers import BadgeManager
 from apps.file.models import File
 from apps.file.public_files import badge_images
+from apps.notification.sender import NotificationSender
 from apps.user.models import User
 
 
@@ -49,7 +50,18 @@ class Badge(models.Model):
         return GroupBadge.create(self, assigner, group, now)
 
     def assign_to_user(self, user, assigner, group=None):
-        return self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
+        res = self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
+
+        # send notification
+        receivers = []
+        if user.mother:
+            receivers.append(user.mother)
+        if user.father:
+            receivers.append(user.father)
+
+        NotificationSender.BadgeNotification(user, self, receivers)
+
+        return res
 
     def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
         return UserBadge.create(user=user, badge=self, assigner=assigner,
