@@ -12,7 +12,7 @@ def announce_new_post_to_audience(post_id):
     post = Post.objects.get(id=post_id)
 
     announce_new_post_to_students(post)
-    # send_notification_for_new_post(post)
+    send_notification_for_new_post(post)
 
 
 def send_notification_for_new_post(post):
