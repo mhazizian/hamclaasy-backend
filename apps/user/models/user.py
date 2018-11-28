@@ -110,15 +110,6 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     )
     create_date = models.DateTimeField(_('create date'), default=timezone.now)
 
-    # TODO : remove following field on migrating in production database
-    _parent = models.ForeignKey(
-        "User",
-        related_name="prev_childes",
-        blank=True,
-        null=True,
-        on_delete=models.SET_NULL,
-    )
-
     mother = models.ForeignKey(
         "User",
         related_name="childes_of_mother",
@@ -126,7 +117,6 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         null=True,
         on_delete=models.SET_NULL,
     )
-
     father = models.ForeignKey(
         "User",
         related_name="childes_of_father",
