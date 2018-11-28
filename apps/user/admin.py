@@ -373,9 +373,7 @@ class UserSummeryAdmin(admin.ModelAdmin):
             def check_week(t1, t2):
                 if (check_year(t1, t2) and
                         check_month(t1, t2)):
-                    start_week_date = t1.day - t1.weekday()
-                    end_week_date = start_week_date + 7
-                    if t2.day > start_week_date and t2.day < end_week_date:
+                    if t1.iscolander()[1] == t2.isocalendar()[1]:
                         return True
                 return False
 
