@@ -19,12 +19,40 @@ class NotificationSender:
             teacher_web_click_action = self.WEB_CLICK_ACTION.format(type='teacher', id=conversation.id)
             parent_web_click_action = self.WEB_CLICK_ACTION.format(type='parent', id=conversation.id)
 
+            notification_data, notification_dict = self.get_notification_dicts(
+                message=message,
+                conversation=conversation,
+                is_for_parent=True
+            )
+            self.send_new_message_android(parent_receivers, notification_data, notification_dict)
+            self.send_new_message_web(parent_receivers, notification_data, notification_dict,
+                                      web_click_action=parent_web_click_action)
+
+            notification_data, notification_dict = self.get_notification_dicts(
+                message=message,
+                conversation=conversation,
+                is_for_parent=False
+            )
+            self.send_new_message_android(teacher_receivers, notification_data, notification_dict)
+            self.send_new_message_web(teacher_receivers, notification_data, notification_dict,
+                                      web_click_action=teacher_web_click_action)
+
+        def get_notification_dicts(self, message, conversation, is_for_parent):
             notification_data = dict(
                 key=self.KEY,
                 sender=None,
                 conversation_id=conversation.id,
                 create_date=serializers.DateTimeField().to_representation(message.create_date),
             )
+            notification_dict = dict(
+                body=message.text,
+            )
+
+            if is_for_parent:
+                notification_data['role'] = 'parent'
+            else:
+                notification_data['role'] = 'teacher'
+
             if message.sender:
                 notification_data['sender'] = dict(
                     id=message.sender_id,
@@ -33,51 +61,17 @@ class NotificationSender:
                     gender=message.sender.gender,
                     link=message.sender.image_link
                 )
+
+            # TODO : when sender is father or mother, show appropriate message related to student info
             if not message.sender:
-                notification_dict = dict(
-                    # TODO : when sender is father or mother, show appropriate message related to student info
-                    title=conversation.get_notification_title_for_system_message(),
-                    body=message.text,
-                )
+                notification_dict['title'] = conversation.get_notification_title_for_system_message()
+            elif is_for_parent:
+                notification_dict['title'] = conversation.get_notification_title_for_parents()
+            else:
+                notification_dict['title'] = conversation.get_notification_title_for_teachers(
+                    sender_id=message.sender_id)
 
-                self.send_new_message_android(
-                    receivers=(parent_receivers | teacher_receivers),
-                    notification_data=notification_data,
-                    notification_dict=notification_dict
-                )
-                self.send_new_message_web(
-                    receivers=teacher_receivers,
-                    notification_data=notification_data,
-                    notification_dict=notification_dict,
-                    web_click_action=teacher_web_click_action
-                )
-                self.send_new_message_web(
-                    receivers=parent_receivers,
-                    notification_data=notification_data,
-                    notification_dict=notification_dict,
-                    web_click_action=parent_web_click_action
-                )
-                return
-
-            notification_dict_for_parents = dict(
-                # TODO : when sender is father or mother, show appropriate message related to student info
-                title=conversation.get_notification_title_for_parents(),
-                body=message.text,
-            )
-
-            notification_dict_for_teachers = dict(
-                # TODO : when sender is father or mother, show appropriate message related to student info
-                title=conversation.get_notification_title_for_teachers(sender_id=message.sender_id),
-                body=message.text,
-            )
-
-            self.send_new_message_android(parent_receivers, notification_data, notification_dict_for_parents)
-            self.send_new_message_web(parent_receivers, notification_data, notification_dict_for_parents,
-                                      web_click_action=parent_web_click_action)
-
-            self.send_new_message_android(teacher_receivers, notification_data, notification_dict_for_teachers)
-            self.send_new_message_web(teacher_receivers, notification_data, notification_dict_for_teachers,
-                                      web_click_action=teacher_web_click_action)
+            return notification_data, notification_dict
 
         def send_new_message_android(self, receivers, notification_data, notification_dict):
             if len(receivers) == 0:
@@ -282,7 +276,7 @@ class NotificationSender:
             if len(receivers_id) == 0:
                 return
             send_message_to_users_by_id(
-                users=receivers_id,
+                users_id=receivers_id,
                 client_type='android',
                 click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
@@ -295,7 +289,7 @@ class NotificationSender:
             if len(receivers_id) == 0:
                 return
             send_message_to_users_by_id(
-                users=receivers_id,
+                users_id=receivers_id,
                 client_type='web',
                 click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
                 icon=self.WEB_ICON,
