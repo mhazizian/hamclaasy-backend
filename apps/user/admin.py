@@ -411,7 +411,6 @@ class UserSummeryAdmin(admin.ModelAdmin):
                 }
             ]
             high = 1
-            low = 0
             for obj in new_qs:
                 if check_period(obj['create_date'], date_time, period=self.period):
                     summary_over_time[-1]['count'] += 1
@@ -421,10 +420,13 @@ class UserSummeryAdmin(admin.ModelAdmin):
                     date_time = obj['create_date']
                     summary_over_time.append({'date': date_time, 'count': 1})
 
-            for date in range(0, len(summary_over_time)):
-                summary_over_time[date]['pct'] = 100 * (summary_over_time[date]['count'] - low) / (high - low)
-        response.context_data['summary_over_time'] = summary_over_time
+            if summary_over_time[-1]['count'] > high:
+                high = summary_over_time[-1]['count']
 
+            for date in range(0, len(summary_over_time)):
+                summary_over_time[date]['pct'] = 100 * summary_over_time[date]['count'] / high
+        response.context_data['summary_over_time'] = summary_over_time
+        
         return response
 
 
