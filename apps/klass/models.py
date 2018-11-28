@@ -164,9 +164,9 @@ class Class(models.Model):
             return self.title
 
         if self.title and self.school_name:
-            return self.title + " ، " + (self.school_name or '')
+            return self.title + "، " + (self.school_name or '')
 
-        return self.school_name + " ، " + self.grade_caption
+        return self.school_name + "، " + self.grade_caption
 
     def remove_student(self, student):
         try:
