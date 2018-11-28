@@ -42,7 +42,7 @@ class CommonNameFilter(SimpleListFilter):
 
 
 class ClassCountFilter(SimpleListFilter):
-    title = 'مرتب‌سازی بر اساس تعداد کلاس'
+    title = 'تعداد کلاس'
     parameter_name = 'class_count'
 
     def lookups(self, request, model_admin):
