@@ -96,6 +96,14 @@ class UserChartFilter(SimpleListFilter):
 
         )
 
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            yield {
+                'selected': self.value() == str(lookup),
+                'query_string': changelist.get_query_string({self.parameter_name: lookup}),
+                'display': title,
+            }
+
     def queryset(self, request, queryset):
         UserSummeryAdmin.period = self.value()
         return queryset
