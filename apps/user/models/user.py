@@ -420,3 +420,10 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         self.new_message_count_for_father = self.new_message_count_for_father if self.new_message_count_for_father >= 0 else 0
 
         return super(User, self).save(*args, **kwargs)
+
+
+class UserStatistics(User):
+    class Meta:
+        proxy = True
+        verbose_name = 'User Statistics'
+        verbose_name_plural = 'Users Statistics'
