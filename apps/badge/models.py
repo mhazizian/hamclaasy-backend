@@ -50,9 +50,14 @@ class Badge(models.Model):
         return GroupBadge.create(self, assigner, group, now)
 
     def assign_to_user(self, user, assigner, group=None):
-        res = self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
+        return self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
+
+    def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
+        res = UserBadge.create(user=user, badge=self, assigner=assigner,
+                               group=group, assign_date=assign_date)
 
         # send notification
+        # TODO : move sending notification to Celery!
         receivers = []
         if user.mother:
             receivers.append(user.mother)
@@ -60,12 +65,7 @@ class Badge(models.Model):
             receivers.append(user.father)
 
         NotificationSender.BadgeNotification(user, self, receivers)
-
         return res
-
-    def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
-        return UserBadge.create(user=user, badge=self, assigner=assigner,
-                                group=group, assign_date=assign_date)
 
     @classmethod
     def init_klass(cls, klass):
