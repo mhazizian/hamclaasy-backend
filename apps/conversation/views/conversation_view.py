@@ -44,12 +44,15 @@ class MessageList(generics.ListCreateAPIView):
         serializer.save(sender=self.request.user, conversation=conversation)
 
 
-class MessageDetail(generics.RetrieveUpdateAPIView):
+class MessageDetail(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = (permissions.IsAuthenticated, MessageOwnerPermission)
     serializer_class = MessageSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'message_id'
     queryset = Message.objects.all()
+
+    def perform_destroy(self, instance):
+        instance.mark_as_deleted()
 
 
 class SeeConversation(GenericAPIView):

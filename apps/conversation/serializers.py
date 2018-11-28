@@ -48,8 +48,8 @@ class MessageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Message
-        fields = ('id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'file_data', 'file_uuid')
-        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message', 'file_data')
+        fields = ('id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'file_uuid')
+        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data')
 
     def get_is_mine(self, message):
         user = self.context['request'].user

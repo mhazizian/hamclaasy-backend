@@ -254,6 +254,8 @@ class Message(models.Model):
         on_delete=models.CASCADE
     )
     is_system_message = models.BooleanField(default=False)
+    is_deleted = models.BooleanField(default=False)
+
     file = models.ForeignKey(File, null=True, default=None, on_delete=models.SET_NULL,)
 
     objects = MessageManager()
@@ -265,6 +267,12 @@ class Message(models.Model):
         if user.id == self.sender_id:
             return True
         return False
+
+    def mark_as_deleted(self):
+        # TODO : decide whether delete message text and data or not?!
+        # self.text = ""
+        self.is_deleted = True
+        self.save()
 
     def send_notification(self):
         student_parents_id = self.conversation.student.get_parents_id()

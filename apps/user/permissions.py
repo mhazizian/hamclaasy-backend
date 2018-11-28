@@ -259,7 +259,7 @@ class MessageOwnerPermission(permissions.BasePermission):
 
     @classmethod
     def has_perm(cls, user, message):
-        return (message.sender_id == user.id)
+        return message.sender_id == user.id
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)
