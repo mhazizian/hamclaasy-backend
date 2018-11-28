@@ -239,6 +239,32 @@ class ConversationPermission(permissions.BasePermission):
         return self.has_perm(request.user, obj)
 
 
+class MessagePermission(permissions.BasePermission):
+    """
+    Object-level permission for Messages
+    """
+
+    @classmethod
+    def has_perm(cls, user, message):
+        return ConversationMembers.objects.filter(conversation_id=message.conversation_id, user_id=user.id).exists()
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class MessageOwnerPermission(permissions.BasePermission):
+    """
+    Object-level permission for Messages Owner
+    """
+
+    @classmethod
+    def has_perm(cls, user, message):
+        return (message.sender_id == user.id)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
 class ParentConversationPermission(permissions.BasePermission):
     """
     Object-level permission for Conversations when user if parent

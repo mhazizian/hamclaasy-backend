@@ -2,11 +2,11 @@ from rest_framework import generics, permissions, exceptions, status
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
-from apps.conversation.models import Conversation
+from apps.conversation.models import Conversation, Message
 from apps.conversation.serializers import MessageSerializer, \
     ConversationSerializer
 from apps.user.permissions import TeacherOrParentPermission, \
-    ConversationPermission, TeacherPermission, ParentPermission
+    ConversationPermission, ParentPermission, MessageOwnerPermission
 from utils import exc
 
 
@@ -42,6 +42,14 @@ class MessageList(generics.ListCreateAPIView):
             raise exc.MessageTooLongException
 
         serializer.save(sender=self.request.user, conversation=conversation)
+
+
+class MessageDetail(generics.RetrieveUpdateAPIView):
+    permission_classes = (permissions.IsAuthenticated, MessageOwnerPermission)
+    serializer_class = MessageSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'message_id'
+    queryset = Message.objects.all()
 
 
 class SeeConversation(GenericAPIView):

@@ -8,6 +8,8 @@ urlpatterns = [
     url(r'^class/(?P<class_id>[0-9]+)/$', views.TeacherPerClassConversationList.as_view()),
     url(r'^child/(?P<child_id>[0-9]+)/$', views.ParentPerChildConversationList.as_view()),
 
+    url(r'^message/(?P<message_id>[0-9]+)/$', views.MessageDetail.as_view()),
+
     url(r'^(?P<conversation_id>[0-9]+)/$', views.MessageList.as_view()),
     url(r'^(?P<conversation_id>[0-9]+)/see/$', views.SeeConversation.as_view()),
     url(r'^(?P<conversation_id>[0-9]+)/parent/detail/$', views.ConversationDetail.as_view()),
