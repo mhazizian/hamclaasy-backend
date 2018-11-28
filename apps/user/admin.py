@@ -74,13 +74,31 @@ class PostCountFilter(SimpleListFilter):
         )
 
     def queryset(self, request, queryset):
-            applied_filter = {
-                None: {},
-                'more than 9': {'post_count__gt': 9},
-                'between 3 and 9': {'post_count__gte': 3, 'post_count__lte': 9},
-                'less than 3': {'post_count__lt': 3},
-            }
-            return queryset.filter(**applied_filter[self.value()])
+        applied_filter = {
+            None: {},
+            'more than 9': {'post_count__gt': 9},
+            'between 3 and 9': {'post_count__gte': 3, 'post_count__lte': 9},
+            'less than 3': {'post_count__lt': 3},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
+class UserChartFilter(SimpleListFilter):
+    title = 'بازه‌ی زمانی'
+    parameter_name = 'UserChart'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('year', 'سال'),
+            ('month', 'ماه'),
+            ('week', 'هفته'),
+            ('day', 'روز')
+
+        )
+
+    def queryset(self, request, queryset):
+        UserSummeryAdmin.period = self.value()
+        return queryset
 
 
 def klass_list_to_html(class_queryset):
@@ -323,6 +341,8 @@ class UserSummeryAdmin(admin.ModelAdmin):
     change_list_template = '../templates/user/user_summary_change_list.html'
     date_hierarchy = 'create_date'
     period = 'month'
+
+    list_filter = (UserChartFilter,)
 
     def changelist_view(self, request, extra_context=None):
         response = super().changelist_view(
