@@ -1,13 +1,15 @@
 from django.contrib import admin
 from django.contrib.admin import SimpleListFilter
 from django.db import models
-from django.db.models import F, Case, When, Value, Count, Sum
+from django.db.models import F, Case, When, Value, Count, Sum, DateTimeField
+from django.db.models.functions import Trunc
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
 from apps.post.models import Post
 from apps.user.managers import hash_password
+from apps.user.models.user import UserStatistics
 from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
 
@@ -40,7 +42,7 @@ class CommonNameFilter(SimpleListFilter):
 
 
 class ClassCountFilter(SimpleListFilter):
-    title = 'مرتب‌سازی بر اساس تعداد کلاس'
+    title = 'تعداد کلاس'
     parameter_name = 'class_count'
 
     def lookups(self, request, model_admin):
@@ -72,13 +74,39 @@ class PostCountFilter(SimpleListFilter):
         )
 
     def queryset(self, request, queryset):
-            applied_filter = {
-                None: {},
-                'more than 9': {'post_count__gt': 9},
-                'between 3 and 9': {'post_count__gte': 3, 'post_count__lte': 9},
-                'less than 3': {'post_count__lt': 3},
+        applied_filter = {
+            None: {},
+            'more than 9': {'post_count__gt': 9},
+            'between 3 and 9': {'post_count__gte': 3, 'post_count__lte': 9},
+            'less than 3': {'post_count__lt': 3},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
+class UserChartFilter(SimpleListFilter):
+    title = 'بازه‌ی زمانی'
+    parameter_name = 'UserChart'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('year', 'سال'),
+            ('month', 'ماه'),
+            ('week', 'هفته'),
+            ('day', 'روز')
+
+        )
+
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            yield {
+                'selected': self.value() == str(lookup),
+                'query_string': changelist.get_query_string({self.parameter_name: lookup}),
+                'display': title,
             }
-            return queryset.filter(**applied_filter[self.value()])
+
+    def queryset(self, request, queryset):
+        UserSummeryAdmin.period = self.value()
+        return queryset
 
 
 def klass_list_to_html(class_queryset):
@@ -317,7 +345,93 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
     list_display = ('identity', '_code', 'is_used', 'produced_count', 'create_date')
 
 
+class UserSummeryAdmin(admin.ModelAdmin):
+    change_list_template = '../templates/user/user_summary_change_list.html'
+    date_hierarchy = 'create_date'
+    period = 'month'
+
+    list_filter = (UserChartFilter,)
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(
+            request,
+            extra_context=extra_context,
+        )
+
+        try:
+            qs = response.context_data['cl'].queryset
+        except (AttributeError, KeyError):
+            return response
+
+        new_qs = qs.values('create_date').order_by('create_date')
+
+        def check_period(t1, t2, period='month'):
+
+            def check_year(t1, t2):
+                if t1.year == t2.year:
+                    return True
+                return False
+
+            def check_month(t1, t2):
+                if check_year(t1, t2):
+                    if t1.month == t2.month:
+                        return True
+                return False
+
+            def check_week(t1, t2):
+                if (check_year(t1, t2) and
+                        check_month(t1, t2)):
+                    if t1.isocalendar()[1] == t2.isocalendar()[1]:
+                        return True
+                return False
+
+            def check_day(t1, t2):
+                if (check_year(t1, t2) and
+                        check_month(t1, t2)):
+                    if t1.day == t2.day:
+                        return True
+                return False
+
+            periods = {
+                'year': check_year(t1, t2),
+                'month': check_month(t1, t2),
+                'week': check_week(t1, t2),
+                'day': check_day(t1, t2),
+                None: check_month(t1, t2),
+            }
+
+            return periods[period]
+
+        if new_qs.exists():
+            date_time = new_qs.first()['create_date']
+            summary_over_time = [
+                {
+                    'date': date_time,
+                    'count': 0
+                }
+            ]
+            high = 1
+            for obj in new_qs:
+                if check_period(obj['create_date'], date_time, period=self.period):
+                    summary_over_time[-1]['count'] += 1
+                else:
+                    if summary_over_time[-1]['count'] > high:
+                        high = summary_over_time[-1]['count']
+                    date_time = obj['create_date']
+                    summary_over_time.append({'date': date_time, 'count': 1})
+
+            if summary_over_time[-1]['count'] > high:
+                high = summary_over_time[-1]['count']
+
+            for date in range(0, len(summary_over_time)):
+                summary_over_time[date]['pct'] = 100 * summary_over_time[date]['count'] / high
+        response.context_data['summary_over_time'] = summary_over_time
+        
+        return response
+
+
 admin_site.register(User, UserAdmin)
 admin_site.register(UserInvitations, UserInvitationsAdmin)
 admin_site.register(ActivationCode, ActivationCodeAdmin)
 admin_site.register(MobileResetCode, MobileResetCodeAdmin)
+admin_site.register(UserStatistics, UserSummeryAdmin)
