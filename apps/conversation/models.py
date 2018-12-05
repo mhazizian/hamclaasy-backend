@@ -173,6 +173,9 @@ class Conversation(models.Model):
         self.last_message = {
             'text': message.text,
             'sender_id': message.sender_id,
+            'is_system_message': message.is_system_message,
+            'is_deleted': message.is_deleted,
+            'file_data': message.file_data
         }
         self.last_message_time = message.create_date
         self.save()
@@ -256,7 +259,7 @@ class Message(models.Model):
     is_system_message = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
 
-    file = models.ForeignKey(File, null=True, default=None, on_delete=models.SET_NULL,)
+    file = models.ForeignKey(File, null=True, default=None, on_delete=models.SET_NULL, )
 
     objects = MessageManager()
 
