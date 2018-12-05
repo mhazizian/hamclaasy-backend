@@ -1,4 +1,5 @@
-from rest_framework import generics, exceptions, status
+from django.db.models import Q
+from rest_framework import generics, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -6,28 +7,35 @@ from rest_framework.response import Response
 from apps.group.models import Group
 from apps.group.serializers import GroupDetailSerializer, GroupListSerializer, \
     GroupMembershipSerializer
-from apps.klass.models import Class
+from apps.klass.models import Class, ClassCoTeacherMembership
 from apps.user.models import User
-from apps.user.permissions import GroupAdminPermission, GroupPermission, \
-    TeacherPermission, ClassOwnerPermission
+from apps.user.permissions import GroupPermission, \
+    TeacherPermission, ActionOnGroupsInsideClassPermission, \
+    BasedOnGroupObjectActionOnGroupsPermission
 from utils import exc
 
 
 class GroupList(generics.ListAPIView):
     """
-    List all of user's classes, or create a new class.
+    List all of user's groups, or create a new group.
     """
     serializer_class = GroupListSerializer
+    permission_classes = (TeacherPermission, )
 
     def get_queryset(self):
-        return Group.objects.filter(creator=self.request.user).order_by('-create_date')
+        co_teacher_memberships = ClassCoTeacherMembership.objects.filter(co_teacher=self.request.user)
+        return Group.objects.filter(
+            Q(klass_id__in=self.request.user.owned_classes)
+            or Q(klass_id__in=[membership.klass_id for membership in co_teacher_memberships])
+        ).order_by('-create_date')
 
 
 class ClassGroupList(generics.ListCreateAPIView):
     """
-    List all of user's classes, or create a new class.
+    List all of user's groups, or create a new group.
     """
-    permission_classes = (TeacherPermission, GroupAdminPermission)
+    permission_classes = (TeacherPermission, ActionOnGroupsInsideClassPermission,)
+
     serializer_class = GroupListSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
@@ -38,8 +46,8 @@ class ClassGroupList(generics.ListCreateAPIView):
             id=self.kwargs[self.lookup_url_kwarg],
         )
 
-        if not ClassOwnerPermission.has_perm(self.request.user, klass):
-            raise exceptions.PermissionDenied()
+        self.check_object_permissions(self.request, klass)
+
         return klass
 
     def get_queryset(self):
@@ -53,7 +61,7 @@ class ClassGroupList(generics.ListCreateAPIView):
 
 class GroupDetail(generics.RetrieveAPIView):
     """
-    List all of user's classes, or create a new class.
+    List all of user's groups, or create a new group.
     """
     permission_classes = (IsAuthenticated, GroupPermission,)
     serializer_class = GroupDetailSerializer
@@ -64,9 +72,9 @@ class GroupDetail(generics.RetrieveAPIView):
 
 class GroupAdminDetail(generics.RetrieveUpdateDestroyAPIView):
     """
-    List all of user's classes, or create a new class.
+    List all of user's groups, or create a new group.
     """
-    permission_classes = (TeacherPermission, GroupAdminPermission,)
+    permission_classes = (TeacherPermission, BasedOnGroupObjectActionOnGroupsPermission,)
     serializer_class = GroupDetailSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
@@ -85,7 +93,7 @@ class GroupAdminDetail(generics.RetrieveUpdateDestroyAPIView):
         group.title = serializer.validated_data['title']
 
         for member in group.members.all():
-            if not member in updated_members:
+            if not (member in updated_members):
                 group.remove_member(member.id)
         for new_member_id in updated_members:
             group.add_member(User.objects.get(id=new_member_id))
@@ -98,8 +106,7 @@ class GroupMembership(generics.DestroyAPIView):
     """
     Group membership endpoint
     """
-
-    permission_classes = (TeacherPermission, GroupAdminPermission,)
+    permission_classes = (TeacherPermission, BasedOnGroupObjectActionOnGroupsPermission,)
     # serializer_class = GroupMembershipSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'
@@ -120,7 +127,7 @@ class GroupAddMember(generics.CreateAPIView):
     """
     Add member to group on post method
     """
-    permission_classes = (TeacherPermission, GroupAdminPermission,)
+    permission_classes = (TeacherPermission, BasedOnGroupObjectActionOnGroupsPermission,)
     serializer_class = GroupMembershipSerializer
     queryset = Group.objects.all()
     lookup_field = 'id'

@@ -22,7 +22,7 @@ def send_message_to_user(user_id, client_type=None, excluded_device_ids=None, **
             .send_message(**kwargs)
     else:
         res = FCMDevice.objects.filter(**query_context).send_message(**kwargs)
-        
+
     logger.info(
         'notification_log',
         exc_info=False,
@@ -50,6 +50,28 @@ def send_message_to_users(users, client_type=None, **kwargs):
         exc_info=False,
         extra=dict(
             users_id=[user.id for user in users],
+            result=res,
+            query_context=query_context,
+            notification_data=kwargs
+        )
+    )
+
+
+@shared_task
+def send_message_to_users_by_id(users_id, client_type=None, **kwargs):
+    query_context = dict(
+        user_id__in=users_id,
+    )
+    if client_type:
+        query_context['type'] = client_type
+
+    res = FCMDevice.objects.filter(**query_context).send_message(**kwargs)
+
+    logger.info(
+        'notification_log',
+        exc_info=False,
+        extra=dict(
+            users_id=users_id,
             result=res,
             query_context=query_context,
             notification_data=kwargs

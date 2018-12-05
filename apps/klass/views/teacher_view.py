@@ -1,16 +1,19 @@
-from rest_framework import generics, status
+from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
 from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeCountsForStudentSerializer
+from apps.conversation.models import Conversation
 from apps.group.serializers import GroupListSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
-    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ClassMembershipOwnerPermission
-from ..models import Class, ClassJoinMethod, ClassStudentMembership
+    ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
+    CoTeacherSerializer
+from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
+    ActionOnStudentInsideClassPermission, ClassDetailPermission
+from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
 
 
 class TeacherClassList(generics.ListCreateAPIView):
@@ -22,7 +25,10 @@ class TeacherClassList(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return user.owned_classes.all().order_by("-create_date")
+        klasses_as_owner = user.owned_classes.all()
+        klasses_as_co_teacher = user.classes_as_co_teacher.all()
+        klasses = klasses_as_owner | klasses_as_co_teacher
+        return klasses.order_by("-create_date")
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -32,7 +38,7 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
     """
     Retrieve, update or delete a class instance.
     """
-    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    permission_classes = (TeacherPermission, ClassDetailPermission)
     serializer_class = TeacherClassDetailSerializer
     queryset = Class.objects.all()
     lookup_field = 'id'
@@ -147,7 +153,10 @@ class CreateStudentView(generics.CreateAPIView):
     for creating new student inside of class
     only accepts POST.
     """
-    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    permission_classes = (
+        TeacherPermission,
+        ActionOnStudentInsideClassPermission
+    )
     serializer_class = CreateStudentSerializer
     queryset = Class.objects.all()
     lookup_field = 'id'
@@ -164,7 +173,7 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
     """
     Retrieve, Update or Delete a ClassStudentMembership object.
     """
-    permission_classes = (TeacherPermission, ClassMembershipOwnerPermission)
+    permission_classes = (TeacherPermission, ActionOnStudentInsideClassPermission)
     serializer_class = StudentInfoSerializer
 
     def get_object(self):
@@ -174,7 +183,7 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
             student_id=self.kwargs['student_id'],
         )
 
-        self.check_object_permissions(self.request, obj)
+        self.check_object_permissions(self.request, obj.klass)
         return obj
 
     def perform_update(self, serializer):
@@ -186,3 +195,73 @@ class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
             raise exc.StudentAlreadyHasFatherException
 
         serializer.save()
+
+
+class CoTeacherListCreateView(generics.ListCreateAPIView):
+    """
+    Creates a co-teacher or returnes list of class's co-teachers.
+    get_object method returnes Class object
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = CoTeacherSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(
+            klass=self.get_object(),
+        )
+
+    def get_co_teacher_membership(self):
+        co_teacher_membership = get_object_or_404(
+            ClassCoTeacherMembership.objects.all(),
+            id=self.kwargs['class_id']
+        )
+
+        if ClassOwnerPermission.has_perm(self.request.user, klass=self.get_object()):
+            return co_teacher_membership
+
+        raise exceptions.PermissionDenied()
+
+    def get_queryset(self):
+        return ClassCoTeacherMembership.objects.all().filter(klass_id=self.kwargs['class_id'])
+
+    def get_object(self):
+        klass = get_object_or_404(
+            Class.objects.all(),
+            id=self.kwargs['class_id']
+        )
+
+        self.check_object_permissions(self.request, klass)
+        return klass
+
+
+class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Retrieve, Update or Delete a ClassCoTeacherMembership object.
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    serializer_class = CoTeacherSerializer
+
+    def get_object(self):
+        obj = get_object_or_404(
+            ClassCoTeacherMembership.objects.all(),
+            klass_id=self.kwargs['class_id'],
+            co_teacher_id=self.kwargs['co_teacher_id'],
+        )
+
+        if (self.request.method == "DELETE" or
+            self.request.method in permissions.SAFE_METHODS) and \
+                self.request.user == obj.co_teacher:
+            return obj
+
+        self.check_object_permissions(self.request, obj.klass)
+        return obj
+
+    def perform_destroy(self, instance):
+        co_teacher_membership = self.get_object()
+        if co_teacher_membership.conversation_access_permission:
+            Conversation.objects.delete_klass_co_teacher_conversation(
+                co_teacher=co_teacher_membership.co_teacher,
+                klass=co_teacher_membership.klass
+            )
+
+        instance.delete()

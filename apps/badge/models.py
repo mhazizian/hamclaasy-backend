@@ -6,6 +6,7 @@ from django.utils.translation import ugettext_lazy as _
 from apps.badge.managers import BadgeManager
 from apps.file.models import File
 from apps.file.public_files import badge_images
+from apps.notification.sender import NotificationSender
 from apps.user.models import User
 
 
@@ -52,8 +53,19 @@ class Badge(models.Model):
         return self.__assign_badge_to_user(user=user, assigner=assigner, group=group)
 
     def __assign_badge_to_user(self, user, assigner, group=None, assign_date=None):
-        return UserBadge.create(user=user, badge=self, assigner=assigner,
-                                group=group, assign_date=assign_date)
+        res = UserBadge.create(user=user, badge=self, assigner=assigner,
+                               group=group, assign_date=assign_date)
+
+        # send notification
+        # TODO : move sending notification to Celery!
+        receivers = []
+        if user.mother:
+            receivers.append(user.mother)
+        if user.father:
+            receivers.append(user.father)
+
+        NotificationSender.BadgeNotification(user, self, receivers)
+        return res
 
     @classmethod
     def init_klass(cls, klass):
@@ -86,6 +98,13 @@ class UserBadge(models.Model):
     )
     assigner = models.ForeignKey(
         User,
+        # TODO: What if a co-teacher of a class deletes his/her account.
+        #       should still badges assigned by him/her be deleted?
+        #
+        # After updating branch master with co-teacher feature,
+        # we should update this model (on_delete field) and then
+        # update the database!
+        #
         on_delete=models.CASCADE,
         related_name='assigned_badges',
     )

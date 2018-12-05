@@ -10,7 +10,7 @@ from utils import exc
 
 class Group(models.Model):
     title = models.CharField(
-        _('Group tile'),
+        _('Group title'),
         max_length=100
     )
     create_date = models.DateTimeField(default=timezone.now)

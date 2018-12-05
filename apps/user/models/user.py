@@ -110,15 +110,6 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     )
     create_date = models.DateTimeField(_('create date'), default=timezone.now)
 
-    # TODO : remove following field on migrating in production database
-    _parent = models.ForeignKey(
-        "User",
-        related_name="prev_childes",
-        blank=True,
-        null=True,
-        on_delete=models.SET_NULL,
-    )
-
     mother = models.ForeignKey(
         "User",
         related_name="childes_of_mother",
@@ -126,7 +117,6 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         null=True,
         on_delete=models.SET_NULL,
     )
-
     father = models.ForeignKey(
         "User",
         related_name="childes_of_father",
@@ -409,4 +399,21 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         if common_data_with_classes_is_changed and self.is_student:
             student_info_updated.send(sender=self.__class__, student=self)
 
+        # TODO : remove following setters:
+
+        self.new_message_count_for_mother = self.new_message_count_for_mother if self.new_message_count_for_mother >= 0 else 0
+        self.new_message_count_for_father = self.new_message_count_for_father if self.new_message_count_for_father >= 0 else 0
+        self.new_story_count_for_mother = self.new_story_count_for_mother if self.new_story_count_for_mother >= 0 else 0
+        self.new_story_count_for_father = self.new_story_count_for_father if self.new_story_count_for_father >= 0 else 0
+        self.new_announcement_count_for_mother = self.new_announcement_count_for_mother if self.new_announcement_count_for_mother >= 0 else 0
+        self.new_announcement_count_for_father = self.new_announcement_count_for_father if self.new_announcement_count_for_father >= 0 else 0
+        self.new_message_count_for_father = self.new_message_count_for_father if self.new_message_count_for_father >= 0 else 0
+
         return super(User, self).save(*args, **kwargs)
+
+
+class UserStatistics(User):
+    class Meta:
+        proxy = True
+        verbose_name = 'User Statistics'
+        verbose_name_plural = 'Users Statistics'

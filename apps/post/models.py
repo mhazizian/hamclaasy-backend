@@ -1,4 +1,4 @@
-from django.db import models, transaction
+from django.db import models, transaction, IntegrityError
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 
@@ -64,6 +64,7 @@ class Post(models.Model):
     klass = models.ForeignKey(
         'klass.Class',
         related_name='posts',
+        related_query_name='published_post',
         on_delete=models.CASCADE
     )
     users = models.ManyToManyField(
@@ -163,7 +164,17 @@ class Post(models.Model):
         if PostUserActivity.objects.filter(post=self, user=user).exists():
             return PostUserActivity.objects.get(post=self, user=user)
         else:
-            res = PostUserActivity.create(user=user, post=self)
+            """
+            when multiple request to seen a post from a user arrives together,
+            still the PostUserActivity object is not created so:
+                for all requests, we will try to create PostUserActivity object!
+            """
+            # TODO : replace to temporary solution with a better one:
+            try:
+                res = PostUserActivity.create(user=user, post=self)
+            except IntegrityError:
+                return PostUserActivity.objects.get(post=self, user=user)
+
             reduce_post_unread_count(post_id=self.id, user_id=user.id)
             return res
 

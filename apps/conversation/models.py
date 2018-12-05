@@ -16,7 +16,7 @@ def get_empty_dic():
 class MessageManager(models.Manager):
     use_in_migrations = False
 
-    def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True,
+    def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True, file_uuid=None,
                **extra_fields):
         if (not text) or text == '':
             raise exc.CreateMessageNoDataException
@@ -27,6 +27,13 @@ class MessageManager(models.Manager):
             sender=sender,
             **extra_fields,
         )
+
+        if file_uuid:
+            try:
+                file = File.get_by_uuid(uuid=file_uuid)
+                message.file = file
+            except File.DoesNotExist:
+                raise exc.FileNotFoundException
 
         message.save(using=self._db)
         conversation.add_message(message=message)
@@ -57,6 +64,17 @@ class ConversationManager(models.Manager):
                                                send_join_message_notification=False)
             # ConversationMembers.objects.create(conversation=conversation, user=student, create_join_message=False)
 
+            from apps.klass.models import ClassCoTeacherMembership
+
+            co_teacher_memberships = ClassCoTeacherMembership.objects.filter(klass_id=klass.id)
+            for membership in co_teacher_memberships:
+                if membership.conversation_access_permission:
+                    ConversationMembers.objects.create(
+                        conversation=conversation,
+                        user=membership.co_teacher,
+                        create_join_message=False
+                    )
+
             if student.mother:
                 ConversationMembers.objects.create(conversation=conversation, user=student.mother,
                                                    send_join_message_notification=(not klass.is_test_class))
@@ -74,6 +92,11 @@ class ConversationManager(models.Manager):
             )
 
         return conversation
+
+    def delete_klass_co_teacher_conversation(self, co_teacher, klass):
+        for conversation in Conversation.objects.filter(klass=klass):
+            member = ConversationMembers.objects.filter(conversation=conversation, user=co_teacher)
+            member.delete()
 
 
 class ConversationMembersManager(models.Manager):
@@ -219,13 +242,21 @@ class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None)
     create_date = models.DateTimeField(default=timezone.now)
 
-    sender = models.ForeignKey('user.User', null=True, on_delete=models.SET_NULL)
+    sender = models.ForeignKey(
+        'user.User',
+        null=True,
+        on_delete=models.SET_NULL,
+        related_query_name='message',
+    )
     conversation = models.ForeignKey(
         Conversation,
         related_name="messages",
         on_delete=models.CASCADE
     )
     is_system_message = models.BooleanField(default=False)
+    is_deleted = models.BooleanField(default=False)
+
+    file = models.ForeignKey(File, null=True, default=None, on_delete=models.SET_NULL,)
 
     objects = MessageManager()
 
@@ -236,6 +267,12 @@ class Message(models.Model):
         if user.id == self.sender_id:
             return True
         return False
+
+    def mark_as_deleted(self):
+        # TODO : decide whether delete message text and data or not?!
+        # self.text = ""
+        self.is_deleted = True
+        self.save()
 
     def send_notification(self):
         student_parents_id = self.conversation.student.get_parents_id()
@@ -252,6 +289,17 @@ class Message(models.Model):
             message=self,
             conversation=self.conversation,
         )
+
+    @property
+    def file_data(self):
+        if self.file:
+            return {
+                'uuid': self.file.uuid,
+                'link': self.file.link,
+                'orig_name': self.file.orig_name,
+                'meta': self.file.meta,
+            }
+        return None
 
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,

@@ -1,12 +1,15 @@
 from django.contrib import admin
 from django.contrib.admin import SimpleListFilter
 from django.db import models
-from django.db.models import F, Case, When, Value
+from django.db.models import F, Case, When, Value, Count, Sum, DateTimeField
+from django.db.models.functions import Trunc
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
 from apps.my_admin.admin import admin_site
+from apps.post.models import Post
 from apps.user.managers import hash_password
+from apps.user.models.user import UserStatistics
 from .models import User, ActivationCode, MobileResetCode, UserInvitations
 
 
@@ -36,6 +39,74 @@ class CommonNameFilter(SimpleListFilter):
                 return queryset.filter(
                     first_name__in=self.common_names
                 )
+
+
+class ClassCountFilter(SimpleListFilter):
+    title = 'تعداد کلاس'
+    parameter_name = 'class_count'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('more than 6', 'بیشتر از ۶ کلاس'),
+            ('between 3 and 6', 'بین ۳ تا ۶ کلاس'),
+            ('less than 3', 'کمتر از ۳ کلاس'),
+        )
+
+    def queryset(self, request, queryset):
+        applied_filter = {
+            None: {},
+            'more than 6': {'klass_count__gt': 6},
+            'between 3 and 6': {'klass_count__gte': 3, 'klass_count__lte': 6},
+            'less than 3': {'klass_count__lt': 3},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
+class PostCountFilter(SimpleListFilter):
+    title = 'مرتب‌سازی بر اساس تعداد پست'
+    parameter_name = 'post_count'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('more than 9', 'بیشتر از ۹ پست'),
+            ('between 3 and 9', 'بین ۳ تا ۹ پست'),
+            ('less than 3', 'کمتر از ۳ پست'),
+        )
+
+    def queryset(self, request, queryset):
+        applied_filter = {
+            None: {},
+            'more than 9': {'post_count__gt': 9},
+            'between 3 and 9': {'post_count__gte': 3, 'post_count__lte': 9},
+            'less than 3': {'post_count__lt': 3},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
+class UserChartFilter(SimpleListFilter):
+    title = 'بازه‌ی زمانی'
+    parameter_name = 'UserChart'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('year', 'سال'),
+            ('month', 'ماه'),
+            ('week', 'هفته'),
+            ('day', 'روز')
+
+        )
+
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            yield {
+                'selected': self.value() == str(lookup),
+                'query_string': changelist.get_query_string({self.parameter_name: lookup}),
+                'display': title,
+            }
+
+    def queryset(self, request, queryset):
+        UserSummeryAdmin.period = self.value()
+        return queryset
 
 
 def klass_list_to_html(class_queryset):
@@ -83,12 +154,14 @@ class UserAdmin(admin.ModelAdmin):
     search_fields = ['username', 'first_name', 'last_name']
 
     list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
-                    'is_student', 'create_date', 'last_login')
+                    'is_student', 'create_date', 'last_login', 'klass_count', 'post_count',
+                    'message_count',) #'like_count',)
 
     raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
 
-    list_filter = ('is_parent', 'is_teacher', 'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
+    list_filter = ('is_parent', 'is_teacher', ClassCountFilter, PostCountFilter, \
+                   'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
 
     fieldsets = (
         (None, {
@@ -134,6 +207,33 @@ class UserAdmin(admin.ModelAdmin):
     formfield_overrides = {
         models.CharField: {'widget': TextInput(attrs={'size': '30'})},
     }
+
+    def get_queryset(self, request):
+        qs = super(UserAdmin, self).get_queryset(request)
+        return qs.annotate(klass_count=Count('owned_class', distinct=True)) \
+            .annotate(post_count=Count('written_post', distinct=True)) \
+            .annotate(message_count=Count('message', distinct=True)) #\
+            # .annotate(like_count=Sum('written_post__like_count'))
+
+    def klass_count(self, obj):
+        return obj.klass_count
+
+    def post_count(self, obj):
+        return obj.post_count
+
+    def message_count(self, obj):
+        return obj.message_count
+
+    # def like_count(self, obj):
+    #     return obj.like_count
+
+    klass_count.admin_order_field = '-klass_count'
+
+    post_count.admin_order_field = '-post_count'
+
+    message_count.admin_order_field = '-message_count'
+
+    # like_count.admin_order_field = '-like_count'
 
     def save_model(self, request, obj, form, change):
         if obj and obj.id and ('password' in form.changed_data):
@@ -245,7 +345,93 @@ class MobileResetCodeAdmin(admin.ModelAdmin):
     list_display = ('identity', '_code', 'is_used', 'produced_count', 'create_date')
 
 
+class UserSummeryAdmin(admin.ModelAdmin):
+    change_list_template = '../templates/user/user_summary_change_list.html'
+    date_hierarchy = 'create_date'
+    period = 'month'
+
+    list_filter = (UserChartFilter,)
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(
+            request,
+            extra_context=extra_context,
+        )
+
+        try:
+            qs = response.context_data['cl'].queryset
+        except (AttributeError, KeyError):
+            return response
+
+        new_qs = qs.values('create_date').order_by('create_date')
+
+        def check_period(t1, t2, period='month'):
+
+            def check_year(t1, t2):
+                if t1.year == t2.year:
+                    return True
+                return False
+
+            def check_month(t1, t2):
+                if check_year(t1, t2):
+                    if t1.month == t2.month:
+                        return True
+                return False
+
+            def check_week(t1, t2):
+                if (check_year(t1, t2) and
+                        check_month(t1, t2)):
+                    if t1.isocalendar()[1] == t2.isocalendar()[1]:
+                        return True
+                return False
+
+            def check_day(t1, t2):
+                if (check_year(t1, t2) and
+                        check_month(t1, t2)):
+                    if t1.day == t2.day:
+                        return True
+                return False
+
+            periods = {
+                'year': check_year(t1, t2),
+                'month': check_month(t1, t2),
+                'week': check_week(t1, t2),
+                'day': check_day(t1, t2),
+                None: check_month(t1, t2),
+            }
+
+            return periods[period]
+
+        if new_qs.exists():
+            date_time = new_qs.first()['create_date']
+            summary_over_time = [
+                {
+                    'date': date_time,
+                    'count': 0
+                }
+            ]
+            high = 1
+            for obj in new_qs:
+                if check_period(obj['create_date'], date_time, period=self.period):
+                    summary_over_time[-1]['count'] += 1
+                else:
+                    if summary_over_time[-1]['count'] > high:
+                        high = summary_over_time[-1]['count']
+                    date_time = obj['create_date']
+                    summary_over_time.append({'date': date_time, 'count': 1})
+
+            if summary_over_time[-1]['count'] > high:
+                high = summary_over_time[-1]['count']
+
+            for date in range(0, len(summary_over_time)):
+                summary_over_time[date]['pct'] = 100 * summary_over_time[date]['count'] / high
+        response.context_data['summary_over_time'] = summary_over_time
+        
+        return response
+
+
 admin_site.register(User, UserAdmin)
 admin_site.register(UserInvitations, UserInvitationsAdmin)
 admin_site.register(ActivationCode, ActivationCodeAdmin)
 admin_site.register(MobileResetCode, MobileResetCodeAdmin)
+admin_site.register(UserStatistics, UserSummeryAdmin)

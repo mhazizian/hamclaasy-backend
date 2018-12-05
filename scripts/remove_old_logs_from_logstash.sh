@@ -1,0 +1,1 @@
+curator remove_old_logs_from_logstash.yml

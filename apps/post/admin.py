@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Count
 from django.forms import TextInput, Textarea
 from django.utils.html import format_html
 
@@ -15,9 +16,9 @@ class PostAdmin(admin.ModelAdmin):
         'writer__username', 'writer__first_name', 'writer__last_name',
         'klass__title', 'klass__school_name', 'description'
     ]
-    list_display = ('type', 'title', 'writer', 'klass', 'create_date', 'seen_count')
-    list_filter = ('create_date', 'type', )
-    raw_id_fields = ('writer', 'klass', )
+    list_display = ('type', 'title', 'writer', 'klass', 'create_date', 'like_count', 'seen_count')
+    list_filter = ('create_date', 'type',)
+    raw_id_fields = ('writer', 'klass',)
 
     fieldsets = (
         (None, {
@@ -45,13 +46,17 @@ class PostAdmin(admin.ModelAdmin):
         models.CharField: {'widget': Textarea(attrs={'rows': 1, 'cols': 30})},
     }
 
+    def get_queryset(self, request):
+        qs = super(PostAdmin, self).get_queryset(request)
+        return qs.annotate(seen_cnt=Count('users', distinct=True))
+
     def get_form(self, request, obj=None, **kwargs):
         form = super(PostAdmin, self).get_form(request, obj, **kwargs)
         form.base_fields['description'].widget.attrs['style'] = 'width: 60em;height: 15em;'
         return form
 
     def seen_count(self, obj):
-        return obj.seen_count
+        return obj.seen_cnt
 
     def id(self, obj):
         return obj.id
@@ -86,6 +91,8 @@ class PostAdmin(admin.ModelAdmin):
 
             )
         )
+
+    seen_count.admin_order_field = '-seen_cnt'
 
 
 class PostUserActivityAdmin(admin.ModelAdmin):

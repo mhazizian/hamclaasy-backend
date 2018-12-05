@@ -44,11 +44,12 @@ class ConversationTeacherDetailSerializer(serializers.ModelSerializer):
 class MessageSerializer(serializers.ModelSerializer):
     is_mine = serializers.SerializerMethodField(read_only=True)
     sender = BaseUserSerializer(many=False, read_only=True)
+    file_uuid = serializers.CharField(write_only=True, allow_blank=True, default=None)
 
     class Meta:
         model = Message
-        fields = ('id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message')
-        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message')
+        fields = ('id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'file_uuid')
+        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data')
 
     def get_is_mine(self, message):
         user = self.context['request'].user
