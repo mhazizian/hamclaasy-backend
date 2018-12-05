@@ -145,7 +145,7 @@ class MobileResetPasswordView(generics.UpdateAPIView):
             password=data['password'],
             code=data['code'],
         )
-        return Response(status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ChangePasswordView(generics.UpdateAPIView):
