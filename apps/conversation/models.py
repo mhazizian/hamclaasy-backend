@@ -239,7 +239,7 @@ class Conversation(models.Model):
 
 
 class Message(models.Model):
-    text = models.CharField(max_length=1000, null=True, default=None)
+    text = models.CharField(max_length=1000, null=True, default=None, blank=True)
     create_date = models.DateTimeField(default=timezone.now)
 
     sender = models.ForeignKey(
