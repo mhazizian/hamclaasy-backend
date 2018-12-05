@@ -6,6 +6,8 @@ __pycache__/
 .python-version
 env/
 venv/
+.venv/
+*/.DS_Store
 
 # IDE
 .idea/
