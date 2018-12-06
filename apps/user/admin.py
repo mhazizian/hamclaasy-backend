@@ -63,7 +63,7 @@ class ClassCountFilter(SimpleListFilter):
 
 
 class PostCountFilter(SimpleListFilter):
-    title = 'مرتب‌سازی بر اساس تعداد پست'
+    title = 'تعداد پست'
     parameter_name = 'post_count'
 
     def lookups(self, request, model_admin):
@@ -403,7 +403,7 @@ class UserSummeryAdmin(admin.ModelAdmin):
             for date in range(0, len(summary_over_time)):
                 summary_over_time[date]['pct'] = 100 * summary_over_time[date]['count'] / high
         response.context_data['summary_over_time'] = summary_over_time
-        
+
         return response
 
 
