@@ -83,6 +83,48 @@ class PostCountFilter(SimpleListFilter):
         return queryset.filter(**applied_filter[self.value()])
 
 
+class MessageCountFilter(SimpleListFilter):
+    title = 'تعداد پیام'
+    parameter_name = 'message_count'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('more than 5000', 'بیشتر از ۵۰۰۰ پیام'),
+            ('between 1000 and 5000', 'بین ۱۰۰۰ تا ۵۰۰۰ پیام'),
+            ('less than 1000', 'کمتر از ۱۰۰۰ پیام'),
+        )
+
+    def queryset(self, request, queryset):
+        applied_filter = {
+            None: {},
+            'more than 5000': {'message_count__gt': 5000},
+            'between 1000 and 5000': {'message_count__gte': 1000, 'message_count__lte': 5000},
+            'less than 1000': {'message_count__lt': 1000},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
+class LikeCountFilter(SimpleListFilter):
+    title = 'تعداد لایک'
+    parameter_name = 'like_count'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('more than 1500', 'بیشتر از ۱۵۰۰ لایک'),
+            ('between 500 and 1500', 'بین ۵۰۰ تا ۱۵۰۰ لایک'),
+            ('less than 500', 'کمتر از ۵۰۰ لایک'),
+        )
+
+    def queryset(self, request, queryset):
+        applied_filter = {
+            None: {},
+            'more than 1500': {'like_count__gt': 1500},
+            'between 500 and 1500': {'like_count__gte': 500, 'like_count__lte': 1500},
+            'less than 500': {'like_count__lt': 500},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
 class UserChartFilter(SimpleListFilter):
     title = 'بازه‌ی زمانی'
     parameter_name = 'UserChart'
@@ -160,8 +202,8 @@ class UserAdmin(admin.ModelAdmin):
     raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
 
-    list_filter = ('is_parent', 'is_teacher', ClassCountFilter, PostCountFilter, \
-                   'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
+    list_filter = ('is_parent', 'is_teacher', ClassCountFilter, PostCountFilter, MessageCountFilter,
+                   LikeCountFilter, 'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
 
     fieldsets = (
         (None, {
