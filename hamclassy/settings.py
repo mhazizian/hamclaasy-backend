@@ -111,7 +111,9 @@ REST_FRAMEWORK = {
 }
 
 FCM_DJANGO_SETTINGS = {
-    "FCM_SERVER_KEY": os.environ.get('HAMCLASSY_FCM_SERVER_KEY')
+    "FCM_SERVER_KEY": os.environ.get('HAMCLASSY_FCM_SERVER_KEY'),
+    # "FCM_SERVER": "fcm.googleapis.com/fcm/send",
+    "FCM_SERVER": "http://82.102.12.207:9090/proxy/fcm.googleapis.com/fcm/send",
 }
 
 CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://hamclassy:hamclassy@localhost:5672/hamclassy_vhost')
