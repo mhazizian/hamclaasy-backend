@@ -205,6 +205,78 @@ class CoTeacherPermissionsSerializer(serializers.ModelSerializer):
         fields = CO_TEACHER_PERMISSIONS
 
 
+class CoTeacherSerializer(serializers.ModelSerializer):
+    mobile_number = serializers.CharField(max_length=settings.USER_MOBILE_MAX_LENGTH, write_only=True)
+    id = serializers.IntegerField(read_only=True)
+    co_teacher_membership_id = serializers.IntegerField(read_only=True)
+    first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, read_only=True)
+    last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, read_only=True)
+    gender = serializers.CharField(max_length=1, read_only=True)
+    permissions = CoTeacherPermissionsSerializer()
+
+    class Meta:
+        model = ClassCoTeacherMembership
+        exclude = ('klass', 'co_teacher')
+
+    def create(self, validated_data):
+        mobile_number = validated_data['mobile_number']
+        klass = validated_data['klass']
+        teacher = klass.owner
+        probable_co_teacher = User.objects.all().filter(mobile=mobile_number)
+
+        if probable_co_teacher.exists():
+            if teacher == probable_co_teacher.first():
+                raise exc.ForbiddenSelfBeingCoTeacher
+            if not probable_co_teacher.first().is_teacher:
+                raise exc.UserIsNotTeacherException
+            if probable_co_teacher.first() in klass.co_teachers.all():
+                raise exc.CoTeacherAlreadyAddedToClass
+        else:
+            raise exc.UserNotFoundException
+
+        del validated_data['mobile_number']
+
+        if validated_data['permissions']['conversation_access_permission']:
+            add_to_conversation(klass=klass, user=probable_co_teacher.first())
+
+        instance = ClassCoTeacherMembership.objects.create(
+            co_teacher=probable_co_teacher.first(),
+            **validated_data['permissions'],
+            klass=validated_data['klass'],
+        )
+        del validated_data['klass']
+
+        return serializer_data(instance)
+
+    def update(self, instance, validated_data):
+        if not instance.conversation_access_permission and \
+                validated_data['permissions']['conversation_access_permission']:
+            add_to_conversation(klass=instance.klass, user=instance.co_teacher)
+
+        elif instance.conversation_access_permission and \
+                not validated_data['permissions']['conversation_access_permission']:
+            Conversation.objects.delete_klass_co_teacher_conversation(
+                co_teacher=instance.co_teacher,
+                klass=instance.klass
+            )
+
+        super().update(instance, validated_data['permissions'])
+
+        return serializer_data(instance)
+
+
+def serializer_data(instance):
+    data = {
+        'first_name': instance.co_teacher.first_name,
+        'last_name': instance.co_teacher.last_name,
+        'gender': instance.co_teacher.gender,
+        'id': instance.co_teacher.id,
+        'co_teacher_membership_id': instance.id,
+        'permissions': {p: getattr(instance, p) for p in CO_TEACHER_PERMISSIONS}
+    }
+    return data
+
+
 def add_to_conversation(klass, user):
     for conversation in Conversation.objects.filter(klass_id=klass.id):
         ConversationMembers.objects.create(
