@@ -7,7 +7,7 @@ from apps.conversation.models import ConversationMembers, Conversation
 from apps.file.models import File
 from apps.user.models import GENDER_CHOICES, User
 from utils import exc
-from .models import Class, ClassStudentMembership, ClassCoTeacherMembership
+from .models import Class, ClassStudentMembership, ClassCoTeacherMembership, CO_TEACHER_PERMISSIONS
 from apps.user.serializers import BaseUserSerializer
 from django.conf import settings
 
@@ -197,6 +197,12 @@ class CoTeacherMembershipSerializer(serializers.ModelSerializer):
             )
 
         return super().update(instance, validated_data)
+
+
+class CoTeacherPermissionsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClassCoTeacherMembership
+        fields = CO_TEACHER_PERMISSIONS
 
 
 def add_to_conversation(klass, user):
