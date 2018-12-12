@@ -150,7 +150,7 @@ class CreateStudentSerializer(serializers.Serializer):
     #     return obj.image.link
 
 
-class CoTeacherSerializer(serializers.ModelSerializer):
+class CoTeacherMembershipSerializer(serializers.ModelSerializer):
     mobile_number = serializers.CharField(max_length=settings.USER_MOBILE_MAX_LENGTH, write_only=True)
     co_teacher = BaseUserSerializer(many=False, read_only=True)
 

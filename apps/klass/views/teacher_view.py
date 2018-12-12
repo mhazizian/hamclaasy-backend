@@ -10,7 +10,7 @@ from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
-    CoTeacherSerializer
+    CoTeacherMembershipSerializer
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
     ActionOnStudentInsideClassPermission, ClassDetailPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
@@ -203,7 +203,7 @@ class CoTeacherListCreateView(generics.ListCreateAPIView):
     get_object method returnes Class object
     """
     permission_classes = (TeacherPermission, ClassOwnerPermission)
-    serializer_class = CoTeacherSerializer
+    serializer_class = CoTeacherMembershipSerializer
 
     def perform_create(self, serializer):
         serializer.save(
@@ -239,7 +239,7 @@ class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
     Retrieve, Update or Delete a ClassCoTeacherMembership object.
     """
     permission_classes = (TeacherPermission, ClassOwnerPermission)
-    serializer_class = CoTeacherSerializer
+    serializer_class = CoTeacherMembershipSerializer
 
     def get_object(self):
         obj = get_object_or_404(
