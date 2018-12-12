@@ -113,7 +113,7 @@ REST_FRAMEWORK = {
 FCM_DJANGO_SETTINGS = {
     "FCM_SERVER_KEY": os.environ.get('HAMCLASSY_FCM_SERVER_KEY'),
     # "FCM_SERVER": "fcm.googleapis.com/fcm/send",
-    "FCM_SERVER": "http://82.102.12.207:9090/proxy/fcm.googleapis.com/fcm/send",
+    "FCM_SERVER": "http://82.102.12.207:9090/proxy/https://fcm.googleapis.com/fcm/send",
 }
 
 CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://hamclassy:hamclassy@localhost:5672/hamclassy_vhost')
@@ -267,7 +267,8 @@ CKEDITOR_CONFIGS = {
 }
 
 RAVEN_CONFIG = {
-    'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
+    # 'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
+    'dsn': "http://82.102.12.207:9090/proxy/" + os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
 }
 
 FCM_MAX_DEVICE_PER_USER = 15
