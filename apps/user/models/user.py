@@ -125,8 +125,8 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
         on_delete=models.SET_NULL,
     )
 
-    image = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL,)
-    banner = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL,)
+    image = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL, )
+    banner = models.ForeignKey(File, null=True, related_name='+', on_delete=models.SET_NULL, )
 
     score = models.PositiveIntegerField(default=0)
 
@@ -140,6 +140,11 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
     is_student = models.BooleanField(default=False)
+
+    klass_count = models.PositiveSmallIntegerField(default=0, null=True)
+    post_count = models.PositiveSmallIntegerField(default=0, null=True)
+    message_count = models.PositiveIntegerField(default=0, null=True)
+    like_count = models.PositiveIntegerField(default=0, null=True)
 
     is_busy = models.BooleanField(default=False)
 
