@@ -267,8 +267,7 @@ CKEDITOR_CONFIGS = {
 }
 
 RAVEN_CONFIG = {
-    # 'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
-    'dsn': "http://82.102.12.207:9090/proxy/" + os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
+    'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
 }
 
 FCM_MAX_DEVICE_PER_USER = 15
