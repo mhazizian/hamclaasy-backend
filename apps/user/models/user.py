@@ -141,10 +141,10 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     is_parent = models.BooleanField(default=False)
     is_student = models.BooleanField(default=False)
 
-    klass_count = models.PositiveSmallIntegerField(default=0)
-    post_count = models.PositiveSmallIntegerField(default=0)
-    message_count = models.PositiveIntegerField(default=0)
-    like_count = models.PositiveIntegerField(default=0)
+    klass_count = models.PositiveSmallIntegerField(default=0, null=True)
+    post_count = models.PositiveSmallIntegerField(default=0, null=True)
+    message_count = models.PositiveIntegerField(default=0, null=True)
+    like_count = models.PositiveIntegerField(default=0, null=True)
 
     is_busy = models.BooleanField(default=False)
 
