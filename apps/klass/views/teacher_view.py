@@ -10,7 +10,7 @@ from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
-    CoTeacherSerializer
+    CoTeacherSerializer, serializer_data
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
     ActionOnStudentInsideClassPermission, ClassDetailPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
@@ -222,7 +222,10 @@ class CoTeacherListCreateView(generics.ListCreateAPIView):
         raise exceptions.PermissionDenied()
 
     def get_queryset(self):
-        return ClassCoTeacherMembership.objects.all().filter(klass_id=self.kwargs['class_id'])
+        instances = ClassCoTeacherMembership.objects.all().filter(klass_id=self.kwargs['class_id'])
+
+        return [serializer_data(instance) for instance in instances]
+
 
     def get_object(self):
         klass = get_object_or_404(
