@@ -259,6 +259,11 @@ class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
         self.check_object_permissions(self.request, obj.klass)
         return obj
 
+    def retrieve(self, request, *args, **kwargs):
+        instance = serializer_data(self.get_object())
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
     def perform_destroy(self, instance):
         co_teacher_membership = self.get_object()
         if co_teacher_membership.conversation_access_permission:
