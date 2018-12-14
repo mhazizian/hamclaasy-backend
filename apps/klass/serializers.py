@@ -212,6 +212,7 @@ class CoTeacherSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, read_only=True)
     last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, read_only=True)
     gender = serializers.CharField(max_length=1, read_only=True)
+    image_link = serializers.CharField(max_length=1000, read_only=True)
     permissions = CoTeacherPermissionsSerializer()
 
     class Meta:
@@ -270,6 +271,7 @@ def serializer_data(instance):
         'first_name': instance.co_teacher.first_name,
         'last_name': instance.co_teacher.last_name,
         'gender': instance.co_teacher.gender,
+        'image_link': instance.co_teacher.image_link,
         'id': instance.co_teacher.id,
         'co_teacher_membership_id': instance.id,
         'permissions': {p: getattr(instance, p) for p in CO_TEACHER_PERMISSIONS}
