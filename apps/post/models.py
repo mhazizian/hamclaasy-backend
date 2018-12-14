@@ -228,3 +228,10 @@ class PostUserActivity(models.Model):
         db_table = 'post_post_user_activity'
         unique_together = ("post", "user")
         ordering = ['-seen_date']
+
+
+class PostStatistics(Post):
+    class Meta:
+        proxy = True
+        verbose_name = 'Post Statistics'
+        verbose_name_plural = 'Posts Statistics'
