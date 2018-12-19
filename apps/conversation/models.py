@@ -18,7 +18,7 @@ class MessageManager(models.Manager):
 
     def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True, file_uuid=None,
                **extra_fields):
-        if ((not text) or text == '') and (file_uuid=None):
+        if (((not text) or text == '') and (file_uuid=None)):
             raise exc.CreateMessageNoDataException
 
         message = self.model(
