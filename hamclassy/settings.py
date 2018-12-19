@@ -62,7 +62,7 @@ INSTALLED_APPS = [
     'ckeditor',
     'corsheaders',
     'captcha',
-    'raven.contrib.django.raven_compat',
+    # 'raven.contrib.django.raven_compat',
     'elasticapm.contrib.django',
 
     # internal apps
@@ -266,9 +266,9 @@ CKEDITOR_CONFIGS = {
     }
 }
 
-RAVEN_CONFIG = {
-    'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
-}
+# RAVEN_CONFIG = {
+#     'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
+# }
 
 FCM_MAX_DEVICE_PER_USER = 15
 
@@ -276,7 +276,7 @@ ELASTIC_APM = {
     'SERVICE_NAME': 'apm-server',
 
     # for disabling apm service in development settings:
-    # 'DEBUG': True,
+    'DEBUG': True,
 }
 
 LOGGING = {
