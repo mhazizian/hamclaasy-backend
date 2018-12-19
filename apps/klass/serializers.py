@@ -274,9 +274,16 @@ def serializer_data(instance):
         'image_link': instance.co_teacher.image_link,
         'id': instance.co_teacher.id,
         'co_teacher_membership_id': instance.id,
-        'permissions': {p: getattr(instance, p) for p in CO_TEACHER_PERMISSIONS}
+        'permissions': get_co_teacher_permissions(instance)
     }
     return data
+
+
+def get_co_teacher_permissions(co_teacher_membership):
+    permissions = {
+        p: getattr(co_teacher_membership, p) for p in CO_TEACHER_PERMISSIONS
+    }
+    return permissions
 
 
 def add_to_conversation(klass, user):
