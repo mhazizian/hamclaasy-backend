@@ -10,7 +10,7 @@ from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
-    CoTeacherSerializer, serializer_data
+    CoTeacherSerializer, serializer_data, get_co_teacher_permissions
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
     ActionOnStudentInsideClassPermission, ClassDetailPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
@@ -43,6 +43,20 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Class.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if self.request.user == instance.owner:
+            permissions = None
+        else:
+            co_teacher_membership = ClassCoTeacherMembership.objects.get(co_teacher=self.request.user)
+            permissions = get_co_teacher_permissions(co_teacher_membership)
+            print(permissions)
+        serializer = self.get_serializer(instance)
+        # serializer.is_valid(raise_exception=True)
+        data = serializer.data
+        data.update({'permissions': permissions})
+        return Response(data)
 
     def perform_update(self, serializer):
         """
@@ -225,7 +239,6 @@ class CoTeacherListCreateView(generics.ListCreateAPIView):
         instances = ClassCoTeacherMembership.objects.all().filter(klass_id=self.kwargs['class_id'])
 
         return [serializer_data(instance) for instance in instances]
-
 
     def get_object(self):
         klass = get_object_or_404(
