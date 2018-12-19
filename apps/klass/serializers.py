@@ -49,7 +49,6 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
-    co_teachers = BaseUserSerializer(read_only=True, many=True)
     students = serializers.SerializerMethodField(read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
@@ -85,12 +84,12 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
         model = Class
         fields = (
             'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
-            'owner', 'co_teachers', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count',
+            'owner', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count',
             'banner_link'
         )
 
         read_only_fields = (
-            'id', 'owner', 'co_teachers', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
+            'id', 'owner', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
         )
 
 
