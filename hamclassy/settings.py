@@ -63,7 +63,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'captcha',
     # 'raven.contrib.django.raven_compat',
-    'elasticapm.contrib.django',
+    # 'elasticapm.contrib.django',
 
     # internal apps
     'apps.core',
@@ -122,7 +122,7 @@ CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localho
 
 MIDDLEWARE = [
     # corsheaders middleware
-    'elasticapm.contrib.django.middleware.TracingMiddleware',
+    # 'elasticapm.contrib.django.middleware.TracingMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
@@ -272,12 +272,12 @@ CKEDITOR_CONFIGS = {
 
 FCM_MAX_DEVICE_PER_USER = 15
 
-ELASTIC_APM = {
-    'SERVICE_NAME': 'apm-server',
-
-    # for disabling apm service in development settings:
-    'DEBUG': True,
-}
+# ELASTIC_APM = {
+#     'SERVICE_NAME': 'apm-server',
+#
+#     # for disabling apm service in development settings:
+#     'DEBUG': True,
+# }
 
 LOGGING = {
     'version': 1,
@@ -288,10 +288,10 @@ LOGGING = {
         },
     },
     'handlers': {
-        'elasticapm': {
-            'level': 'INFO',
-            'class': 'elasticapm.contrib.django.handlers.LoggingHandler',
-        },
+        # 'elasticapm': {
+        #     'level': 'INFO',
+        #     'class': 'elasticapm.contrib.django.handlers.LoggingHandler',
+        # },
         'console': {
             'level': 'DEBUG',
             'class': 'logging.StreamHandler',
@@ -306,19 +306,19 @@ LOGGING = {
         },
         'notification': {
             'level': 'INFO',
-            'handlers': ['elasticapm'],
+            'handlers': ['console'],
             # 'propagate': False,
         },
         'sms_service': {
             'level': 'INFO',
-            'handlers': ['elasticapm'],
+            'handlers': ['console'],
             # 'propagate': False,
         },
         # Log errors from the Elastic APM module to the console (recommended)
-        'elasticapm.errors': {
-            'level': 'ERROR',
-            'handlers': ['console'],
-            'propagate': False,
-        },
+        # 'elasticapm.errors': {
+        #     'level': 'ERROR',
+        #     'handlers': ['console'],
+        #     'propagate': False,
+        # },
     },
 }
