@@ -301,17 +301,20 @@ LOGGING = {
     'loggers': {
         'django.db.backends': {
             'level': 'ERROR',
-            'handlers': ['console'],
+            'handlers': [],
+            # 'handlers': ['elasticapm'],
             'propagate': False,
         },
         'notification': {
             'level': 'INFO',
-            'handlers': ['console'],
+            'handlers': [],
+            # 'handlers': ['elasticapm'],
             # 'propagate': False,
         },
         'sms_service': {
             'level': 'INFO',
-            'handlers': ['console'],
+            'handlers': [],
+            # 'handlers': ['elasticapm'],
             # 'propagate': False,
         },
         # Log errors from the Elastic APM module to the console (recommended)

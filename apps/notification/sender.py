@@ -76,8 +76,8 @@ class NotificationSender:
         def send_new_message_android(self, receivers, notification_data, notification_dict):
             if len(receivers) == 0:
                 return
-            send_message_to_users(
-                users=receivers,
+            send_message_to_users_by_id.delay(
+                users_id=[receiver.id for receiver in receivers],
                 client_type='android',
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
@@ -90,8 +90,8 @@ class NotificationSender:
         def send_new_message_web(self, receivers, notification_data, notification_dict, web_click_action=None):
             if len(receivers) == 0:
                 return
-            send_message_to_users(
-                users=receivers,
+            send_message_to_users_by_id.delay(
+                users_id=[receiver.id for receiver in receivers],
                 client_type='web',
                 click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
                 icon=self.WEB_ICON,
@@ -140,7 +140,7 @@ class NotificationSender:
             self.send_new_join_req_web(receiver_id, notification_data, notification_dict)
 
         def send_new_join_req_android(self, receiver_id, notification_data, notification_dict):
-            send_message_to_user(
+            send_message_to_user.delay(
                 user_id=receiver_id,
                 client_type='android',
                 # click_action=self.ANDROID_CLICK_ACTION,
@@ -151,7 +151,7 @@ class NotificationSender:
             )
 
         def send_new_join_req_web(self, receiver_id, notification_data, notification_dict):
-            send_message_to_user(
+            send_message_to_user.delay(
                 user_id=receiver_id,
                 client_type='web',
                 click_action=self.WEB_CLICK_ACTION,
@@ -275,7 +275,7 @@ class NotificationSender:
         def send_new_message_android(self, receivers_id, notification_data, notification_dict):
             if len(receivers_id) == 0:
                 return
-            send_message_to_users_by_id(
+            send_message_to_users_by_id.delay(
                 users_id=receivers_id,
                 client_type='android',
                 click_action=self.ANDROID_CLICK_ACTION,
@@ -288,7 +288,7 @@ class NotificationSender:
         def send_new_message_web(self, receivers_id, notification_data, notification_dict, web_click_action=None):
             if len(receivers_id) == 0:
                 return
-            send_message_to_users_by_id(
+            send_message_to_users_by_id.delay(
                 users_id=receivers_id,
                 client_type='web',
                 click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
@@ -339,8 +339,8 @@ class NotificationSender:
         def send_new_message_android(self, receivers, notification_data, notification_dict):
             if len(receivers) == 0:
                 return
-            send_message_to_users(
-                users=receivers,
+            send_message_to_users_by_id.delay(
+                users_id=[receiver.id for receiver in receivers],
                 client_type='android',
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
@@ -353,8 +353,8 @@ class NotificationSender:
         def send_new_message_web(self, receivers, notification_data, notification_dict, web_click_action=None):
             if len(receivers) == 0:
                 return
-            send_message_to_users(
-                users=receivers,
+            send_message_to_users_by_id.delay(
+                users_id=[receiver.id for receiver in receivers],
                 client_type='web',
                 click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
                 icon=self.WEB_ICON,
