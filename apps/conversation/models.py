@@ -277,6 +277,9 @@ class Message(models.Model):
         self.is_deleted = True
         self.save()
 
+        self.conversation.last_message['is_deleted'] = True
+        self.conversation.save()
+
     def send_notification(self):
         student_parents_id = self.conversation.student.get_parents_id()
         teacher_receivers = self.conversation.members.all().exclude(id__in=student_parents_id)
