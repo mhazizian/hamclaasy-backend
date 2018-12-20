@@ -170,7 +170,10 @@ class Conversation(models.Model):
         return participant_detail.unread_count
 
     def add_message(self, message):
+        # from .serializers import MessageSerializer
+        # self.last_message = MessageSerializer(instance=message).data
         self.last_message = {
+            'id': self.id,
             'text': message.text,
             'sender_id': message.sender_id,
             'is_system_message': message.is_system_message,
