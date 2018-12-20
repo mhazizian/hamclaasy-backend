@@ -105,6 +105,14 @@ class ConversationManager(models.Manager):
             member = ConversationMembers.objects.filter(conversation=conversation, user=co_teacher)
             member.delete()
 
+            Message.objects.create(
+                conversation=conversation,
+                text=conversation.get_leave_message_text(co_teacher),
+                sender=None,
+                is_system_message=True,
+                send_notification=True
+            )
+
 
 class ConversationMembersManager(models.Manager):
     use_in_migrations = False
@@ -208,6 +216,15 @@ class Conversation(models.Model):
             )
         return "خانم {user} به روزنگار کلاس {klass_caption} پیوست".format(
             klass_caption=self.klass.caption,
+            user=user.get_full_name()
+        )
+
+    def get_leave_message_text(self, user):
+        if user.gender == 'M':
+            return "آقای {user} از روزنگار رفت".format(
+                user=user.get_full_name()
+            )
+        return "خانم {user} از روزنگار رفت".format(
             user=user.get_full_name()
         )
 
