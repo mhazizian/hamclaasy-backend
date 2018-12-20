@@ -175,8 +175,7 @@ class Conversation(models.Model):
             'sender_id': message.sender_id,
             'is_system_message': message.is_system_message,
             'is_deleted': message.is_deleted,
-            'file_data': message.file_data,
-            'create_date': self.last_message_time,
+            'file_data': message.file_data
         }
         self.last_message_time = message.create_date
         self.save()
