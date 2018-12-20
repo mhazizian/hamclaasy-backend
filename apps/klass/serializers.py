@@ -290,7 +290,6 @@ def add_to_conversation(klass, user):
         ConversationMembers.objects.create(
             conversation=conversation,
             user=user,
-            create_join_message=True
         )
 
 

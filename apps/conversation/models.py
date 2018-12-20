@@ -72,7 +72,14 @@ class ConversationManager(models.Manager):
                     ConversationMembers.objects.create(
                         conversation=conversation,
                         user=membership.co_teacher,
-                        create_join_message=False
+                        send_join_message_notification=False
+                    )
+                    Message.objects.create(
+                        conversation=conversation,
+                        text=conversation.get_join_message_text(membership.co_teacher),
+                        sender=None,
+                        is_system_message=True,
+                        send_notification=True
                     )
 
             if student.mother:
