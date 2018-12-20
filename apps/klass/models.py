@@ -425,3 +425,13 @@ class ClassCoTeacherMembership(models.Model):
         if not co_teacher.exists():
             raise exc.UserIsNotCoTeacherOfTheClass
         return co_teacher.first()
+
+
+CO_TEACHER_PERMISSIONS = (
+    'add_student_permission', 'edit_student_permission', 'remove_student_permission',
+    'add_story_permission', 'edit_story_permission', 'remove_story_permission',
+    'add_announcement_permission', 'edit_announcement_permission', 'remove_announcement_permission',
+    'add_badge_permission', 'edit_badge_permission', 'remove_badge_permission', 'assign_badge_permission',
+    'conversation_access_permission',
+    'add_group_permission', 'edit_group_permission', 'remove_group_permission'
+)

@@ -63,7 +63,7 @@ class ClassCountFilter(SimpleListFilter):
 
 
 class PostCountFilter(SimpleListFilter):
-    title = 'مرتب‌سازی بر اساس تعداد پست'
+    title = 'تعداد پست'
     parameter_name = 'post_count'
 
     def lookups(self, request, model_admin):
@@ -79,6 +79,48 @@ class PostCountFilter(SimpleListFilter):
             'more than 9': {'post_count__gt': 9},
             'between 3 and 9': {'post_count__gte': 3, 'post_count__lte': 9},
             'less than 3': {'post_count__lt': 3},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
+class MessageCountFilter(SimpleListFilter):
+    title = 'تعداد پیام'
+    parameter_name = 'message_count'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('more than 5000', 'بیشتر از ۵۰۰۰ پیام'),
+            ('between 1000 and 5000', 'بین ۱۰۰۰ تا ۵۰۰۰ پیام'),
+            ('less than 1000', 'کمتر از ۱۰۰۰ پیام'),
+        )
+
+    def queryset(self, request, queryset):
+        applied_filter = {
+            None: {},
+            'more than 5000': {'message_count__gt': 5000},
+            'between 1000 and 5000': {'message_count__gte': 1000, 'message_count__lte': 5000},
+            'less than 1000': {'message_count__lt': 1000},
+        }
+        return queryset.filter(**applied_filter[self.value()])
+
+
+class LikeCountFilter(SimpleListFilter):
+    title = 'تعداد لایک'
+    parameter_name = 'like_count'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('more than 1500', 'بیشتر از ۱۵۰۰ لایک'),
+            ('between 500 and 1500', 'بین ۵۰۰ تا ۱۵۰۰ لایک'),
+            ('less than 500', 'کمتر از ۵۰۰ لایک'),
+        )
+
+    def queryset(self, request, queryset):
+        applied_filter = {
+            None: {},
+            'more than 1500': {'like_count__gt': 1500},
+            'between 500 and 1500': {'like_count__gte': 500, 'like_count__lte': 1500},
+            'less than 500': {'like_count__lt': 500},
         }
         return queryset.filter(**applied_filter[self.value()])
 
@@ -155,13 +197,13 @@ class UserAdmin(admin.ModelAdmin):
 
     list_display = ('detail_link', 'username', 'first_name', 'gender', 'last_name',
                     'is_student', 'create_date', 'last_login', 'klass_count', 'post_count',
-                    'message_count',) #'like_count',)
+                    'message_count', 'like_count',)
 
     raw_id_fields = ('mother', 'father',)
     actions = ['toggle_gender', ]
 
-    list_filter = ('is_parent', 'is_teacher', ClassCountFilter, PostCountFilter, \
-                   'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
+    list_filter = ('is_parent', 'is_teacher', ClassCountFilter, PostCountFilter, MessageCountFilter,
+                   LikeCountFilter, 'is_student', 'gender', 'last_login', 'create_date', CommonNameFilter)
 
     fieldsets = (
         (None, {
@@ -210,30 +252,7 @@ class UserAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         qs = super(UserAdmin, self).get_queryset(request)
-        return qs.annotate(klass_count=Count('owned_class', distinct=True)) \
-            .annotate(post_count=Count('written_post', distinct=True)) \
-            .annotate(message_count=Count('message', distinct=True)) #\
-            # .annotate(like_count=Sum('written_post__like_count'))
-
-    def klass_count(self, obj):
-        return obj.klass_count
-
-    def post_count(self, obj):
-        return obj.post_count
-
-    def message_count(self, obj):
-        return obj.message_count
-
-    # def like_count(self, obj):
-    #     return obj.like_count
-
-    klass_count.admin_order_field = '-klass_count'
-
-    post_count.admin_order_field = '-post_count'
-
-    message_count.admin_order_field = '-message_count'
-
-    # like_count.admin_order_field = '-like_count'
+        return qs
 
     def save_model(self, request, obj, form, change):
         if obj and obj.id and ('password' in form.changed_data):
@@ -426,7 +445,7 @@ class UserSummeryAdmin(admin.ModelAdmin):
             for date in range(0, len(summary_over_time)):
                 summary_over_time[date]['pct'] = 100 * summary_over_time[date]['count'] / high
         response.context_data['summary_over_time'] = summary_over_time
-        
+
         return response
 
 
