@@ -6,6 +6,8 @@ from apps.post.models import PostUserActivity
 from apps.user.models import User
 
 
+# TODO : whether add this function to celery or not,
+# maybe before completion of function, parents have visited some post and unread_counts get invalid value
 @shared_task
 def announce_class_posts_to_new_student(klass_id, student_id):
     from apps.klass.models import Class
