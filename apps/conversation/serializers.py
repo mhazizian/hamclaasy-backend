@@ -52,8 +52,10 @@ class MessageSerializer(serializers.ModelSerializer):
         read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data')
 
     def get_is_mine(self, message):
-        user = self.context['request'].user
-        return message.is_mine(user)
+        if self.context and ('request' in self.context):
+            user = self.context['request'].user
+            return message.is_mine(user)
+        return None
 
 
 class GroupMessageSerializer(serializers.Serializer):

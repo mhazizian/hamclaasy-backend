@@ -62,8 +62,8 @@ INSTALLED_APPS = [
     'ckeditor',
     'corsheaders',
     'captcha',
-    'raven.contrib.django.raven_compat',
-    'elasticapm.contrib.django',
+    # 'raven.contrib.django.raven_compat',
+    # 'elasticapm.contrib.django',
 
     # internal apps
     'apps.core',
@@ -122,7 +122,7 @@ CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localho
 
 MIDDLEWARE = [
     # corsheaders middleware
-    'elasticapm.contrib.django.middleware.TracingMiddleware',
+    # 'elasticapm.contrib.django.middleware.TracingMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
@@ -266,18 +266,18 @@ CKEDITOR_CONFIGS = {
     }
 }
 
-RAVEN_CONFIG = {
-    'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
-}
+# RAVEN_CONFIG = {
+#     'dsn': os.environ.get('SENTRY_RAVEN_CONFIG_DSN', 'https://<client_id>@sentry.io')
+# }
 
 FCM_MAX_DEVICE_PER_USER = 15
 
-ELASTIC_APM = {
-    'SERVICE_NAME': 'apm-server',
-
-    # for disabling apm service in development settings:
-    # 'DEBUG': True,
-}
+# ELASTIC_APM = {
+#     'SERVICE_NAME': 'apm-server',
+#
+#     # for disabling apm service in development settings:
+#     'DEBUG': True,
+# }
 
 LOGGING = {
     'version': 1,
@@ -288,10 +288,10 @@ LOGGING = {
         },
     },
     'handlers': {
-        'elasticapm': {
-            'level': 'INFO',
-            'class': 'elasticapm.contrib.django.handlers.LoggingHandler',
-        },
+        # 'elasticapm': {
+        #     'level': 'INFO',
+        #     'class': 'elasticapm.contrib.django.handlers.LoggingHandler',
+        # },
         'console': {
             'level': 'DEBUG',
             'class': 'logging.StreamHandler',
@@ -301,24 +301,27 @@ LOGGING = {
     'loggers': {
         'django.db.backends': {
             'level': 'ERROR',
-            'handlers': ['console'],
+            'handlers': [],
+            # 'handlers': ['elasticapm'],
             'propagate': False,
         },
         'notification': {
             'level': 'INFO',
-            'handlers': ['elasticapm'],
+            'handlers': [],
+            # 'handlers': ['elasticapm'],
             # 'propagate': False,
         },
         'sms_service': {
             'level': 'INFO',
-            'handlers': ['elasticapm'],
+            'handlers': [],
+            # 'handlers': ['elasticapm'],
             # 'propagate': False,
         },
         # Log errors from the Elastic APM module to the console (recommended)
-        'elasticapm.errors': {
-            'level': 'ERROR',
-            'handlers': ['console'],
-            'propagate': False,
-        },
+        # 'elasticapm.errors': {
+        #     'level': 'ERROR',
+        #     'handlers': ['console'],
+        #     'propagate': False,
+        # },
     },
 }
