@@ -38,7 +38,7 @@ class MessageList(generics.ListCreateAPIView):
 
         # TODO: apply this limit in DataBase as well
         # TODO: send max message len in init API
-        if len(serializer.validated_data['text']) > 500:
+        if len(serializer.validated_data['text']) > 1000:
             raise exc.MessageTooLongException
 
         serializer.save(sender=self.request.user, conversation=conversation)
