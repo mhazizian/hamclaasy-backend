@@ -20,6 +20,7 @@ urlpatterns = [
 
     url(r'^parent/childes/(?P<child_id>[0-9]+)/$', views.ParentClassList.as_view()),
     url(r'^parent/(?P<class_id>[0-9]+)/$', views.ParentClassDetail.as_view()),
+    url(r'^parent/(?P<class_id>[0-9]+)/childes-info$', views.ParentChildesInClassInfo.as_view()),
 
     # url(r'^parent/invite-code/(?P<invite_code>[0-9A-Za-z]+)/$', views.InviteCodeInfo.as_view()),
     # TODO : remove persian digits from following endpoints:
