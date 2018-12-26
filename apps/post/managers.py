@@ -21,7 +21,7 @@ class PostManager(models.Manager):
             post.files.add(file)
 
         if announce_to_audience:
-            announce_new_post_to_audience(post.id)
+            announce_new_post_to_audience.delay(post.id)
         return post
 
     def create(self, type, files_uuid, title='', description='', announce_to_audience=True, **extra_fields):

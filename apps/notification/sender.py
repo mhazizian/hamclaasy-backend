@@ -251,10 +251,11 @@ class NotificationSender:
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, post_id, title, body, receivers_id):
+        def __init__(self, post_id, klass_id, title, body, receivers_id):
             notification_data = dict(
                 key=self.KEY,
                 post_id=post_id,
+                klass_id=klass_id
             )
             notification_dict = dict(
                 title=title,

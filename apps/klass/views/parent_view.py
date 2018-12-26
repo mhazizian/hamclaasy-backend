@@ -45,6 +45,21 @@ class ParentClassDetail(generics.RetrieveAPIView):
     lookup_url_kwarg = 'class_id'
 
 
+class ParentChildesInClassInfo(generics.ListAPIView):
+    """
+    Retrieve a class instance for parents
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = BaseUserSerializer
+    lookup_url_kwarg = 'class_id'
+
+    def get_queryset(self):
+        user = self.request.user
+        klass_id = self.kwargs[self.lookup_url_kwarg]
+        klass = get_object_or_404(Class.objects.all(), id=klass_id)
+        return user.childes.all() & klass.students.all()
+
+
 # class InviteCodeInfo(generics.RetrieveAPIView):
 #     """
 #     Retrieve information about given invite_code
