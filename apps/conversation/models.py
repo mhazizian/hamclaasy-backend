@@ -184,7 +184,7 @@ class Conversation(models.Model):
         self.save()
 
     def update_last_seen(self, user):
-        see_conversation(conversation_id=self.id, user_id=user.id)
+        see_conversation.delay(conversation_id=self.id, user_id=user.id)
 
     def get_join_message_text(self, user):
         if user.id == self.student.mother_id:
