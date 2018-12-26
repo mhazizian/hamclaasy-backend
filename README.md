@@ -53,8 +53,8 @@ $ celery -A hamclassy worker -l info
 Document: http://docs.celeryproject.org/en/latest/userguide/daemonizing.html
 
 ```
-1- install RabbitMQ
-2- install redis
+1- install RabbitMQ : https://www.digitalocean.com/community/tutorials/how-to-install-and-manage-rabbitmq
+2- install redis : for ubuntu 16.04 : https://askubuntu.com/questions/868848/how-to-install-redis-on-ubuntu-16-04
 3- put `celery.service` file into `/etc/systemd/system/`
 4- put  `celery` file into `/etc/conf.d/`
 5- run `mkdir /var/run/celery`

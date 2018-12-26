@@ -18,7 +18,7 @@ class MessageManager(models.Manager):
 
     def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True, file_uuid=None,
                **extra_fields):
-        if (not text) or text == '':
+        if (((not text) or text == '') and (file_uuid == None)):
             raise exc.CreateMessageNoDataException
 
         message = self.model(
@@ -185,7 +185,10 @@ class Conversation(models.Model):
         return participant_detail.unread_count
 
     def add_message(self, message):
+        # from .serializers import MessageSerializer
+        # self.last_message = MessageSerializer(instance=message).data
         self.last_message = {
+            'id': self.id,
             'text': message.text,
             'sender_id': message.sender_id,
             'is_system_message': message.is_system_message,
@@ -300,6 +303,9 @@ class Message(models.Model):
         # self.text = ""
         self.is_deleted = True
         self.save()
+
+        self.conversation.last_message['is_deleted'] = True
+        self.conversation.save()
 
     def send_notification(self):
         student_parents_id = self.conversation.student.get_parents_id()
