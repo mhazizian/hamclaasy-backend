@@ -56,6 +56,7 @@ CORS_ALLOW_HEADERS = (
     'x-requested-with',
     # 'content-disposition',
     'cache-control',
+    'pragma',
 )
 
 # Application definition
