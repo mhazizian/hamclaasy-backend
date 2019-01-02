@@ -246,6 +246,10 @@ ANDROID_DOWNLOAD_LINK = os.environ.get(
     'http://hamclassy.ir/app/hamclassy.apk'
 )
 
+IOS_LATEST_VER = os.environ.get('IOS_LATEST_VER', '1.0.1')
+IOS_MIN_VALID_VER = os.environ.get('IOS_MIN_VALID_VER', '1.0.0')
+
+
 STORY_TEXT_MAX_LENGTH = os.environ.get('STORY_TEXT_MAX_LENGTH', 600)
 ANNOUNCEMENT_TEXT_MAX_LENGTH = os.environ.get('ANNOUNCEMENT_TEXT_MAX_LENGTH', 600)
 MESSAGE_TEXT_MAX_LENGTH = os.environ.get('MESSAGE_TEXT_MAX_LENGTH', 600)
