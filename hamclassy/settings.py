@@ -44,6 +44,20 @@ CORS_ORIGIN_WHITELIST = (
     'localhost',
 )
 
+CORS_ALLOW_HEADERS = (
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+    # 'content-disposition',
+    'cache-control',
+)
+
 # Application definition
 INSTALLED_APPS = [
     # django apps
