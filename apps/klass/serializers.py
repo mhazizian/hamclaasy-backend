@@ -49,7 +49,6 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
-    co_teachers = BaseUserSerializer(read_only=True, many=True)
     students = serializers.SerializerMethodField(read_only=True)
     owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
@@ -85,12 +84,12 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
         model = Class
         fields = (
             'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
-            'owner', 'co_teachers', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count',
+            'owner', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count',
             'banner_link'
         )
 
         read_only_fields = (
-            'id', 'owner', 'co_teachers', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
+            'id', 'owner', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
         )
 
 
@@ -212,6 +211,7 @@ class CoTeacherSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=settings.USER_FIRST_NAME_MAX_LENGTH, read_only=True)
     last_name = serializers.CharField(max_length=settings.USER_LAST_NAME_MAX_LENGTH, read_only=True)
     gender = serializers.CharField(max_length=1, read_only=True)
+    image_link = serializers.CharField(max_length=1000, read_only=True)
     permissions = CoTeacherPermissionsSerializer()
 
     class Meta:
@@ -270,11 +270,19 @@ def serializer_data(instance):
         'first_name': instance.co_teacher.first_name,
         'last_name': instance.co_teacher.last_name,
         'gender': instance.co_teacher.gender,
+        'image_link': instance.co_teacher.image_link,
         'id': instance.co_teacher.id,
         'co_teacher_membership_id': instance.id,
-        'permissions': {p: getattr(instance, p) for p in CO_TEACHER_PERMISSIONS}
+        'permissions': get_co_teacher_permissions(instance)
     }
     return data
+
+
+def get_co_teacher_permissions(co_teacher_membership):
+    permissions = {
+        p: getattr(co_teacher_membership, p) for p in CO_TEACHER_PERMISSIONS
+    }
+    return permissions
 
 
 def add_to_conversation(klass, user):
@@ -282,7 +290,6 @@ def add_to_conversation(klass, user):
         ConversationMembers.objects.create(
             conversation=conversation,
             user=user,
-            create_join_message=True
         )
 
 

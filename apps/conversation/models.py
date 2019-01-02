@@ -72,7 +72,14 @@ class ConversationManager(models.Manager):
                     ConversationMembers.objects.create(
                         conversation=conversation,
                         user=membership.co_teacher,
-                        create_join_message=False
+                        send_join_message_notification=False
+                    )
+                    Message.objects.create(
+                        conversation=conversation,
+                        text=conversation.get_join_message_text(membership.co_teacher),
+                        sender=None,
+                        is_system_message=True,
+                        send_notification=True
                     )
 
             if student.mother:
@@ -97,6 +104,14 @@ class ConversationManager(models.Manager):
         for conversation in Conversation.objects.filter(klass=klass):
             member = ConversationMembers.objects.filter(conversation=conversation, user=co_teacher)
             member.delete()
+
+            Message.objects.create(
+                conversation=conversation,
+                text=conversation.get_leave_message_text(co_teacher),
+                sender=None,
+                is_system_message=True,
+                send_notification=True
+            )
 
 
 class ConversationMembersManager(models.Manager):
@@ -204,6 +219,15 @@ class Conversation(models.Model):
             )
         return "خانم {user} به روزنگار کلاس {klass_caption} پیوست".format(
             klass_caption=self.klass.caption,
+            user=user.get_full_name()
+        )
+
+    def get_leave_message_text(self, user):
+        if user.gender == 'M':
+            return "آقای {user} از روزنگار رفت".format(
+                user=user.get_full_name()
+            )
+        return "خانم {user} از روزنگار رفت".format(
             user=user.get_full_name()
         )
 
