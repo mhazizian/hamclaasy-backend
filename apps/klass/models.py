@@ -115,7 +115,8 @@ class Class(models.Model):
         'school.School',
         null=True,
         default=None,
-        related_name="klasses"
+        related_name="klasses",
+        on_delete=models.SET_NULL
     )
 
     invite_code = models.CharField(

@@ -20,6 +20,8 @@ class School(models.Model):
     manager = models.ForeignKey(
         'user.User',
         related_name="owned_schools",
+        on_delete=models.SET_NULL,
+        null=True,
     )
 
     create_date = models.DateTimeField(default=timezone.now())
@@ -28,13 +30,16 @@ class School(models.Model):
 class JoinRequestSchool(models.Model):
     school = models.ForeignKey(
         School,
+        on_delete=models.CASCADE,
     )
     klass = models.ForeignKey(
         'klass.Class',
+        on_delete=models.CASCADE,
     )
 
     applicant_id = models.ForeignKey(
         'user.User',
+        on_delete=models.CASCADE,
     )
 
     request_date = models.DateTimeField(default=timezone.now())
