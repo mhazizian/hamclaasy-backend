@@ -42,5 +42,5 @@ class JoinRequestSchool(models.Model):
         on_delete=models.CASCADE,
     )
 
-    request_date = models.DateTimeField(default=timezone.now())
+    request_date = models.DateTimeField(default=timezone.now)
     confirm_date = models.DateTimeField(null=True, default=None)
