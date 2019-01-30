@@ -68,7 +68,7 @@ class SchoolJoinCodeInfoWithOAuth(SchoolJoinCodeInfoBaseView):
         return res
 
 
-class TeacherJoinSchoolByJoinCode(APIView):
+class ClassJoinSchoolByJoinCode(APIView):
     """
     API endpoint for teachers to request joining school
     """
