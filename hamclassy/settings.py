@@ -315,12 +315,17 @@ LOGGING = {
             'level': 'DEBUG',
             'class': 'logging.StreamHandler',
             'formatter': 'verbose'
+        },
+        'error_file': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': 'error_logs.log',
         }
-    },
+    },            
     'loggers': {
         'django.db.backends': {
             'level': 'ERROR',
-            'handlers': [],
+            'handlers': ['error_file'],
             # 'handlers': ['elasticapm'],
             'propagate': False,
         },
