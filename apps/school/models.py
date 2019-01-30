@@ -18,7 +18,7 @@ class School(models.Model):
 
     join_code = models.CharField(max_length=6, default=gen_class_invite_code)
     manager = models.ForeignKey(
-        'apps.User',
+        'user.User',
         related_name="owned_schools",
     )
 
@@ -26,10 +26,16 @@ class School(models.Model):
 
 
 class JoinRequestSchool(models.Model):
-    school = models.ForeignKey(School)
-    klass = models.ForeignKey('apps.Class')
+    school = models.ForeignKey(
+        School,
+    )
+    klass = models.ForeignKey(
+        'klass.Class',
+    )
 
-    applicant_id = models.ForeignKey('apps.User')
+    applicant_id = models.ForeignKey(
+        'user.User',
+    )
 
     request_date = models.DateTimeField(default=timezone.now())
     confirm_date = models.DateTimeField(null=True, default=None)

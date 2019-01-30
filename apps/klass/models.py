@@ -112,7 +112,7 @@ class Class(models.Model):
         blank=True,
     )
     school = models.ForeignKey(
-        'apps.School',
+        'school.School',
         null=True,
         default=None,
         related_name="klasses"
