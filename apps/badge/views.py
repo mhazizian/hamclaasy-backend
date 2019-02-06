@@ -217,6 +217,9 @@ class ChildBadgesListCountNew(generics.ListAPIView):
         queryset = UserBadge.get_child_badge_count_new(
             child_id=self.get_child_id()
         )
+        for obj in queryset:
+            obj['badge'] = Badge.objects.get(id=obj['badge'])
+            
         return queryset
 
 
