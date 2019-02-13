@@ -156,8 +156,16 @@ class UserBadge(models.Model):
 
     @classmethod
     def get_child_badge_count(cls, child_id):
+        # TODO: this function is deprecated.
         return cls.objects.filter(user_id=child_id) \
             .values('badge_id') \
+            .annotate(count=Count('badge_id'))
+
+    @classmethod
+    def get_child_badge_count_new(cls, child_id):
+        # TODO: this function is deprecated.
+        return cls.objects.filter(user_id=child_id) \
+            .values('badge') \
             .annotate(count=Count('badge_id'))
 
 
