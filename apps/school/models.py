@@ -24,7 +24,7 @@ class School(models.Model):
         null=True,
     )
 
-    create_date = models.DateTimeField(default=timezone.now())
+    create_date = models.DateTimeField(default=timezone.now)
 
 
 class JoinRequestSchool(models.Model):
