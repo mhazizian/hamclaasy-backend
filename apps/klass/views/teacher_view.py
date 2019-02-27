@@ -16,7 +16,7 @@ from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
 
 
-class TeacherClassList(generics.ListCreateAPIView):
+class TeacherClassListCreate(generics.ListCreateAPIView):
     """
     List all of user's classes, or create a new class.
     """
