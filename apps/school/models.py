@@ -3,6 +3,12 @@ from django.utils import timezone
 
 from utils.common import gen_random_string
 
+GENDER_CHOICES = (
+    ('M', 'Male'),
+    ('F', 'Female'),
+    ('B', 'Mixed')
+)
+
 
 def gen_class_invite_code():
     while True:
@@ -14,6 +20,7 @@ def gen_class_invite_code():
 class School(models.Model):
     province = models.CharField(max_length=20)
     city = models.CharField(max_length=20)
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     address = models.CharField(max_length=200)
 
     join_code = models.CharField(max_length=6, default=gen_class_invite_code)
