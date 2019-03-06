@@ -17,8 +17,8 @@ class SchoolSerializer(serializers.ModelSerializer):
     class Meta:
         model = School
         fields = (
-            'id', 'province', 'city', 'address', 'gender', 'manager'
+            'id', 'province', 'city', 'address', 'gender', 'join_code', 'manager',
         )
         read_only_fields = (
-            'id', 'manager',
+            'id', 'manager', 'join_code',
         )
