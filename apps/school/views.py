@@ -1,7 +1,6 @@
 from rest_framework import status, generics
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.school.permissions import ManagerPermission
 from apps.school.serializers import SchoolInfoSerializer, JoinSchoolSerializer, SchoolSerializer
@@ -27,11 +26,10 @@ class SchoolJoinCodeInfoBaseView(GenericAPIView):
     def get_join_code_info(self, join_code):
         # TODO : remove applying 'replace_persian_digit' function to given invite_code
         join_code = replace_persian_digit(join_code)
-
         school = self.get_school(join_code)
-
+        info = SchoolInfoSerializer(instance=school)
         return Response(
-            data=SchoolInfoSerializer(instance=school).data,
+            data=info.data,
             status=status.HTTP_200_OK
         )
 
@@ -137,4 +135,3 @@ class SchoolListCreate(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(manager=self.request.user)
-
