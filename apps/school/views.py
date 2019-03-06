@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from apps.school.permissions import ManagerPermission
 from apps.school.serializers import SchoolInfoSerializer, JoinSchoolSerializer, SchoolSerializer
 from apps.user.permissions import TeacherPermission
+from utils.exc import UserIsNotTeacherException
 from .models import JoinRequestSchool, School
 from utils import exc
 from utils.common import replace_persian_digit
@@ -49,9 +50,11 @@ class SchoolJoinCodeInfoWithRecaptcha(SchoolJoinCodeInfoBaseView):
         return validate_google_recapcha(recaptcha_response=recaptcha_response)
 
     def post(self, request, join_code, format=None):
-        if self.validate_with_recaptcha(request):
-            res = self.get_join_code_info(join_code)
+        if self.check_permissions(request):
+            if self.validate_with_recaptcha(request):
+                res = self.get_join_code_info(join_code)
             return res
+        raise UserIsNotTeacherException
 
 
 class SchoolJoinCodeInfoWithOAuth(SchoolJoinCodeInfoBaseView):
@@ -71,9 +74,11 @@ class SchoolJoinCodeInfoWithOAuth(SchoolJoinCodeInfoBaseView):
         )
 
     def post(self, request, join_code, format=None):
-        if self.validate_with_oauth(request):
-            res = self.get_join_code_info(join_code)
-            return res
+        if self.check_permissions(request):
+            if self.validate_with_oauth(request):
+                res = self.get_join_code_info(join_code)
+                return res
+        raise UserIsNotTeacherException
 
 
 class ClassJoinSchoolByJoinCodeWithRecaptcha(SchoolJoinCodeInfoWithRecaptcha):
@@ -84,20 +89,22 @@ class ClassJoinSchoolByJoinCodeWithRecaptcha(SchoolJoinCodeInfoWithRecaptcha):
     serializer_class = JoinSchoolSerializer
 
     def post(self, request, join_code, *args, **kwargs):
-        serializer = self.serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if self.check_permissions(request):
+            serializer = self.serializer_class(data=request.data)
+            serializer.is_valid(raise_exception=True)
 
-        if self.validate_with_recaptcha(request):
-            JoinRequestSchool.objects.create(
-                klass=serializer.klass_id,
-                school=self.get_school(join_code),
-                applicant_id=request.user
+            if self.validate_with_recaptcha(request):
+                JoinRequestSchool.objects.create(
+                    klass=serializer.klass_id,
+                    school=self.get_school(join_code),
+                    applicant_id=request.user
+                )
+
+            return Response(
+                data={},
+                status=status.HTTP_200_OK
             )
-
-        return Response(
-            data={},
-            status=status.HTTP_200_OK
-        )
+        raise UserIsNotTeacherException
 
 
 class ClassJoinSchoolByJoinCodeWithOAuth(SchoolJoinCodeInfoWithOAuth):
@@ -108,21 +115,24 @@ class ClassJoinSchoolByJoinCodeWithOAuth(SchoolJoinCodeInfoWithOAuth):
     serializer_class = JoinSchoolSerializer
 
     def post(self, request, *args, join_code, **kwargs):
-        serializer = self.serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if self.check_permissions(request):
+            serializer = self.serializer_class(data=request.data)
+            serializer.is_valid(raise_exception=True)
 
-        if self.validate_with_oauth(request):
-            JoinRequestSchool.objects.create(
-                klass=serializer.klass_id,
-                school=self.get_school(join_code),
-                applicant_id=request.user
+            if self.validate_with_oauth(request):
+                JoinRequestSchool.objects.create(
+                    klass=serializer.klass_id,
+                    school=self.get_school(join_code),
+                    applicant_id=request.user
+                )
+
+            return Response(
+                # data=BaseUserSerializer(instance=membership.student).data,
+                data={},
+                status=status.HTTP_200_OK
             )
 
-        return Response(
-            # data=BaseUserSerializer(instance=membership.student).data,
-            data={},
-            status=status.HTTP_200_OK
-        )
+        raise UserIsNotTeacherException
 
 
 class SchoolListCreate(generics.ListCreateAPIView):
