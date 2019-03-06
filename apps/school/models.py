@@ -18,6 +18,7 @@ def gen_class_invite_code():
 
 
 class School(models.Model):
+    name = models.CharField(max_length=50)
     province = models.CharField(max_length=20)
     city = models.CharField(max_length=20)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
