@@ -5,8 +5,16 @@ from . import views
 app_name = 'app.school'
 
 urlpatterns = [
+
+    # school info by OAuth and Recaptcha
     url(r'^info/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/web/$', views.SchoolJoinCodeInfoWithRecaptcha.as_view()),
     url(r'^info/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/android/$', views.SchoolJoinCodeInfoWithOAuth.as_view()),
+
+    # for teacher to join class to school by OAuth and Recaptcha
     url(r'^join-class/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/web/$', views.ClassJoinSchoolByJoinCodeWithRecaptcha.as_view()),
-    url(r'^join-class/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/android/$', views.ClassJoinSchoolByJoinCodeWithOAuth.as_view())
+    url(r'^join-class/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/android/$', views.ClassJoinSchoolByJoinCodeWithOAuth.as_view()),
+
+    # school
+    url(r'^manager/$', views.SchoolListCreate.as_view()),
+
 ]
