@@ -11,3 +11,14 @@ class SchoolInfoSerializer(serializers.ModelSerializer):
 class JoinSchoolSerializer(serializers.Serializer):
     join_code = serializers.CharField(label='Invite code for Class', max_length=10)
     klass_id = serializers.IntegerField(label='Class id')
+
+
+class SchoolSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = School
+        fields = (
+            'id', 'province', 'city', 'address', 'gender', 'manager'
+        )
+        read_only_fields = (
+            'id', 'manager',
+        )
