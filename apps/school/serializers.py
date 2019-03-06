@@ -1,11 +1,17 @@
 from rest_framework import serializers
 
 from apps.school.models import School
+from apps.user.serializers import BaseUserSerializer
 
 
 class SchoolInfoSerializer(serializers.ModelSerializer):
+    manager = BaseUserSerializer()
+
     class Meta:
         model = School
+        fields = (
+            'name', 'province', 'manager',
+        )
 
 
 class JoinSchoolSerializer(serializers.Serializer):
