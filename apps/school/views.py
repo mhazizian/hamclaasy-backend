@@ -1,9 +1,10 @@
-from rest_framework import status
+from rest_framework import status, generics
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.school.serializers import SchoolInfoSerializer, JoinSchoolSerializer
+from apps.school.permissions import ManagerPermission
+from apps.school.serializers import SchoolInfoSerializer, JoinSchoolSerializer, SchoolSerializer
 from apps.user.permissions import TeacherPermission
 from .models import JoinRequestSchool, School
 from utils import exc
@@ -124,3 +125,16 @@ class ClassJoinSchoolByJoinCodeWithOAuth(SchoolJoinCodeInfoWithOAuth):
             data={},
             status=status.HTTP_200_OK
         )
+
+
+class SchoolListCreate(generics.ListCreateAPIView):
+    permission_classes = (ManagerPermission,)
+    serializer_class = SchoolSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        return School.objects.filter(manager=user)
+
+    def perform_create(self, serializer):
+        serializer.save(manager=self.request.user)
+
