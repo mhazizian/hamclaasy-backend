@@ -14,8 +14,7 @@ class SchoolInfoSerializer(serializers.ModelSerializer):
         )
 
 
-class JoinSchoolSerializer(serializers.Serializer):
-    join_code = serializers.CharField(label='Invite code for Class', max_length=10)
+class JoinRequestSchoolSerializer(serializers.Serializer):
     klass_id = serializers.IntegerField(label='Class id')
 
 
