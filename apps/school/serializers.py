@@ -10,7 +10,7 @@ class SchoolInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = School
         fields = (
-            'name', 'province', 'manager',
+            'id', 'name', 'province', 'manager',
         )
 
 
