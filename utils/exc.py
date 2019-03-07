@@ -366,3 +366,8 @@ class RecaptchaServerNotRespondingException(AppException):
     code = 1069
     message = 'سرویس بررسی صحت captcha در دسترس نیست، لطفا پس از مدتی، مجددا تلاش کنید.'
     status = 503
+
+class TeacherAlreadyRequestedJoinSchoolException(AppException):
+    code = 1070
+    message = "درخواست عضویت شما قبلا در سیستم ثبت شده و در انتظار تایید مدیر هست."
+    status = 400
