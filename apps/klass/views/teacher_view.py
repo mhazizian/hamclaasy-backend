@@ -6,6 +6,8 @@ from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeCountsForStudentSerializer
 from apps.conversation.models import Conversation
 from apps.group.serializers import GroupListSerializer
+from apps.school.models import JoinRequestSchool
+from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
@@ -286,3 +288,35 @@ class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
             )
 
         instance.delete()
+
+
+class ClassSchoolStatus(generics.GenericAPIView):
+    permission_classes = (TeacherPermission,)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def get(self, request, *args, **kwargs):
+        klass = self.get_object()
+        if klass.school:
+            # TODO should be tested after joining a class to school
+            data = {
+                'status': 2,
+                'school': SchoolInfoSerializer(klass.school).data
+            }
+        else:
+            join_req = JoinRequestSchool.objects.filter(klass_id=klass.id)
+            if join_req:
+                data = {
+                    'status': 1,
+                    'school': SchoolInfoSerializer(join_req.first().school).data
+                }
+            else:
+                data = {
+                    'status': 0,
+                }
+
+        return Response(
+            data=data,
+            status=status.HTTP_200_OK
+        )
