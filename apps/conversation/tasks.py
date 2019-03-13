@@ -47,18 +47,25 @@ def see_conversation(user_id, conversation_id):
     from apps.klass.models import Class
     from apps.user.models import User
 
-    participant_detail = ConversationMembers.objects.filter(conversation_id=conversation_id, user_id=user_id)
+    skip_see = False
 
-    user_unread_count = participant_detail.first().unread_count
-    if user_unread_count == 0:
+    with transaction.atomic():
+        participant_detail = ConversationMembers.objects\
+            .select_for_update()\
+            .get(conversation_id=conversation_id, user_id=user_id)
+
+        user_unread_count = participant_detail.unread_count
+        if user_unread_count == 0:
+            skip_see = True
+        else:
+            participant_detail.unread_count = 0
+            participant_detail.last_seen_date = timezone.now()
+            participant_detail.save()
+
+    if skip_see:
         return
 
-    participant_detail.update(
-        unread_count=0,
-        last_seen_date=timezone.now()
-    )
-
-    conversation = participant_detail.first().conversation
+    conversation = participant_detail.conversation
 
     with transaction.atomic():
         student = User.objects.select_for_update().get(id=conversation.student_id)

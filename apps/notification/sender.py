@@ -11,6 +11,7 @@ class NotificationSender:
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Chat"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND='notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/{type}/conversation/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -82,6 +83,7 @@ class NotificationSender:
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
                 # tag="NewMessage_" + str(notification_data['conversation_id']),
                 data=notification_data,
                 **notification_dict
@@ -105,6 +107,7 @@ class NotificationSender:
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Home"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -146,6 +149,7 @@ class NotificationSender:
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
                 data=notification_data,
                 **notification_dict
             )
@@ -166,6 +170,7 @@ class NotificationSender:
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Start"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -183,6 +188,7 @@ class NotificationSender:
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
                 data=notification_data,
                 **notification_dict
             )
@@ -206,6 +212,7 @@ class NotificationSender:
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Content"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -224,6 +231,7 @@ class NotificationSender:
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
                 data=notification_data,
                 **notification_dict
             )
@@ -247,14 +255,16 @@ class NotificationSender:
         ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Content"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
 
-        def __init__(self, post_id, title, body, receivers_id):
+        def __init__(self, post_id, klass_id, title, body, receivers_id):
             notification_data = dict(
                 key=self.KEY,
                 post_id=post_id,
+                klass_id=klass_id
             )
             notification_dict = dict(
                 title=title,
@@ -281,6 +291,7 @@ class NotificationSender:
                 click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
                 data=notification_data,
                 **notification_dict
             )
@@ -313,6 +324,7 @@ class NotificationSender:
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Content"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -345,6 +357,7 @@ class NotificationSender:
                 # click_action=self.ANDROID_CLICK_ACTION,
                 icon=self.ANDROID_ICON,
                 color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
                 # tag="NewMessage_" + str(notification_data['conversation_id']),
                 data=notification_data,
                 **notification_dict

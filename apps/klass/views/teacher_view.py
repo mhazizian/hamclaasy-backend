@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
@@ -25,9 +26,7 @@ class TeacherClassList(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        klasses_as_owner = user.owned_classes.all()
-        klasses_as_co_teacher = user.classes_as_co_teacher.all()
-        klasses = klasses_as_owner | klasses_as_co_teacher
+        klasses = Class.objects.filter(Q(owner=user) | Q(co_teachers__exact=user)).distinct()
         return klasses.order_by("-create_date")
 
     def perform_create(self, serializer):

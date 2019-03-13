@@ -217,6 +217,9 @@ class InitialView(APIView):
             'android_latest_ver': settings.ANDROID_LATEST_VER,
             'android_download_link': settings.ANDROID_DOWNLOAD_LINK,
 
+            'ios_min_valid_ver': settings.IOS_MIN_VALID_VER,
+            'ios_latest_ver': settings.IOS_LATEST_VER,
+
             'story_max_text_length': settings.STORY_TEXT_MAX_LENGTH,
             'announcement_max_text_length': settings.ANNOUNCEMENT_TEXT_MAX_LENGTH,
             'message_max_text_length': settings.MESSAGE_TEXT_MAX_LENGTH,

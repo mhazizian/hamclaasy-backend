@@ -32,9 +32,9 @@ def send_notification_for_new_post(post):
             receivers_id.append(student.father_id)
 
     if post.type == 'S':
-        NotificationSender.StoryNotification(post.id, title, body, receivers_id)
+        NotificationSender.StoryNotification(post.id, post.klass_id, title, body, receivers_id)
     elif post.type == 'A':
-        NotificationSender.AnnouncementNotification(post.id, title, body, receivers_id)
+        NotificationSender.AnnouncementNotification(post.id, post.klass_id, title, body, receivers_id)
 
 
 def announce_new_post_to_students(post):

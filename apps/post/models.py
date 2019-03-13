@@ -175,7 +175,7 @@ class Post(models.Model):
             except IntegrityError:
                 return PostUserActivity.objects.get(post=self, user=user)
 
-            reduce_post_unread_count(post_id=self.id, user_id=user.id)
+            reduce_post_unread_count.delay(post_id=self.id, user_id=user.id)
             return res
 
     def delete(self, **kwargs):
