@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from apps.school.models import School
+from apps.klass.serializers import TeacherClassSerializer
+from apps.school.models import School, JoinRequestSchool
 from apps.user.serializers import BaseUserSerializer
 
 
@@ -27,3 +28,15 @@ class SchoolSerializer(serializers.ModelSerializer):
         read_only_fields = (
             'id', 'manager', 'join_code',
         )
+
+
+class JoinRequestManagerSideSerializer(serializers.ModelSerializer):
+    school = SchoolInfoSerializer()
+    klass = TeacherClassSerializer()
+
+    class Meta:
+        model = JoinRequestSchool
+        fields = (
+            'school', 'klass',
+        )
+
