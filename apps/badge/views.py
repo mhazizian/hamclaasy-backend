@@ -6,7 +6,7 @@ from rest_framework.settings import api_settings
 
 from apps.badge.models import UserBadge, GroupBadge, Badge
 from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer, BadgeRelationForGroupSerializer, \
-    BadgeCountsForStudentSerializer, BadgeRelationForStudentWithBadgeInfoSerializer
+    BadgeCountsForStudentSerializer, BadgeRelationForStudentWithBadgeInfoSerializer, BadgeCountsForStudentSerializerNew
 from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
@@ -174,6 +174,7 @@ class ChildBadgesWithBadgeInfoList(ChildBadgesList):
 
 
 class ChildBadgesListCount(generics.ListAPIView):
+    # TODO: this view is deprecated.
     """
     List all of a students badges in a class.
     """
@@ -193,6 +194,33 @@ class ChildBadgesListCount(generics.ListAPIView):
         queryset = UserBadge.get_child_badge_count(
             child_id=self.get_child_id()
         )
+        return queryset
+
+
+class ChildBadgesListCountNew(generics.ListAPIView):
+    """
+    List all of a students badges with proper detail.
+    """
+    permission_classes = (ParentPermission,)
+    serializer_class = BadgeCountsForStudentSerializerNew
+    lookup_field = 'id'
+    lookup_url_kwarg = 'child_id'
+    pagination_class = None
+
+    def get_child_id(self):
+        return self.kwargs[self.lookup_url_kwarg]
+
+    def get_queryset(self):
+        if not self.request.user.childes.filter(id=self.get_child_id()).exists():
+            raise exceptions.PermissionDenied()
+
+        queryset = UserBadge.get_child_badge_count_new(
+            child_id=self.get_child_id()
+        )
+        # TODO: if possible, improve this part.
+        for obj in queryset:
+            obj['badge'] = Badge.objects.get(id=obj['badge'])
+
         return queryset
 
 

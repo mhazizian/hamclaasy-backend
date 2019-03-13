@@ -57,7 +57,13 @@ class BadgeRelationForGroupSerializer(serializers.ModelSerializer):
 
 
 class BadgeCountsForStudentSerializer(serializers.Serializer):
+    # TODO: this serializer is deprecated.
     badge_id = serializers.IntegerField()
+    count = serializers.IntegerField()
+
+
+class BadgeCountsForStudentSerializerNew(serializers.Serializer):
+    badge = BadgeSerializer(read_only=True)
     count = serializers.IntegerField()
 
 
