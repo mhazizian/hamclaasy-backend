@@ -4,7 +4,8 @@ from rest_framework.response import Response
 
 from apps.klass.models import Class
 from apps.school.permissions import ManagerPermission
-from apps.school.serializers import SchoolInfoSerializer, SchoolSerializer, JoinRequestSchoolSerializer
+from apps.school.serializers import SchoolInfoSerializer, SchoolSerializer, JoinRequestSchoolSerializer, \
+    JoinRequestManagerSideSerializer
 from apps.user.permissions import TeacherPermission
 from .models import JoinRequestSchool, School
 from utils import exc
@@ -37,7 +38,7 @@ class SchoolJoinCodeInfoBaseView(GenericAPIView):
     def join_request_create(self, request, serializer, school):
         if Class.objects.filter(id=serializer.validated_data['klass_id']).exists():
             if not JoinRequestSchool.objects.filter(klass_id=serializer.validated_data['klass_id'],
-                                                    school_id=school.id,).exists():
+                                                    school_id=school.id, ).exists():
                 JoinRequestSchool.objects.create(
                     klass=Class.objects.get(id=serializer.validated_data['klass_id']),
                     school_id=school.id,
@@ -145,3 +146,24 @@ class SchoolListCreate(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(manager=self.request.user)
+
+
+class JoinRequestList(generics.ListAPIView):
+    permission_classes = (ManagerPermission,)
+    serializer_class = JoinRequestManagerSideSerializer
+    queryset = JoinRequestSchool.objects.all()
+    lookup_field = 'school'
+    lookup_url_kwarg = 'school_id'
+
+# class JoinRequestManagerDeclineAccept(generics.DestroyAPIView, ):
+#     permission_classes = (ManagerPermission, ManagerJoinRequestObjectPermission)
+#     serializer_class = JoinRequestManagerSideSerializer
+#     queryset = JoinRequestSchool.objects.all()
+#     lookup_field = 'id'
+#     lookup_url_kwarg = 'join_request_id'
+#
+#     def destroy(self, request, *args, **kwargs):
+#         pass
+#
+#     def post(self, request):
+#         pass
