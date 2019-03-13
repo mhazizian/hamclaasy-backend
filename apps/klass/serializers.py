@@ -50,7 +50,6 @@ class TeacherClassSerializer(serializers.ModelSerializer):
 
 class TeacherClassDetailSerializer(serializers.ModelSerializer):
     students = serializers.SerializerMethodField(read_only=True)
-    owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
 
     def get_students(self, klass):
