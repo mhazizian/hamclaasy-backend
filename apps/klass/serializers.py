@@ -5,6 +5,7 @@ from rest_framework.utils import model_meta
 
 from apps.conversation.models import ConversationMembers, Conversation
 from apps.file.models import File
+from apps.school.models import School
 from apps.user.models import GENDER_CHOICES, User
 from utils import exc
 from .models import Class, ClassStudentMembership, ClassCoTeacherMembership, CO_TEACHER_PERMISSIONS
@@ -32,18 +33,29 @@ class ClassBasicInfoSerializer(serializers.ModelSerializer):
         )
 
 
+class SchoolInfoSerializerLocal(serializers.ModelSerializer):
+    manager = BaseUserSerializer()
+
+    class Meta:
+        model = School
+        fields = (
+            'id', 'name', 'province', 'manager',
+        )
+
+
 class TeacherClassSerializer(serializers.ModelSerializer):
     image_uuid = serializers.CharField(write_only=True)
+    school = SchoolInfoSerializerLocal()
 
     class Meta:
         model = Class
         fields = (
-            'id', 'title', 'school_name', 'description', 'grade', 'create_date',
+            'id', 'title', 'school_name', 'school', 'description', 'grade', 'create_date',
             'gender', 'students_count', 'pending_students_count', 'owner',
             'image_link', 'image_uuid', 'grade_caption', 'new_message_count', 'banner_link',
         )
         read_only_fields = (
-            'id', 'owner', 'create_date', 'students_count', 'pending_students_count',
+            'id', 'school', 'owner', 'create_date', 'students_count', 'pending_students_count',
             'image_link', 'grade_caption', 'new_message_count', 'banner_link',
         )
 
