@@ -8,3 +8,16 @@ class ManagerPermission(permissions.BasePermission):
 
     def has_permission(self, request, view):
         return request.user and request.user.is_authenticated and request.user.is_manager
+
+
+class ManagerJoinRequestObjectPermission(permissions.BasePermission):
+    """
+    Object-level permission for JoinRequest
+    """
+
+    @classmethod
+    def has_perm(cls, user, join_request):
+        return join_request.school.manager == user
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, join_request=obj)
