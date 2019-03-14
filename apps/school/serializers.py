@@ -37,6 +37,9 @@ class JoinRequestManagerSideSerializer(serializers.ModelSerializer):
     class Meta:
         model = JoinRequestSchool
         fields = (
-            'school', 'klass',
+            'id', 'school', 'klass',
         )
 
+        read_only_fields = (
+            'id', 'school', 'klass',
+        )
