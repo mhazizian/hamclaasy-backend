@@ -192,3 +192,14 @@ class JoinRequestDeclineAccept(GenericAPIView):
             response = Response(status=status.HTTP_204_NO_CONTENT)
 
         return response
+
+
+class SchoolClasses(generics.ListAPIView, generics.DestroyAPIView):
+    permission_classes = (ManagerPermission,)
+    serializer_class = TeacherClassSerializer
+    queryset = Class.objects.all()
+    lookup_field = 'school'
+    lookup_url_kwarg = 'school_id'
+
+    def destroy(self, request, *args, **kwargs):
+        pass
