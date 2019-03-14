@@ -44,6 +44,7 @@ class SchoolInfoSerializerLocal(serializers.ModelSerializer):
 
 
 class TeacherClassSerializer(serializers.ModelSerializer):
+    owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
     school = SchoolInfoSerializerLocal()
 
