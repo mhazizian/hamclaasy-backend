@@ -14,11 +14,9 @@ urlpatterns = [
     url(r'^teacher/join-class/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/web/$', views.ClassJoinSchoolByJoinCodeWithRecaptcha.as_view()),
     url(r'^teacher/join-class/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/android/$', views.ClassJoinSchoolByJoinCodeWithOAuth.as_view()),
 
-
-
     # school
     url(r'^manager/$', views.SchoolListCreate.as_view()),
     url(r'^manager/school/(?P<school_id>[0-9]+)/join-requests/$', views.JoinRequestList.as_view()),
-    # url(r'^manaager/join-request/(?P<join_request_id>[0-9]+)/android/$', views.JoinRequestManagerListDeclineAccept),
+    url(r'^manager/join-request/(?P<join_request_id>[0-9]+)/$', views.JoinRequestDeclineAccept.as_view()),
 
 ]
