@@ -43,3 +43,7 @@ class JoinRequestManagerSideSerializer(serializers.ModelSerializer):
         read_only_fields = (
             'id', 'school', 'klass',
         )
+
+
+class JoinRequestAcceptanceSerializer(serializers.Serializer):
+    join_request_acceptance = serializers.BooleanField()
