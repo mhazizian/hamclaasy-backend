@@ -3,9 +3,10 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
 from apps.klass.models import Class
-from apps.school.permissions import ManagerPermission
+from apps.klass.serializers import TeacherClassSerializer
+from apps.school.permissions import ManagerPermission, ManagerJoinRequestObjectPermission
 from apps.school.serializers import SchoolInfoSerializer, SchoolSerializer, JoinRequestSchoolSerializer, \
-    JoinRequestManagerSideSerializer
+    JoinRequestManagerSideSerializer, JoinRequestAcceptanceSerializer
 from apps.user.permissions import TeacherPermission
 from .models import JoinRequestSchool, School
 from utils import exc
@@ -163,15 +164,31 @@ class JoinRequestList(generics.ListAPIView):
     lookup_field = 'school'
     lookup_url_kwarg = 'school_id'
 
-# class JoinRequestManagerDeclineAccept(generics.DestroyAPIView, ):
-#     permission_classes = (ManagerPermission, ManagerJoinRequestObjectPermission)
-#     serializer_class = JoinRequestManagerSideSerializer
-#     queryset = JoinRequestSchool.objects.all()
-#     lookup_field = 'id'
-#     lookup_url_kwarg = 'join_request_id'
-#
-#     def destroy(self, request, *args, **kwargs):
-#         pass
-#
-#     def post(self, request):
-#         pass
+
+class JoinRequestDeclineAccept(GenericAPIView):
+    permission_classes = (ManagerPermission, ManagerJoinRequestObjectPermission)
+    serializer_class = JoinRequestAcceptanceSerializer
+    queryset = JoinRequestSchool.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'join_request_id'
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        join_req = self.get_object()
+        if serializer.data['join_request_acceptance']:
+            klass = join_req.klass
+            klass.school = join_req.school
+            klass.save()
+            join_req.delete()
+            response = Response(
+                data=TeacherClassSerializer(instance=klass).data,
+                status=status.HTTP_200_OK
+            )
+
+        else:
+            join_req.delete()
+            response = Response(status=status.HTTP_204_NO_CONTENT)
+
+        return response
