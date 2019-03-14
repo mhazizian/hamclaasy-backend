@@ -36,16 +36,24 @@ class SchoolJoinCodeInfoBaseView(GenericAPIView):
         )
 
     def join_request_create(self, request, serializer, school):
-        if Class.objects.filter(id=serializer.validated_data['klass_id']).exists():
-            if not JoinRequestSchool.objects.filter(klass_id=serializer.validated_data['klass_id'],
-                                                    school_id=school.id, ).exists():
-                JoinRequestSchool.objects.create(
-                    klass=Class.objects.get(id=serializer.validated_data['klass_id']),
-                    school_id=school.id,
-                    applicant_id=request.user
-                )
+        klass = Class.objects.filter(id=serializer.validated_data['klass_id'])
+        if klass.exists():
+            if klass.first().school:
+                raise exc.ClassAlreadyJoinedToSchoolException
             else:
-                raise exc.TeacherAlreadyRequestedJoinSchoolException
+                join_req = JoinRequestSchool.objects.filter(
+                    klass_id=serializer.validated_data['klass_id'],
+                    school_id=school.id,
+                )
+
+                if not join_req.exists():
+                    JoinRequestSchool.objects.create(
+                        klass=Class.objects.get(id=serializer.validated_data['klass_id']),
+                        school_id=school.id,
+                        applicant_id=request.user
+                    )
+                else:
+                    raise exc.TeacherAlreadyRequestedJoinSchoolException
         else:
             raise exc.ClassNotFoundException
 
