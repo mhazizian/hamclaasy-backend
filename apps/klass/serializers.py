@@ -95,13 +95,13 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Class
         fields = (
-            'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
+            'id', 'title', 'school_name', 'school', 'description', 'grade', 'create_date', 'gender',
             'owner', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count',
             'banner_link'
         )
 
         read_only_fields = (
-            'id', 'owner', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
+            'id', 'owner', 'school', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
         )
 
 
