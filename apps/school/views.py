@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from apps.klass.models import Class
 from apps.klass.serializers import TeacherClassSerializer
 from apps.school.permissions import ManagerPermission, ManagerJoinRequestObjectPermission, ManagerClassPermission, \
-    ManagerSchoolPermission
+    ManagerSchoolPermission, TeacherJoinRequestObjectPermission
 from apps.school.serializers import SchoolInfoSerializer, SchoolSerializer, JoinRequestSchoolSerializer, \
     JoinRequestManagerSideSerializer, JoinRequestAcceptanceSerializer, ClassIDSerializer
 from apps.user.permissions import TeacherPermission
@@ -146,6 +146,13 @@ class ClassJoinSchoolByJoinCodeWithOAuth(SchoolJoinCodeInfoWithOAuth):
         raise exc.UserIsNotTeacherException
 
 
+class ClassJoinSchoolCancel(generics.DestroyAPIView):
+    permission_classes = (TeacherPermission, TeacherJoinRequestObjectPermission)
+    queryset = JoinRequestSchool.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'join_request_id'
+
+
 class SchoolListCreate(generics.ListCreateAPIView):
     permission_classes = (ManagerPermission,)
     serializer_class = SchoolSerializer
@@ -233,7 +240,6 @@ class SchoolClasses(generics.ListAPIView, generics.DestroyAPIView):
     def destroy(self, request, *args, **kwargs):
         serializer = self.get_serializer_class()(data=request.data)
         serializer.is_valid(raise_exception=True)
-        print(serializer.data['klass_id'])
         klass = get_object_or_404(
             queryset=Class.objects.all(),
             id=serializer.data['klass_id'],
