@@ -34,3 +34,16 @@ class ManagerClassPermission(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(manager=request.user, klass=obj)
+
+
+class ManagerSchoolPermission(permissions.BasePermission):
+    """
+    School & Manger-related Permission
+    """
+
+    @classmethod
+    def has_perm(cls, manager, school):
+        return school.manager.id == manager.id
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(manager=request.user, school=obj)
