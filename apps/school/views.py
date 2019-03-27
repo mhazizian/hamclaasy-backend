@@ -231,4 +231,14 @@ class SchoolClasses(generics.ListAPIView, generics.DestroyAPIView):
             return TeacherClassSerializer
 
     def destroy(self, request, *args, **kwargs):
-        pass
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        print(serializer.data['klass_id'])
+        klass = get_object_or_404(
+            queryset=Class.objects.all(),
+            id=serializer.data['klass_id'],
+        )
+        self.check_object_permissions(request, obj=klass)
+        klass.school = None
+        klass.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
