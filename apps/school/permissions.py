@@ -12,7 +12,7 @@ class ManagerPermission(permissions.BasePermission):
 
 class ManagerJoinRequestObjectPermission(permissions.BasePermission):
     """
-    Object-level permission for JoinRequest
+    Object-level permission by Manager for JoinRequest
     """
 
     @classmethod
