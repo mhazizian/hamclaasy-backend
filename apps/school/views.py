@@ -1,12 +1,13 @@
 from rest_framework import status, generics
-from rest_framework.generics import GenericAPIView
+from rest_framework.generics import GenericAPIView, get_object_or_404
 from rest_framework.response import Response
 
 from apps.klass.models import Class
 from apps.klass.serializers import TeacherClassSerializer
-from apps.school.permissions import ManagerPermission, ManagerJoinRequestObjectPermission
+from apps.school.permissions import ManagerPermission, ManagerJoinRequestObjectPermission, ManagerClassPermission, \
+    ManagerSchoolPermission
 from apps.school.serializers import SchoolInfoSerializer, SchoolSerializer, JoinRequestSchoolSerializer, \
-    JoinRequestManagerSideSerializer, JoinRequestAcceptanceSerializer
+    JoinRequestManagerSideSerializer, JoinRequestAcceptanceSerializer, ClassIDSerializer
 from apps.user.permissions import TeacherPermission
 from .models import JoinRequestSchool, School
 from utils import exc
@@ -158,11 +159,23 @@ class SchoolListCreate(generics.ListCreateAPIView):
 
 
 class JoinRequestList(generics.ListAPIView):
-    permission_classes = (ManagerPermission,)
+    permission_classes = (ManagerPermission, ManagerSchoolPermission)
     serializer_class = JoinRequestManagerSideSerializer
-    queryset = JoinRequestSchool.objects.all()
     lookup_field = 'school'
     lookup_url_kwarg = 'school_id'
+
+    def get_queryset(self):
+        school = self.get_school()
+        join_reqs = JoinRequestSchool.objects.filter(school_id=school.id)
+        return join_reqs
+
+    def get_school(self):
+        school = get_object_or_404(
+            School.objects.all(),
+            id=self.kwargs['school_id'],
+        )
+        self.check_object_permissions(self.request, school)
+        return school
 
 
 class JoinRequestDeclineAccept(GenericAPIView):
