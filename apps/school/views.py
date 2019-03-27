@@ -208,11 +208,21 @@ class JoinRequestDeclineAccept(GenericAPIView):
 
 
 class SchoolClasses(generics.ListAPIView, generics.DestroyAPIView):
-    permission_classes = (ManagerPermission,)
-    serializer_class = TeacherClassSerializer
-    queryset = Class.objects.all()
+    permission_classes = (ManagerPermission, ManagerClassPermission)
     lookup_field = 'school'
     lookup_url_kwarg = 'school_id'
+
+    def get_queryset(self):
+        school = self.get_specific_school()
+        return Class.objects.filter(school_id=school.id)
+
+    def get_specific_school(self):
+        school = get_object_or_404(
+            School.objects.all(),
+            id=self.kwargs['school_id'],
+            manager=self.request.user,
+        )
+        return school
 
     def destroy(self, request, *args, **kwargs):
         pass
