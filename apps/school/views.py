@@ -224,5 +224,11 @@ class SchoolClasses(generics.ListAPIView, generics.DestroyAPIView):
         )
         return school
 
+    def get_serializer_class(self):
+        if self.request.method == 'DELETE':
+            return ClassIDSerializer
+        if self.request.method == 'GET':
+            return TeacherClassSerializer
+
     def destroy(self, request, *args, **kwargs):
         pass
