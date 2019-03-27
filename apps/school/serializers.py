@@ -47,3 +47,7 @@ class JoinRequestManagerSideSerializer(serializers.ModelSerializer):
 
 class JoinRequestAcceptanceSerializer(serializers.Serializer):
     join_request_acceptance = serializers.BooleanField()
+
+
+class ClassIDSerializer(serializers.Serializer):
+    klass_id = serializers.IntegerField()
