@@ -23,6 +23,19 @@ class ManagerJoinRequestObjectPermission(permissions.BasePermission):
         return self.has_perm(request.user, join_request=obj)
 
 
+class TeacherJoinRequestObjectPermission(permissions.BasePermission):
+    """
+    Object-level permission by Teacher for JoinRequest
+    """
+
+    @classmethod
+    def has_perm(cls, user, join_request):
+        return join_request.klass.owner == user
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, join_request=obj)
+
+
 class ManagerClassPermission(permissions.BasePermission):
     """
     Class & Manger-related Permission
