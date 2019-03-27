@@ -291,6 +291,11 @@ class CoTeacherDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class ClassSchoolStatus(generics.GenericAPIView):
+    """
+    status=2 : class has already joined to a school
+    status=1 : class has already requested to join to a school
+    status=0 : class doesn't have any join request
+    """
     permission_classes = (TeacherPermission,)
     queryset = Class.objects.all()
     lookup_field = 'id'
@@ -299,7 +304,6 @@ class ClassSchoolStatus(generics.GenericAPIView):
     def get(self, request, *args, **kwargs):
         klass = self.get_object()
         if klass.school:
-            # TODO should be tested after joining a class to school
             data = {
                 'status': 2,
                 'school': SchoolInfoSerializer(klass.school).data
