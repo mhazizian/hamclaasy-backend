@@ -149,8 +149,8 @@ class ClassJoinSchoolByJoinCodeWithOAuth(SchoolJoinCodeInfoWithOAuth):
 class ClassJoinSchoolCancel(generics.DestroyAPIView):
     permission_classes = (TeacherPermission, TeacherJoinRequestObjectPermission)
     queryset = JoinRequestSchool.objects.all()
-    lookup_field = 'id'
-    lookup_url_kwarg = 'join_request_id'
+    lookup_field = 'klass_id'
+    lookup_url_kwarg = 'class_id'
 
 
 class SchoolListCreate(generics.ListCreateAPIView):
