@@ -34,7 +34,7 @@ class StudentPermission(permissions.BasePermission):
         return request.user and request.user.is_authenticated and request.user.is_student
 
 
-class TeacherOrParentPermission(permissions.BasePermission):
+class TeacherOrParentOrManagerPermission(permissions.BasePermission):
     """
     Global permission check for Student.
     """
@@ -45,7 +45,8 @@ class TeacherOrParentPermission(permissions.BasePermission):
                 request.user.is_authenticated and
                 (
                         request.user.is_parent or
-                        request.user.is_teacher
+                        request.user.is_teacher or
+                        request.user.is_manager
                 )
         )
 
