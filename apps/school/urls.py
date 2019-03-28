@@ -13,6 +13,7 @@ urlpatterns = [
     # for teacher to join class to school by OAuth and Recaptcha
     url(r'^teacher/join-class/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/web/$', views.ClassJoinSchoolByJoinCodeWithRecaptcha.as_view()),
     url(r'^teacher/join-class/(?P<join_code>[0-9A-Za-z%٠١٢٣۴۵۶٧٨٩۰۱۲۳۷۸۹]+)/android/$', views.ClassJoinSchoolByJoinCodeWithOAuth.as_view()),
+    url(r'^teacher/join-request/(?P<class_id>[0-9]+)/cancel/$', views.ClassJoinSchoolCancel.as_view()),
 
     # school
     url(r'^manager/$', views.SchoolListCreate.as_view()),
