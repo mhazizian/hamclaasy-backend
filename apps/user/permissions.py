@@ -2,6 +2,7 @@ from rest_framework import permissions
 
 from apps.conversation.models import ConversationMembers
 from apps.klass.models import ClassCoTeacherMembership
+from apps.school.permissions import ManagerClassPermission
 from apps.user.models import User
 from utils import exc
 
@@ -171,6 +172,19 @@ class ParentPostPermission(permissions.BasePermission):
     @classmethod
     def has_perm(cls, user, post):
         return ClassParentPermission.has_perm(user, post.klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
+class ManagerPostPermission(permissions.BasePermission):
+    """
+    Object-level permission for Post to only allow School manager
+    """
+
+    @classmethod
+    def has_perm(cls, user, post):
+        return ManagerClassPermission.has_perm(user, post.klass)
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)
