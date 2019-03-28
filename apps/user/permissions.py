@@ -213,7 +213,8 @@ class SeePostPermission(permissions.BasePermission):
     @classmethod
     def has_perm(cls, post, user):
         return TeacherPostPermission.has_perm(user, post) \
-               or ParentPostPermission.has_perm(user, post)
+               or ParentPostPermission.has_perm(user, post) \
+               or ManagerPostPermission.has_permission(user, post)
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(obj, request.user)
