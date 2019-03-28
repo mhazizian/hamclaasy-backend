@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from apps.conversation.models import Conversation, Message
 from apps.conversation.serializers import MessageSerializer, \
     ConversationSerializer
-from apps.user.permissions import TeacherOrParentPermission, \
+from apps.user.permissions import TeacherOrParentOrManagerPermission, \
     ConversationPermission, ParentPermission, MessageOwnerPermission
 from utils import exc
 
@@ -59,7 +59,7 @@ class SeeConversation(GenericAPIView):
     """
     Update last seen date for current user
     """
-    permission_classes = (TeacherOrParentPermission,)
+    permission_classes = (TeacherOrParentOrManagerPermission,)
     lookup_field = 'id'
     lookup_url_kwarg = 'conversation_id'
     queryset = Conversation.objects.all()
