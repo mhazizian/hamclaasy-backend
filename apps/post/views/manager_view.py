@@ -30,3 +30,26 @@ class ManagerSchoolPostList(generics.ListAPIView):
             klass__school=self.get_school(),
         )
         return posts
+
+
+class ManagerClassPostList(generics.ListAPIView):
+    permission_classes = (ManagerPermission,)
+    serializer_class = ManagerPostSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def get_klass(self):
+        klass = get_object_or_404(
+            Class.objects.all(),
+            id=self.kwargs[self.lookup_url_kwarg],
+        )
+
+        if not ManagerClassPermission.has_perm(self.request.user, klass):
+            raise exceptions.PermissionDenied()
+        return klass
+
+    def get_queryset(self):
+        posts = Post.objects.filter(
+            klass=self.get_klass(),
+        )
+        return posts
