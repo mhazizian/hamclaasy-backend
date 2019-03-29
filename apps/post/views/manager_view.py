@@ -53,3 +53,11 @@ class ManagerClassPostList(generics.ListAPIView):
             klass=self.get_klass(),
         )
         return posts
+
+
+class ManagerPostDetail(generics.RetrieveAPIView):
+    permission_classes = (ManagerPermission, ManagerPostPermission)
+    serializer_class = ManagerPostSerializer
+    queryset = Post.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'post_id'
