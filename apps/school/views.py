@@ -3,11 +3,12 @@ from rest_framework.generics import GenericAPIView, get_object_or_404
 from rest_framework.response import Response
 
 from apps.klass.models import Class
-from apps.klass.serializers import TeacherClassSerializer
+from apps.klass.serializers import TeacherClassSerializer, ManagerClassDetailSerializer
 from apps.school.permissions import ManagerPermission, ManagerJoinRequestObjectPermission, ManagerClassPermission, \
     ManagerSchoolPermission, TeacherJoinRequestObjectPermission
 from apps.school.serializers import SchoolInfoSerializer, SchoolSerializer, JoinRequestSchoolSerializer, \
     JoinRequestManagerSideSerializer, JoinRequestAcceptanceSerializer, ClassIDSerializer
+from apps.user.models import User
 from apps.user.permissions import TeacherPermission
 from .models import JoinRequestSchool, School
 from utils import exc
@@ -248,3 +249,11 @@ class SchoolClasses(generics.ListAPIView, generics.DestroyAPIView):
         klass.school = None
         klass.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ManagerSchoolClassDetail(generics.RetrieveAPIView):
+    permission_classes = (ManagerPermission, ManagerClassPermission)
+    serializer_class = ManagerClassDetailSerializer
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
