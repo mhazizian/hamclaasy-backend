@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from apps.conversation.models import Conversation
 from . import public_files
 from apps.klass.models import Class
-from apps.user.permissions import TeacherPermission, ConversationPermission, TeacherOrParentPermission
+from apps.user.permissions import TeacherPermission, ConversationPermission, TeacherOrParentOrManagerPermission
 from utils import exc
 from utils.backtory import upload_files
 from utils.common import save_files_to_media
@@ -34,7 +34,7 @@ class UploadToClassView(GenericAPIView):
 
 
 class UploadToConversationView(GenericAPIView):
-    permission_classes = (TeacherOrParentPermission, ConversationPermission,)
+    permission_classes = (TeacherOrParentOrManagerPermission, ConversationPermission,)
     queryset = Conversation.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'conversation_id'

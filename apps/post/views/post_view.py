@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from apps.post.models import Post, MAX_LIKE_COUNT_FOR_USER, PostUserActivity
 from apps.post.tasks import see_posts
-from apps.user.permissions import SeePostPermission, TeacherOrParentPermission
+from apps.user.permissions import SeePostPermission, TeacherOrParentOrManagerPermission
 from ..serializers import AddEmojiSerializer, LikePostSerializer, SeePostSerializer
 
 
@@ -16,7 +16,7 @@ class SeePost(GenericAPIView):
     if is_parent return HTTP_204_NO_CONTENT
     """
     # TODO: delete this endpoint
-    permission_classes = (TeacherOrParentPermission, SeePostPermission,)
+    permission_classes = (TeacherOrParentOrManagerPermission, SeePostPermission,)
     # permission_classes = (TeacherPermission, SeePostPermission,)
 
     queryset = Post.objects.all()
@@ -32,7 +32,7 @@ class SeePost(GenericAPIView):
 
 
 class SeePostView(GenericAPIView):
-    permission_classes = (TeacherOrParentPermission,)
+    permission_classes = (TeacherOrParentOrManagerPermission,)
     serializer_class = SeePostSerializer
 
     def post(self, request, *args, **kwargs):

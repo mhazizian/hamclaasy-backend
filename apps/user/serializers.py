@@ -122,7 +122,7 @@ class UserSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
         fields = BaseUserSerializer.Meta.fields + (
-            'mobile', 'is_teacher', 'is_parent', 'image_uuid', 'is_busy',
+            'mobile', 'is_teacher', 'is_parent', 'is_manager', 'image_uuid', 'is_busy',
             'user_guide_seen_state', 'new_content_count', 'has_rated_in_bazaar', 'invite_link'
         )
         read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile', 'new_content_count', 'invite_link')
@@ -132,7 +132,7 @@ class ProfileSerializer(BaseUserSerializer):
     class Meta:
         model = User
         fields = BaseUserSerializer.Meta.fields + (
-            'mobile', 'is_teacher', 'is_parent', 'is_busy',
+            'mobile', 'is_teacher', 'is_parent', 'is_manager', 'is_busy',
             'user_guide_seen_state', 'new_content_count',
             'invite_link'
         )
@@ -146,7 +146,7 @@ class SignUpSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
         fields = ('id', 'mobile', 'password', 'first_name', 'last_name',
-                  'gender', 'is_teacher', 'is_parent', 'code', 'image_link', 'is_busy', 'image_uuid')
+                  'gender', 'is_teacher', 'is_parent', 'is_manager', 'code', 'image_link', 'is_busy', 'image_uuid')
         read_only_fields = ('image_link',)
         extra_kwargs = {'password': {'write_only': True}}
 

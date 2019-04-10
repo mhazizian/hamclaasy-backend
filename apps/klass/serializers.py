@@ -1,10 +1,12 @@
 from rest_framework import serializers
 from django.conf import settings
+from rest_framework.fields import SerializerMethodField
 from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
 from apps.conversation.models import ConversationMembers, Conversation
 from apps.file.models import File
+from apps.school.models import School
 from apps.user.models import GENDER_CHOICES, User
 from utils import exc
 from .models import Class, ClassStudentMembership, ClassCoTeacherMembership, CO_TEACHER_PERMISSIONS
@@ -32,18 +34,30 @@ class ClassBasicInfoSerializer(serializers.ModelSerializer):
         )
 
 
+class SchoolInfoSerializerLocal(serializers.ModelSerializer):
+    manager = BaseUserSerializer()
+
+    class Meta:
+        model = School
+        fields = (
+            'id', 'name', 'province', 'manager',
+        )
+
+
 class TeacherClassSerializer(serializers.ModelSerializer):
+    owner = BaseUserSerializer(many=False, read_only=True)
     image_uuid = serializers.CharField(write_only=True)
+    school = SchoolInfoSerializerLocal()
 
     class Meta:
         model = Class
         fields = (
-            'id', 'title', 'school_name', 'description', 'grade', 'create_date',
+            'id', 'title', 'school_name', 'school', 'description', 'grade', 'create_date',
             'gender', 'students_count', 'pending_students_count', 'owner',
             'image_link', 'image_uuid', 'grade_caption', 'new_message_count', 'banner_link',
         )
         read_only_fields = (
-            'id', 'owner', 'create_date', 'students_count', 'pending_students_count',
+            'id', 'school', 'owner', 'create_date', 'students_count', 'pending_students_count',
             'image_link', 'grade_caption', 'new_message_count', 'banner_link',
         )
 
@@ -82,13 +96,26 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Class
         fields = (
-            'id', 'title', 'school_name', 'description', 'grade', 'create_date', 'gender',
+            'id', 'title', 'school_name', 'school', 'description', 'grade', 'create_date', 'gender',
             'owner', 'students', 'image_link', 'image_uuid', 'grade_caption', 'new_message_count',
             'banner_link'
         )
 
         read_only_fields = (
-            'id', 'owner', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
+            'id', 'owner', 'school', 'create_date', 'grade_caption', 'new_message_count', 'banner_link'
+        )
+
+
+class ManagerClassDetailSerializer(TeacherClassDetailSerializer):
+    co_teachers = BaseUserSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Class
+        fields = TeacherClassDetailSerializer.Meta.fields + (
+            'co_teachers',
+        )
+        read_only_fields = TeacherClassDetailSerializer.Meta.read_only_fields + (
+            'co_teachers',
         )
 
 

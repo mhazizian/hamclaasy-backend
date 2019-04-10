@@ -91,6 +91,7 @@ INSTALLED_APPS = [
     'apps.conversation',
     'apps.notification',
     'apps.content',
+    'apps.school',
 
     # admin app
     'apps.my_admin',

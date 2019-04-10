@@ -2,6 +2,7 @@ from rest_framework import permissions
 
 from apps.conversation.models import ConversationMembers
 from apps.klass.models import ClassCoTeacherMembership
+from apps.school.permissions import ManagerClassPermission
 from apps.user.models import User
 from utils import exc
 
@@ -33,7 +34,7 @@ class StudentPermission(permissions.BasePermission):
         return request.user and request.user.is_authenticated and request.user.is_student
 
 
-class TeacherOrParentPermission(permissions.BasePermission):
+class TeacherOrParentOrManagerPermission(permissions.BasePermission):
     """
     Global permission check for Student.
     """
@@ -44,7 +45,8 @@ class TeacherOrParentPermission(permissions.BasePermission):
                 request.user.is_authenticated and
                 (
                         request.user.is_parent or
-                        request.user.is_teacher
+                        request.user.is_teacher or
+                        request.user.is_manager
                 )
         )
 
@@ -176,6 +178,19 @@ class ParentPostPermission(permissions.BasePermission):
         return self.has_perm(request.user, obj)
 
 
+class ManagerPostPermission(permissions.BasePermission):
+    """
+    Object-level permission for Post to only allow School manager
+    """
+
+    @classmethod
+    def has_perm(cls, user, post):
+        return ManagerClassPermission.has_perm(user, post.klass)
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)
+
+
 class StudentPostPermission(permissions.BasePermission):
     """
     Object-level permission for Post to only allow Class students
@@ -198,7 +213,8 @@ class SeePostPermission(permissions.BasePermission):
     @classmethod
     def has_perm(cls, post, user):
         return TeacherPostPermission.has_perm(user, post) \
-               or ParentPostPermission.has_perm(user, post)
+               or ParentPostPermission.has_perm(user, post) \
+               or ManagerPostPermission.has_permission(user, post)
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(obj, request.user)

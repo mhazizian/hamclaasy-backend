@@ -24,6 +24,7 @@ urlpatterns = [
     url(r'^api/notifications/', include('apps.notification.urls', namespace='notification')),
     url(r'^api/conversations/', include('apps.conversation.urls', namespace='conversation')),
     url(r'^api/contents/', include('apps.content.urls', namespace='content')),
+    url(r'^api/schools/', include('apps.school.urls', namespace='school')),
 ]
 
 GlobalConfig()

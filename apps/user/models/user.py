@@ -25,6 +25,7 @@ GENDER_CHOICES = (
 TEACHER_KEYWORD = "teacher"
 PARENT_KEYWORD = "parent"
 STUDENT_KEYWORD = "student"
+MANAGER_KEYWORD = "manager"
 
 INVITED_USER_SCORE_INC = 100
 INVITER_SCORE_INC = 150
@@ -139,6 +140,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
 
     is_teacher = models.BooleanField(default=False)
     is_parent = models.BooleanField(default=False)
+    is_manager = models.BooleanField(default=False)
     is_student = models.BooleanField(default=False)
 
     klass_count = models.PositiveSmallIntegerField(default=0, null=True)
@@ -195,6 +197,8 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
             res.append(TEACHER_KEYWORD)
         if self.is_parent:
             res.append(PARENT_KEYWORD)
+        if self.is_manager:
+            res.append(MANAGER_KEYWORD)
         if self.is_student:
             res.append(STUDENT_KEYWORD)
 
@@ -297,7 +301,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
 
     @classmethod
     def signup(cls, mobile, password, code, image_uuid, first_name=None, last_name=None,
-               gender=None, is_teacher=False, is_parent=False, is_busy=False):
+               gender=None, is_teacher=False, is_parent=False, is_manager=False, is_busy=False):
         normalized_mobile = normalize_mobile(mobile)
 
         if cls.objects.filter(username=normalized_mobile).exists():
@@ -316,6 +320,7 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
             gender=gender,
             is_teacher=is_teacher,
             is_parent=is_parent,
+            is_manager=is_manager,
             is_busy=is_busy,
             image=image
         )

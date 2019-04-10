@@ -111,6 +111,13 @@ class Class(models.Model):
         related_query_name='requested_class',
         blank=True,
     )
+    school = models.ForeignKey(
+        'school.School',
+        null=True,
+        default=None,
+        related_name="klasses",
+        on_delete=models.SET_NULL
+    )
 
     invite_code = models.CharField(
         _('invite code for Class'),

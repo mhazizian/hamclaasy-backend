@@ -49,6 +49,15 @@ class ParentPostSerializer(BasePostSerializer):
         read_only_fields = BasePostSerializer.Meta.read_only_fields + ('klass_info',)
 
 
+class ManagerPostSerializer(BasePostSerializer):
+    klass_info = ClassBasicInfoSerializer(read_only=True, many=False)
+
+    class Meta:
+        model = Post
+        fields = BasePostSerializer.Meta.fields + ('klass_info',)
+        read_only_fields = BasePostSerializer.Meta.read_only_fields + ('klass_info',)
+
+
 class StudentPostSerializer(BasePostSerializer):
     class Meta:
         model = Post
