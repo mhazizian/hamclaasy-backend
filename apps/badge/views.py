@@ -294,6 +294,18 @@ class GroupBadgesListCreateDestroy(generics.ListCreateAPIView, generics.DestroyA
             status=status.HTTP_200_OK,
         )
 
+    def destroy(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        group = self.get_group()
+        badge = self.get_badge(serializer=serializer, group=group)
+
+        if not GroupBadge.objects.all().filter(badge=badge, group=group).exists():
+            raise exc.BadgeDoesNotExistException
+        GroupBadge.objects.filter(badge=badge, group=group).first().delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class GroupBadgesCount(generics.ListAPIView):
     """
