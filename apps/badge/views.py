@@ -151,6 +151,19 @@ class ClassStudentBadgesListCreateDelete(generics.ListCreateAPIView, generics.De
             status=status.HTTP_200_OK
         )
 
+    def destroy(self, request, *args, **kwargs):
+        serializer = self.get_serializer_class()(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        klass = self.get_klass_as_admin()
+        student = self.get_student(klass=klass)
+        badge = self.get_badge(serializer=serializer, klass=klass)
+
+        if not UserBadge.objects.all().filter(badge=badge, user=student).exists():
+            raise exc.BadgeDoesNotExistException
+        UserBadge.objects.filter(badge=badge, user=student).first().delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class ChildBadgesList(generics.ListAPIView):
     """
