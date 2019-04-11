@@ -241,7 +241,7 @@ class ClassStudentBadgesCount(generics.ListAPIView):
         return queryset
 
 
-class GroupBadgesList(generics.ListCreateAPIView):
+class GroupBadgesListCreateDestroy(generics.ListCreateAPIView, generics.DestroyAPIView):
     """
     List all of group's badges, or assign a new badge to group.
     """
@@ -273,15 +273,19 @@ class GroupBadgesList(generics.ListCreateAPIView):
 
         return queryset
 
+    def get_badge(self, serializer, group):
+        badge = serializer.validated_data['badge']
+        if badge.klass_id != group.klass_id:
+            raise exc.BadgeDoesNotMatchWithClassException
+
+        return badge
+
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer_class()(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         group = self.get_group()
-
-        badge = serializer.validated_data['badge']
-        if badge.klass_id != group.klass.id:
-            raise exc.BadgeDoesNotMatchWithGroupException
+        badge = self.get_badge(serializer=serializer, group=group)
 
         group_badge = badge.assign_to_group(group=group, assigner=self.request.user)
 
