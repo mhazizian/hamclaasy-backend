@@ -84,7 +84,7 @@ class ClassBadgeForParentList(generics.ListCreateAPIView):
         return Badge.objects.filter(klass_id__in=self.get_child().joined_classes_list)
 
 
-class ClassStudentBadgesList(generics.ListCreateAPIView):
+class ClassStudentBadgesListCreateDelete(generics.ListCreateAPIView, generics.DestroyAPIView):
     """
     List all of a students badges in a class or assign badge to student.
     """
@@ -124,19 +124,26 @@ class ClassStudentBadgesList(generics.ListCreateAPIView):
         )
         return queryset
 
+    def get_student(self, klass):
+        if not klass.students.filter(id=self.get_student_id()).exists():
+            raise exc.StudentIsNotInClassException
+        student = User.objects.get(id=self.get_student_id())
+        return student
+
+    def get_badge(self, serializer, klass):
+        badge = serializer.validated_data['badge']
+        if badge.klass_id != klass.id:
+            raise exc.BadgeDoesNotMatchWithClassException
+
+        return badge
+
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer_class()(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         klass = self.get_klass_as_admin()
-
-        if not klass.students.filter(id=self.get_student_id()).exists():
-            raise exc.StudentIsNotInClassException
-        student = User.objects.get(id=self.get_student_id())
-
-        badge = serializer.validated_data['badge']
-        if badge.klass_id != klass.id:
-            raise exc.BadgeDoesNotMatchWithClassException
+        student = self.get_student(klass=klass)
+        badge = self.get_badge(serializer=serializer, klass=klass)
 
         user_badge = badge.assign_to_user(user=student, assigner=self.request.user)
         return Response(
