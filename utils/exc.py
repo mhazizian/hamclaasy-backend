@@ -378,3 +378,9 @@ class ClassAlreadyJoinedToSchoolException(AppException):
     code = 1071
     message = "کلاس شما قبلا به مدرسه اضافه شده است."
     status = 400
+
+
+class BadgeDoesNotExistException(AppException):
+    code = 1072
+    message = "نشان مورد نظر وجود ندارد."
+    status = 404
