@@ -6,7 +6,8 @@ from rest_framework.settings import api_settings
 
 from apps.badge.models import UserBadge, GroupBadge, Badge
 from apps.badge.serializers import BadgeSerializer, BadgeRelationForStudentSerializer, BadgeRelationForGroupSerializer, \
-    BadgeCountsForStudentSerializer, BadgeRelationForStudentWithBadgeInfoSerializer
+    BadgeCountsForStudentSerializer, BadgeRelationForStudentWithBadgeInfoSerializer, \
+    BadgeIDSerializer
 from apps.group.models import Group
 from apps.klass.models import Class
 from apps.user.models import User
@@ -24,7 +25,7 @@ class ClassBadgeList(generics.ListCreateAPIView):
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
 
-    # TODO disabel pagination for this view
+    # TODO disable pagination for this view
     # pagination_class = None
 
     def _get_klass(self):
@@ -63,7 +64,7 @@ class BadgeDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Badge.objects.all()
 
 
-class ClassBadgeForParentList(generics.ListCreateAPIView):
+class ClassBadgeForParentList(generics.ListAPIView):
     """
     List all of class's badges, or create a new badge.
     """
