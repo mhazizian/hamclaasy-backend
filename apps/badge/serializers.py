@@ -49,6 +49,10 @@ class BadgeRelationForStudentSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'assigner', 'klass', 'assign_date', 'group')
 
 
+class BadgeIDSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+
+
 class BadgeRelationForGroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserBadge
