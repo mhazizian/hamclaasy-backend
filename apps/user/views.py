@@ -1,3 +1,5 @@
+from itertools import chain
+
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.contrib.auth.models import update_last_login
@@ -9,6 +11,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.badge.models import UserBadge
+from apps.badge.serializers import BadgeRelationForStudentSerializer
+from apps.post.models import Post
+from apps.post.serializers import ParentPostSerializer
 from apps.user.managers import normalize_mobile
 from apps.user.permissions import ParentPermission, ParentChildPermission
 from utils import exc
@@ -279,6 +285,66 @@ class UserInfoView(APIView):
             data=BaseUserSerializer(queryset, many=True).data,
             status=status.HTTP_200_OK
         )
+
+
+class ParentFeed(generics.ListAPIView):
+    """
+    Parents get 30 recent feeds
+    """
+    permission_classes = (ParentPermission, ParentChildPermission)
+    queryset = User.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'child_id'
+
+    def get_post_serializer(self, post):
+        self.serializer_class = ParentPostSerializer
+        return self.get_serializer(post)
+
+    def list(self, request, *args, **kwargs):
+        child = self.get_object()
+        klasses = child.joined_classes.all()
+
+        posts = list(Post.objects.all().filter(klass_id__in=klasses).order_by("create_date"))
+        badges = list(UserBadge.objects.all().filter(user=child).order_by("assign_date"))
+
+        # merging and sorting posts and badges by their assign date and create date
+        queryset = list()
+
+        for i in range(0, len(posts) + len(badges)):
+            if len(posts) == 0:
+                queryset.insert(i, badges.pop(0))
+            elif len(badges) == 0:
+                queryset.insert(i, posts.pop(0))
+            elif posts[len(posts) - 1].create_date >= badges[len(badges) - 1].assign_date:
+                queryset.insert(i, badges.pop(0))
+            else:
+                queryset.insert(i, posts.pop(0))
+
+        print(queryset)
+
+        # pagination process
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            data = []
+            for feed in page:
+                if feed.__class__.__name__ == "Post":
+                    print(feed.create_date)
+                    serializer = self.get_post_serializer(feed)
+                    data.append({
+                        "type": feed.type,
+                        **serializer.data
+                    })
+                if feed.__class__.__name__ == "UserBadge":
+                    print(feed.assign_date)
+                    serializer = BadgeRelationForStudentSerializer(feed)
+                    data.append({
+                        "type": "B",
+                        **serializer.data
+                    })
+            return self.get_paginated_response(data)
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
 
 def invite_friends(request, invite_code):
