@@ -40,4 +40,6 @@ urlpatterns = [
     url(r'^basic-info/$', views.UserInfoView.as_view(), name='basic_info'),
     url(r'^invite-code/(?P<invite_code>[0-9A-Za-z]+)/$', views.invite_friends, name='specific_invite_code'),
 
+    url(r'^parent/childes/(?P<child_id>[0-9]+)/feed/$', views.ParentFeed.as_view())
+
 ]
