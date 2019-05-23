@@ -50,7 +50,7 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
         if self.request.user == instance.owner:
             permissions = None
         else:
-            co_teacher_membership = ClassCoTeacherMembership.objects.get(co_teacher=self.request.user)
+            co_teacher_membership = ClassCoTeacherMembership.objects.get(co_teacher=self.request.user, klass=instance)
             permissions = get_co_teacher_permissions(co_teacher_membership)
             print(permissions)
         serializer = self.get_serializer(instance)
