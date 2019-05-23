@@ -141,6 +141,10 @@ class CreateStudentSerializer(serializers.Serializer):
         allow_blank=True,
         allow_null=True
     )
+    parent_conversaion_id = serializers.SerializerMethodField(read_only=True)
+
+    def get_parent_conversaion_id(self, membership):
+        return Conversation.objects.get(klass=membership.klass, student=membership.student).id
 
     def create(self, validated_data):
         return ClassStudentMembership.objects.create_student(**validated_data)
