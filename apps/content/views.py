@@ -56,6 +56,22 @@ class SeenContent(generics.GenericAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class SeenAllContent(generics.GenericAPIView):
+    """
+    See All Contents
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        contents = Content.get_users_contents(self.request.user)
+        for content in contents:
+            self.check_object_permissions(request, content)
+            content.add_seen_user(self.request.user)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+
 class ShareContent(generics.GenericAPIView):
     """
     Convert specific content
