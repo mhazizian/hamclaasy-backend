@@ -145,15 +145,15 @@ class InviteCodeInfoWithOAuth(InviteCodeInfoBaseView):
         return res
 
 
-class ParentJoinClassByChildInfo(APIView):
+class ParentJoinClassByChildInfo(GenericAPIView):
     """
     API endpoint for parents to join klass and create new childes
     """
     permission_classes = (ParentPermission,)
-    serializer_class = ParentJoinClassSerializer
+    serializer_class = ChildSerializer
 
     def post(self, request, *args, **kwargs):
-        serializer = self.serializer_class(data=request.data)
+        serializer = ParentJoinClassSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         invite_code = replace_persian_digit(serializer.validated_data['invite_code'])
@@ -174,7 +174,7 @@ class ParentJoinClassByChildInfo(APIView):
         membership.update_join_date()
 
         return Response(
-            data=BaseUserSerializer(instance=membership.student).data,
+            data=self.get_serializer(instance=membership.student).data,
             status=status.HTTP_200_OK
         )
 
