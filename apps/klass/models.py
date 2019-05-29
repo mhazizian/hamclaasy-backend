@@ -6,7 +6,7 @@ from django.utils.translation import ugettext_lazy as _
 from django.db import connection
 from django.core import validators
 
-from apps.conversation.models import Message, Conversation
+from apps.conversation.models import Message, Conversation, MESSAGE_TYPE_CODES
 from apps.file.models import File
 from apps.notification.sender import NotificationSender
 from apps.user.models import User
@@ -214,6 +214,8 @@ class Class(models.Model):
             sender=self.owner,
             force_first_message=True,
             send_notification=send_first_message_notification,
+            type_code=MESSAGE_TYPE_CODES['SYSTEM']
+
         )
 
     def decline_student(self, student):

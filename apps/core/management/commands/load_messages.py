@@ -42,7 +42,8 @@ class Command(BaseCommand):
                 teacher_id=message['teacher_id'],
                 sender=sender,
                 text=message['text'],
-                create_date=get_time(message['create_date'])
+                create_date=get_time(message['create_date']),
+                type_code=message['type_code'],
             )
 
         for conversation in Conversation.objects.all():
