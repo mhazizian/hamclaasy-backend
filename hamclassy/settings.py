@@ -40,7 +40,7 @@ ALLOWED_HOSTS = ['195.201.13.227',
                  'backend.classgram.ir',]
 
 CORS_ORIGIN_WHITELIST = (
-    'web.classgram.ir'
+    'web.classgram.ir',
     'web.hamclassy.ir',
     '82.102.12.207:8080',
     'localhost',
