@@ -35,7 +35,7 @@ class MessageManager(models.Manager):
     use_in_migrations = False
 
     def create(self, sender, conversation, text=None, send_notification=True, announce_new_message=True, file_uuid=None,
-               **extra_fields):
+               type_code=MESSAGE_TYPE_CODES['TEXT'], **extra_fields):
         if (((not text) or text == '') and (file_uuid == None)):
             raise exc.CreateMessageNoDataException
 
@@ -43,7 +43,8 @@ class MessageManager(models.Manager):
             text=text,
             conversation=conversation,
             sender=sender,
-            **extra_fields,
+            type_code=type_code,
+            ** extra_fields,
         )
 
         if file_uuid:
@@ -97,7 +98,8 @@ class ConversationManager(models.Manager):
                         text=conversation.get_join_message_text(membership.co_teacher),
                         sender=None,
                         is_system_message=True,
-                        send_notification=True
+                        send_notification=True,
+                        type_code=MESSAGE_TYPE_CODES['SYSTEM'],
                     )
 
             if student.mother:
@@ -113,7 +115,8 @@ class ConversationManager(models.Manager):
                 conversation=conversation,
                 text=klass.welcome_message,
                 sender=klass.owner,
-                send_notification=False
+                send_notification=False,
+                type_code=MESSAGE_TYPE_CODES['SYSTEM'],
             )
 
         return conversation
@@ -128,7 +131,8 @@ class ConversationManager(models.Manager):
                 text=conversation.get_leave_message_text(co_teacher),
                 sender=None,
                 is_system_message=True,
-                send_notification=True
+                send_notification=True,
+                type_code=MESSAGE_TYPE_CODES['SYSTEM']
             )
 
 
@@ -144,7 +148,8 @@ class ConversationMembersManager(models.Manager):
             text=conversation.get_join_message_text(user),
             sender=None,
             is_system_message=True,
-            send_notification=send_join_message_notification
+            send_notification=send_join_message_notification,
+            type_code=MESSAGE_TYPE_CODES['SYSTEM']
         )
 
         conversation_membership = self.model(
@@ -211,7 +216,8 @@ class Conversation(models.Model):
             'sender_id': message.sender_id,
             'is_system_message': message.is_system_message,
             'is_deleted': message.is_deleted,
-            'file_data': message.file_data
+            'file_data': message.file_data,
+            'type': message.type_code,
         }
         self.last_message_time = message.create_date
         self.save()
@@ -269,7 +275,7 @@ class Conversation(models.Model):
             return "پیام جدید از پدر {}".format(str(self.student))
 
     @classmethod
-    def send_group_messages(cls, sender, klass_id, students_id, text, send_notification=False):
+    def send_group_messages(cls, sender, klass_id, students_id, text, type_code, send_notification=False,):
         for student_id in students_id:
             try:
                 conversation = cls.objects.get(klass_id=klass_id, student_id=int(student_id))
@@ -278,7 +284,8 @@ class Conversation(models.Model):
                     sender=sender,
                     conversation=conversation,
                     text=text,
-                    send_notification=send_notification
+                    send_notification=send_notification,
+                    type_code=type_code,
                 )
             except Conversation.DoesNotExist:
                 pass
@@ -357,10 +364,11 @@ class Message(models.Model):
     @classmethod
     def create_first_message(cls, text, parent_id, teacher_id, sender,
                              file_uuid=None, create_date=None,
-                             force_first_message=False, send_notification=True):
+                             force_first_message=False, send_notification=True, type_code=1):
         message = cls(
             text=text,
             sender=sender,
+            type_code=type_code
         )
         if create_date:
             message.create_date = create_date
