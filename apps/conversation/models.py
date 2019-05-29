@@ -8,6 +8,24 @@ from apps.notification.sender import NotificationSender
 from apps.user.models import User
 from utils import exc
 
+MESSAGE_TYPE_CODES_CHOICES = (
+    (0, 'SYSTEM'),
+    (1, 'TEXT'),
+    (2, 'VOICE'),
+    (3, 'AUDIO'),
+    (4, 'IMAGE'),
+    (5, 'VIDEO'),
+    (6, 'OTHERS'),
+)
+
+MESSAGE_TYPE_CODES = {
+    the_type: code for code, the_type in MESSAGE_TYPE_CODES_CHOICES
+}
+
+AUDIO_TYPES = ('audio/mpeg',)
+IMAGE_TYPES = ('image/jpeg', 'image/png', 'image/bmp', 'image/gif')
+VIDEO_TYPES = ('video/mp4',)
+
 
 def get_empty_dic():
     return {}
@@ -271,6 +289,8 @@ class Conversation(models.Model):
 class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None, blank=True)
     create_date = models.DateTimeField(default=timezone.now)
+
+    type_code = models.PositiveSmallIntegerField(null=True)
 
     sender = models.ForeignKey(
         'user.User',
