@@ -7,10 +7,17 @@ def send_class_invite_code_sms(mobile, code):
     payload = {
         'username': settings.SMS_SERVER_USERNAME,
         'password': settings.SMS_SERVER_PASS,
+        "line": settings.SMS_SERVER_LINE,
         'mobile': mobile,
-        'message': code,
-        'type': 2,
-        'template': 1
+        'message': '''سلام
+از لینک زیر اپلیکیشن کلاسگرام را نصب کنید و با کد دعوت زیر در کلاس فرزندتان عضو شوید.
+با احترام
+معلم فرزندتان
+کد دعوت به کلاس: {}
+نصب:‌
+cafebazaar.ir/app/?id=co.app_tech.hamkelasi
+
+classgram.ir'''.format(code)
     }
     return sms_send(payload)
 
@@ -19,10 +26,9 @@ def send_signup_sms(mobile, code):
     payload = {
         'username': settings.SMS_SERVER_USERNAME,
         'password': settings.SMS_SERVER_PASS,
+        "line": settings.SMS_SERVER_LINE,
         'mobile': mobile,
-        'message': code,
-        'type': 2,
-        'template': 0
+        "message": "لطفا جهت ورود به کلاسگرام از کد {} استفاده نمایید.".format(code)
     }
     return sms_send(payload)
 
