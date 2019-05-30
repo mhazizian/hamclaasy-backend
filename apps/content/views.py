@@ -27,9 +27,11 @@ class ContentDetail(generics.RetrieveAPIView):
     """
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = ContentDetailSerializer
-    queryset = Content.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'content_id'
+
+    def get_queryset(self):
+        return Content.get_users_contents(self.request.user)
 
     def get_object(self):
         obj = super(ContentDetail, self).get_object()
@@ -42,14 +44,32 @@ class SeenContent(generics.GenericAPIView):
     See specific content
     """
     permission_classes = (permissions.IsAuthenticated,)
-    queryset = Content.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'content_id'
+
+    def get_queryset(self):
+        return Content.get_users_contents(self.request.user)
 
     def post(self, request, *args, **kwargs):
         content = self.get_object()
         content.add_seen_user(self.request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SeenAllContent(generics.GenericAPIView):
+    """
+    See All Contents
+    """
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        contents = Content.get_users_contents(self.request.user)
+        for content in contents:
+            self.check_object_permissions(request, content)
+            content.add_seen_user(self.request.user)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 
 class ShareContent(generics.GenericAPIView):
@@ -58,9 +78,11 @@ class ShareContent(generics.GenericAPIView):
     """
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = ShareContentSerializer
-    queryset = Content.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'content_id'
+
+    def get_queryset(self):
+        return Content.get_users_contents(self.request.user)
 
     def get_klass(self, klass_id):
         klass = get_object_or_404(

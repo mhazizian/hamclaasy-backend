@@ -53,7 +53,11 @@ class TeacherClassDetailSerializer(serializers.ModelSerializer):
     image_uuid = serializers.CharField(write_only=True)
 
     def get_students(self, klass):
-        return klass.get_students_info()
+        students_info = klass.get_students_info()
+        for i in range(0, len(students_info)):
+            conversation_id = Conversation.objects.get(student=students_info[i]['id'], klass=klass).id
+            students_info[i]['parent_conversation_id'] = conversation_id
+        return students_info
 
     def update(self, instance, validated_data):
         # TODO : refactor this func.
@@ -137,6 +141,10 @@ class CreateStudentSerializer(serializers.Serializer):
         allow_blank=True,
         allow_null=True
     )
+    parent_conversation_id = serializers.SerializerMethodField(read_only=True)
+
+    def get_parent_conversation_id(self, membership):
+        return Conversation.objects.get(klass=membership.klass, student=membership.student).id
 
     def create(self, validated_data):
         return ClassStudentMembership.objects.create_student(**validated_data)
@@ -293,12 +301,17 @@ def add_to_conversation(klass, user):
 
 
 class StudentInfoSerializer(serializers.ModelSerializer):
+    parent_conversation_id = serializers.SerializerMethodField(read_only=True)
+
+    def get_parent_conversation_id(self, student_membership):
+        return Conversation.objects.get(student=student_membership.student, klass=student_membership.klass).id
+
     class Meta:
         model = ClassStudentMembership
         fields = (
             'student_id', 'first_name', 'last_name', 'gender', 'mother_id', 'father_id', 'mother_mobile',
-            'father_mobile', 'invite_code', 'image_link')
-        read_only_fields = ('student_id', 'mother_id', 'father_id', 'image_link')
+            'father_mobile', 'invite_code', 'image_link', 'parent_conversation_id')
+        read_only_fields = ('student_id', 'mother_id', 'father_id', 'image_link', 'parent_conversation_id')
 
 
 class ClassInviteCodeSerializer(serializers.ModelSerializer):
