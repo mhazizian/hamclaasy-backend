@@ -1,4 +1,5 @@
 from django.db.models import Q
+from django.http.response import JsonResponse
 from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
@@ -6,6 +7,7 @@ from rest_framework.response import Response
 from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeCountsForStudentSerializer
 from apps.conversation.models import Conversation
+from apps.conversation.serializers import ConversationSerializerNew
 from apps.group.serializers import GroupListSerializer
 from apps.school.models import JoinRequestSchool
 from apps.school.serializers import SchoolInfoSerializer
@@ -15,7 +17,7 @@ from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, 
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
     CoTeacherSerializer, serializer_data, get_co_teacher_permissions
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
-    ActionOnStudentInsideClassPermission, ClassDetailPermission
+    ActionOnStudentInsideClassPermission, ClassDetailPermission, ClassOwnerOrCoTeacherPermission
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
 
 
@@ -323,3 +325,39 @@ class ClassSchoolStatus(generics.GenericAPIView):
             data=data,
             status=status.HTTP_200_OK
         )
+
+
+class TeacherFeed(generics.ListAPIView):
+    """
+    teacher will give feed about new message,count of story liked, and count of parent added to my classroom
+    """
+    permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def list(self, request, *args, **kwargs):
+        from apps.post.models import Post
+        from apps.post.serializers import BasePostSerializer
+        klass = self.get_object()
+        new_post_count = klass.new_message_count
+        klass_conversations = Conversation.objects.filter(klass=klass)
+        if klass_conversations.exists():
+            new_message_in_conv = ConversationSerializerNew(
+                klass_conversations,
+                context={'request': request},
+                many=True
+            ).data
+        else:
+            new_message_in_conv = []
+        teacher_post_in_klass = Post.objects.filter(writer=request.user, klass=klass)
+        if teacher_post_in_klass.exists():
+            teacher_post_in_klass_serializer = BasePostSerializer(teacher_post_in_klass, context={'request': request},
+                                                                  many=True).data
+        else:
+            teacher_post_in_klass_serializer = []
+        return Response({
+            "new_post_count": new_post_count,
+            "conversation": new_message_in_conv,
+            "teacher_post": teacher_post_in_klass_serializer,
+        })
