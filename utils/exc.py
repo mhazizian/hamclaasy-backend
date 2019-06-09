@@ -384,3 +384,9 @@ class BadgeDoesNotExistException(AppException):
     code = 1072
     message = "نشان مورد نظر وجود ندارد."
     status = 404
+
+
+class PostNotFoundException(AppException):
+    code = 1073
+    message = "داستان مورد نظر یافت نشد."
+    status = 404

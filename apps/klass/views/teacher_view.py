@@ -12,6 +12,9 @@ from apps.group.serializers import GroupListSerializer
 from apps.school.models import JoinRequestSchool
 from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
+from apps.post.serializers import BasePostSerializer
+from apps.post.models import Post
+
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
@@ -361,3 +364,56 @@ class TeacherFeed(generics.ListAPIView):
             "conversation": new_message_in_conv,
             "teacher_post": teacher_post_in_klass_serializer,
         })
+
+
+class UpdateOrDeletePinnedPost(generics.DestroyAPIView, generics.UpdateAPIView):
+    """
+      teacher can remove/update a pinned post for classroom.
+    """
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def post(self, request, *args, **kwargs):
+        klass = self.get_object()
+        post = get_object_or_404(
+            Post.objects.all(),
+            klass_id=self.kwargs['class_id'],
+            id=self.kwargs['post_id']
+        )
+        # post = Post.objects.get(klass=klass, id=self.kwargs['post_id'])
+        if post:
+            klass.pinned_post = post
+            klass.save()
+            data = {
+                "pinned-post": BasePostSerializer(klass.pinned_post, context={'request': request}).data
+            }
+            return Response(data)
+        else:
+            raise exc.PostNotFoundException
+
+    def delete(self, request, *args, **kwargs):
+        klass = self.get_object()
+        klass.pinned_post = None
+        klass.save()
+        return Response({"pinned-post": None})
+
+
+class RetrievePinnedPost(generics.RetrieveAPIView):
+    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def get(self, request, *args, **kwargs):
+        klass = self.get_object()
+        if klass.pinned_post:
+            data = {
+                "pinned-post": BasePostSerializer(klass.pinned_post, context={'request': request}).data
+            }
+        else:
+            data = {
+                "pinned-post": None,
+            }
+        return Response(data=data)
