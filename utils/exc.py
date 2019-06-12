@@ -384,3 +384,9 @@ class BadgeDoesNotExistException(AppException):
     code = 1072
     message = "نشان مورد نظر وجود ندارد."
     status = 404
+
+
+class TypeDoesNotMatchFile(AppException):
+    code = 1073
+    message = "فایل با نوع داده شده مطابقت ندارد."
+    status = 404

@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from apps.conversation.models import Conversation
 from apps.conversation.serializers import ConversationSerializer, GroupMessageSerializer, \
     ConversationTeacherDetailSerializer
+from apps.conversation.views.conversation_view import perform_check
 from apps.klass.models import Class
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ConversationPermission, \
     CoTeacherConversationPermission
@@ -41,7 +42,6 @@ class GroupMessage(generics.CreateAPIView):
     permission_classes = (CoTeacherConversationPermission, TeacherPermission)
     serializer_class = GroupMessageSerializer
     lookup_url_kwarg = 'class_id'
-
     lookup_field = 'id'
     queryset = Class.objects.all()
 
@@ -51,11 +51,14 @@ class GroupMessage(generics.CreateAPIView):
 
         klass = self.get_object()
 
+        perform_check(serializer)
+
         Conversation.send_group_messages(
             sender=request.user,
             klass_id=klass.id,
             students_id=serializer.validated_data['students_id'],
             text=serializer.validated_data['text'],
+            type_code=serializer.validated_data['type_code'],
         )
 
         return Response(status=status.HTTP_204_NO_CONTENT)

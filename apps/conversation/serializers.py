@@ -46,13 +46,12 @@ class MessageSerializer(serializers.ModelSerializer):
     is_mine = serializers.SerializerMethodField(read_only=True)
     sender = BaseUserSerializer(many=False, read_only=True)
     file_uuid = serializers.CharField(write_only=True, allow_blank=True, default=None)
+    type_code = serializers.IntegerField(allow_null=False, default=1)
 
     class Meta:
         model = Message
-        fields = (
-            'id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data',
-            'file_uuid')
-        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data')
+        fields = ('id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'file_uuid', 'type_code')
+        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'type_code')
 
     def get_is_mine(self, message):
         if self.context and ('request' in self.context):
@@ -64,6 +63,7 @@ class MessageSerializer(serializers.ModelSerializer):
 class GroupMessageSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=settings.MESSAGE_TEXT_MAX_LENGTH, default=None)
     students_id = serializers.ListField(write_only=True)
+    type_code = serializers.IntegerField(allow_null=False, default=1)
 
 
 class SimpleConversationSerializer(serializers.ModelSerializer):

@@ -5,9 +5,64 @@ from rest_framework.response import Response
 from apps.conversation.models import Conversation, Message
 from apps.conversation.serializers import MessageSerializer, \
     ConversationSerializer
+from apps.file.models import File
 from apps.user.permissions import TeacherOrParentOrManagerPermission, \
     ConversationPermission, ParentPermission, MessageOwnerPermission
 from utils import exc
+
+
+def perform_check(serializer):
+    AUDIO_TYPES = ('audio/mpeg',)
+    IMAGE_TYPES = ('image/jpeg', 'image/png', 'image/bmp', 'image/gif')
+    VIDEO_TYPES = ('video/mp4',)
+
+    def check_type(file_types):
+        uuid = serializer.validated_data['file_uuid']
+        file = get_object_or_404(File, uuid=uuid)
+        if not file.meta['MIMEType'] in file_types:
+            raise exc.TypeDoesNotMatchFile
+
+    def check_uuid_loss(*args):
+        """
+        Checks if uuid is received in the request
+        """
+        if serializer.validated_data['file_uuid']:
+            raise exc.TypeDoesNotMatchFile
+
+    def check_have_uuid(*args):
+        if not serializer.validated_data['file_uuid']:
+            raise exc.TypeDoesNotMatchFile
+
+    check_file_types = {
+        '1': {
+            'func': check_uuid_loss,
+            'arg': None
+        },
+        '2': {
+            'func': check_type,
+            'arg': ('audio/mpeg',)
+        },
+        '3': {
+            'func': check_type,
+            'arg': AUDIO_TYPES
+        },
+        '4': {
+            'func': check_type,
+            'arg': IMAGE_TYPES
+        },
+        '5': {
+            'func': check_type,
+            'arg': VIDEO_TYPES
+        },
+        '6': {
+            'func': check_have_uuid,
+            'arg': None
+        },
+    }
+
+    check_func = check_file_types[serializer.validated_data['type_code']]['func']
+    check_arg = check_file_types[serializer.validated_data['type_code']]['arg']
+    check_func(check_arg)
 
 
 class MessageList(generics.ListCreateAPIView):
@@ -40,6 +95,8 @@ class MessageList(generics.ListCreateAPIView):
         # TODO: send max message len in init API
         if len(serializer.validated_data['text']) > 1000:
             raise exc.MessageTooLongException
+
+        perform_check(serializer)
 
         serializer.save(sender=self.request.user, conversation=conversation)
 
