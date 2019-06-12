@@ -46,3 +46,4 @@ lib
 #Python
 .Python
 pip-selfcheck.json
+error_logs.log
