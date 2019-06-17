@@ -4,7 +4,7 @@ from apps.user.models import User
 
 
 class Note(models.Model):
-    text = models.CharField(max_length=100, verbose_name="متن")
+    description = models.CharField(max_length=100, verbose_name="متن")
     create_date = models.DateTimeField(default=timezone.now, verbose_name="زمان ایجاد")
     creator = models.ForeignKey(
         User,
@@ -19,7 +19,7 @@ class Note(models.Model):
         db_index=True,
         verbose_name='کلاس'
     )
-    owner = models.ForeignKey(
+    student = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='user_notes',

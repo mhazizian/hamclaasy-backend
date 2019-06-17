@@ -25,6 +25,7 @@ urlpatterns = [
     url(r'^api/conversations/', include('apps.conversation.urls', namespace='conversation')),
     url(r'^api/contents/', include('apps.content.urls', namespace='content')),
     url(r'^api/schools/', include('apps.school.urls', namespace='school')),
+    url(r'^api/notes/', include('apps.note.urls', namespace='note')),
 ]
 
 GlobalConfig()
