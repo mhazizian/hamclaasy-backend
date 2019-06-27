@@ -616,3 +616,17 @@ class CoTeacherConversationPermission(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(user=request.user, klass=obj, request=request)
+
+
+class ClassOwnerOrCoTeacherPermission(permissions.BasePermission):
+    """
+    Object-level permission to CoTeachers or Owner of ClassRoom to access it.
+    """
+
+    @classmethod
+    def has_perm(cls, user, klass):
+        co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+        return klass.owner == user or co_teacher.exists()
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(request.user, obj)

@@ -1,5 +1,6 @@
 from rest_framework import serializers
-
+from apps.klass.models import Class
+from apps.conversation.models import ConversationMembers
 from apps.conversation.models import Conversation, Message
 from apps.klass.serializers import ParentClassSerializer
 from apps.user.serializers import StudentInConversationSerializer, BaseUserSerializer
@@ -63,3 +64,68 @@ class GroupMessageSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=settings.MESSAGE_TEXT_MAX_LENGTH, default=None)
     students_id = serializers.ListField(write_only=True)
     type_code = serializers.IntegerField(allow_null=False, default=1)
+
+
+class SimpleConversationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Conversation
+        fields = "__all__"
+
+
+# class MessageSerializerNew(serializers.ModelSerializer):
+#     conversation = SimpleConversationSerializer(many=False,read_only=True)
+#     class Meta:
+#         model = Message
+#         fields = (
+#             'id',
+#             'conversation',
+#             'text'
+#             )
+
+class klassserializer(serializers.ModelSerializer):
+    class Meta:
+        model = Class
+        fields = "__all__"
+
+
+class SimpleMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Message
+        fields = ('id', 'text', 'is_deleted', 'is_system_message')
+
+
+class ConversationSerializerNew(serializers.ModelSerializer):
+    message = serializers.SerializerMethodField(read_only=True)
+    klass = klassserializer(many=False, read_only=True)
+    student = StudentInConversationSerializer(many=False, read_only=True)
+    members = BaseUserSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = Conversation
+        fields = (
+            'id',
+            'klass',
+            'student',
+            'last_message',
+            'last_message_time',
+            'members',
+            'mother_last_seen_date',
+            'father_last_seen_date',
+            'message'
+        )
+
+    def get_message(self, conversation):
+        if self.context and ('request' in self.context):
+            user = self.context['request'].user
+        else:
+            user = None
+        conversation_members = ConversationMembers.objects.get(conversation=conversation, user=user)
+        message = Message.objects.filter(
+            conversation=conversation,
+            create_date__gt=conversation_members.last_seen_date
+        )
+        if message.exists():
+            message_serilizer = SimpleMessageSerializer(message, many=True)
+            return message_serilizer.data
+        else:
+            return False
