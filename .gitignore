@@ -46,3 +46,7 @@ lib
 #Python
 .Python
 pip-selfcheck.json
+
+# uwsgi
+*.ini
+uwsgi_params
