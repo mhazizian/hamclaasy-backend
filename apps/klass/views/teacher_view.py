@@ -4,6 +4,8 @@ from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
 
+from apps.post.models import Post
+from apps.post.serializers import BasePostSerializer
 from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeCountsForStudentSerializer
 from apps.conversation.models import Conversation
@@ -12,6 +14,8 @@ from apps.group.serializers import GroupListSerializer
 from apps.school.models import JoinRequestSchool
 from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
+
+import datetime
 from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
@@ -337,27 +341,34 @@ class TeacherFeed(generics.ListAPIView):
     lookup_url_kwarg = 'class_id'
 
     def list(self, request, *args, **kwargs):
-        from apps.post.models import Post
-        from apps.post.serializers import BasePostSerializer
         klass = self.get_object()
-        new_post_count = klass.new_message_count
+        new_message_count = klass.new_message_count
         klass_conversations = Conversation.objects.filter(klass=klass)
         if klass_conversations.exists():
-            new_message_in_conv = ConversationSerializerNew(
+            new_messages = ConversationSerializerNew(
                 klass_conversations,
                 context={'request': request},
                 many=True
             ).data
         else:
-            new_message_in_conv = []
+            new_messages = []
+
         teacher_post_in_klass = Post.objects.filter(writer=request.user, klass=klass)
         if teacher_post_in_klass.exists():
-            teacher_post_in_klass_serializer = BasePostSerializer(teacher_post_in_klass, context={'request': request},
-                                                                  many=True).data
+            teacher_post_in_klass_serializer = BasePostSerializer(
+                teacher_post_in_klass, context={'request': request},
+                many=True
+            ).data
         else:
             teacher_post_in_klass_serializer = []
+
+        # new_parents_join_count = ClassStudentMembership.objects.filter(
+        #     klass_id=klass,
+        #     join_date__gt=datetime.datetime.now()
+        # ).count()
         return Response({
-            "new_post_count": new_post_count,
-            "conversation": new_message_in_conv,
-            "teacher_post": teacher_post_in_klass_serializer,
+            "new_post_count": new_message_count,
+            "conversation": new_messages,
+            "teachers_post": teacher_post_in_klass_serializer,
+            # "new_parents_join": new_parents_join_count
         })
