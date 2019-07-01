@@ -380,7 +380,7 @@ class UpdateOrDeletePinnedPost(generics.DestroyAPIView, generics.UpdateAPIView):
     """
       teacher can remove/update a pinned post for classroom.
     """
-    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
     queryset = Class.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
@@ -411,7 +411,7 @@ class UpdateOrDeletePinnedPost(generics.DestroyAPIView, generics.UpdateAPIView):
 
 
 class RetrievePinnedPost(generics.RetrieveAPIView):
-    permission_classes = (TeacherPermission, ClassOwnerPermission)
+    permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
     queryset = Class.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
