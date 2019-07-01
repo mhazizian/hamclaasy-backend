@@ -15,6 +15,9 @@ urlpatterns = [
     url(r'^teacher/(?P<class_id>[0-9]+)/unread-count/$', views.TeacherClassUnreadCount.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/school-status/$', views.ClassSchoolStatus.as_view()),
     url(r'^teacher/class/(?P<class_id>[0-9]+)/feed/$', views.TeacherFeed.as_view()),
+    url(r'^teacher/class/(?P<class_id>[0-9]+)/pin-post/(?P<post_id>[0-9]+)/$', views.UpdateOrDeletePinnedPost.as_view()),
+    url(r'^teacher/class/(?P<class_id>[0-9]+)/pin-post/$', views.RetrievePinnedPost.as_view()),
+
     
     url(r'^student/$', views.StudentClassList.as_view()),
     url(r'^student/(?P<class_id>[0-9]+)/$', views.StudentClassDetail.as_view()),

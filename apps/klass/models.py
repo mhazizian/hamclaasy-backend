@@ -125,7 +125,12 @@ class Class(models.Model):
         unique=True,
         default=gen_class_invite_code,
     )
-
+    pinned_post = models.OneToOneField(
+        'post.Post',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL
+    )
     is_test_class = models.BooleanField(default=False)
     new_message_count = models.PositiveSmallIntegerField(default=0)
 
