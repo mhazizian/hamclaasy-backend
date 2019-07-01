@@ -92,7 +92,7 @@ INSTALLED_APPS = [
     'apps.notification',
     'apps.content',
     'apps.school',
-
+    'apps.note',
     # admin app
     'apps.my_admin',
 ]

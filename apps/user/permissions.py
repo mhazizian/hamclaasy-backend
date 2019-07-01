@@ -1,7 +1,9 @@
 from rest_framework import permissions
+from rest_framework.generics import get_object_or_404
 
 from apps.conversation.models import ConversationMembers
-from apps.klass.models import ClassCoTeacherMembership
+from apps.klass.models import ClassCoTeacherMembership, Class
+from apps.note.models import Note
 from apps.school.permissions import ManagerClassPermission
 from apps.user.models import User
 from utils import exc
@@ -630,3 +632,40 @@ class ClassOwnerOrCoTeacherPermission(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(request.user, obj)
+
+
+class RelatedToStudentNotePermission(permissions.BasePermission):
+
+    def has_object_permission(self, request, view, obj):
+        if request.method not in permissions.SAFE_METHODS:
+            return ActionOnGroupsInsideClassPermission.has_perm(
+                user=request.user,
+                klass=obj,
+                request=request
+            )
+        else:
+            return self.has_view_perm(user=request.user, klass=obj, request=request, view=view)
+
+    @classmethod
+    def has_view_perm(cls, user, klass, request, view):
+        try:
+            student = get_object_or_404(User.objects.all(), id=view.kwargs['student_id'])
+        except:
+            student = get_object_or_404(Note.objects.all(), id=view.kwargs['note_id']).student
+
+        co_teacher = ClassCoTeacherMembership.objects.filter(klass=klass, co_teacher=user)
+
+        permission = (klass.owner == user or
+                      co_teacher.exists() or
+                      cls.check_parents(student, user)
+                      )
+        return permission
+
+    @staticmethod
+    def check_parents(student, user):
+        if (student.mother is not None and student.mother == user) or (
+                student.father is not None and student.father == user):
+            return True
+        else:
+            return False
+
