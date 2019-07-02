@@ -25,4 +25,5 @@ class Note(models.Model):
         related_name='user_notes',
         verbose_name='دریافت کننده'
     )
+    feed_back = models.NullBooleanField(default=True, verbose_name='بازخورد')
 
