@@ -92,10 +92,10 @@ class ConversationAdmin(admin.ModelAdmin):
 class MessageAdmin(admin.ModelAdmin):
     date_hierarchy = 'create_date'
     search_fields = ['sender__username', 'sender__last_name', 'sender__first_name', 'text']
-    list_display = ('conversation', 'text', 'create_date', 'sender')
+    list_display = ('conversation', 'text', 'create_date', 'sender', 'type_code')
 
     readonly_fields = (
-        'conversation_detail', 'id', 'writer'
+        'conversation_detail', 'id', 'writer', 'type_code'
     )
 
     fieldsets = (
