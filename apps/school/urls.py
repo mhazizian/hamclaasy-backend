@@ -17,6 +17,7 @@ urlpatterns = [
 
     # school
     url(r'^manager/$', views.SchoolListCreate.as_view()),
+    url(r'^manager/school/(?P<school_id>[0-9]+)/$', views.SchoolUpdateDestroy.as_view()),
     url(r'^manager/school/(?P<school_id>[0-9]+)/join-requests/$', views.JoinRequestList.as_view()),
     url(r'^manager/join-request/(?P<join_request_id>[0-9]+)/$', views.JoinRequestDeclineAccept.as_view()),
     url(r'^manager/school/(?P<school_id>[0-9]+)/classes/$', views.SchoolClasses.as_view()),
