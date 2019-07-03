@@ -166,6 +166,14 @@ class SchoolListCreate(generics.ListCreateAPIView):
         serializer.save(manager=self.request.user)
 
 
+class SchoolUpdateDestroy(generics.UpdateAPIView, generics.DestroyAPIView):
+    permission_classes = (ManagerSchoolPermission,)
+    serializer_class = SchoolSerializer
+    queryset = School.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'school_id'
+
+
 class JoinRequestList(generics.ListAPIView):
     permission_classes = (ManagerPermission, ManagerSchoolPermission)
     serializer_class = JoinRequestManagerSideSerializer
