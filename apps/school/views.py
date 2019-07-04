@@ -174,6 +174,27 @@ class SchoolUpdateDestroy(generics.UpdateAPIView, generics.DestroyAPIView):
     lookup_url_kwarg = 'school_id'
 
 
+class SchoolRetrieve(generics.RetrieveAPIView):
+    permission_classes = (ManagerSchoolPermission,)
+    queryset = School.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'school_id'
+
+    def retrieve(self, request, *args, **kwargs):
+        school = self.get_object()
+        klasses = Class.objects.all().filter(school_id=school.id)
+        join_requests = JoinRequestSchool.objects.filter(school_id=school.id)
+        # serializer = self.get_serializer({'school': school, 'klasses': klasses, 'join_requests': join_requests})
+        # serializer.save(klasses=klasses, join_requests=join_requests)
+        return Response(
+            {
+                "school": SchoolSerializer(school).data,
+                "klasses": TeacherClassSerializer(klasses, many=True).data,
+                "join_requests": JoinRequestManagerSideSerializer(join_requests, many=True).data
+            }
+        )
+
+
 class JoinRequestList(generics.ListAPIView):
     permission_classes = (ManagerPermission, ManagerSchoolPermission)
     serializer_class = JoinRequestManagerSideSerializer
