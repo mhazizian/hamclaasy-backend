@@ -34,6 +34,10 @@ class School(models.Model):
 
     create_date = models.DateTimeField(default=timezone.now)
 
+    @property
+    def klasses_count(self):
+        return self.klasses.count()
+
 
 class JoinRequestSchool(models.Model):
     school = models.ForeignKey(
