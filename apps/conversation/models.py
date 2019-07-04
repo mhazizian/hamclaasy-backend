@@ -292,6 +292,15 @@ class Conversation(models.Model):
             except ValueError:
                 raise exc.ParametersIsNotValidException
 
+    def unread_messages(self, user):
+        try:
+            participant_detail = ConversationMembers.objects.get(conversation=self, user=user)
+        except ConversationMembers.DoesNotExist:
+            raise exc.UserNotInConversationException
+        participant_last_seen = participant_detail.last_seen_date
+        unread_messages = Message.objects.filter(conversation=self, create_date__gt=participant_last_seen)
+        return unread_messages
+
 
 class Message(models.Model):
     text = models.CharField(max_length=1000, null=True, default=None, blank=True)

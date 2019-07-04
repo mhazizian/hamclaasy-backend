@@ -50,8 +50,11 @@ class MessageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Message
-        fields = ('id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'file_uuid', 'type_code')
-        read_only_fields = ('create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'type_code')
+        fields = (
+        'id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'file_uuid',
+        'type_code')
+        read_only_fields = (
+        'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'type_code')
 
     def get_is_mine(self, message):
         if self.context and ('request' in self.context):
@@ -119,13 +122,5 @@ class ConversationSerializerNew(serializers.ModelSerializer):
             user = self.context['request'].user
         else:
             user = None
-        conversation_members = ConversationMembers.objects.get(conversation=conversation, user=user)
-        message = Message.objects.filter(
-            conversation=conversation,
-            create_date__gt=conversation_members.last_seen_date
-        )
-        if message.exists():
-            message_serilizer = SimpleMessageSerializer(message, many=True)
-            return message_serilizer.data
-        else:
-            return False
+        unread_messages = conversation.unread_messages(user)
+        return SimpleMessageSerializer(unread_messages, many=True).data
