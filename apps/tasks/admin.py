@@ -1,7 +1,7 @@
 from django.contrib import admin
 from apps.my_admin.admin import admin_site
 
-from apps.task.models import Task, TaskStudent
+from apps.tasks.models import Task, TaskStudent
 
 
 class TaskAdmin(admin.ModelAdmin):
@@ -9,7 +9,7 @@ class TaskAdmin(admin.ModelAdmin):
 
 
 class TaskStudentAdmin(admin.ModelAdmin):
-    exclude = []
+   list_display = ('id', 'task', 'student', 'student_task_status')
 
 
 admin_site.register(Task, TaskAdmin)

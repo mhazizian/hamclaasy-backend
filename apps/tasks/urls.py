@@ -1,6 +1,6 @@
 from django.conf.urls import url
 
-from apps.task import views
+from apps.tasks import views
 
 app_name = 'app.task'
 

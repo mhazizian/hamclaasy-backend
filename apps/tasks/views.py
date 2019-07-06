@@ -4,8 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 
 from apps.user.permissions import TeacherPermission, ClassOwnerOrCoTeacherPermission, ParentChildPermission
 from apps.user.models import User
-from apps.task.models import Task, TaskStudent
-from apps.task.serializers import  BasicTaskSerializer
+from apps.tasks.models import Task, TaskStudent
+from apps.tasks.serializers import  BasicTaskSerializer
 from apps.klass.models import Class
 
 
