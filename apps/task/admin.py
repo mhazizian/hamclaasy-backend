@@ -5,7 +5,7 @@ from apps.task.models import Task, TaskStudent
 
 
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ('title', 'book_name', 'description', 'create_date', 'creator', 'klass',)
+    list_display = ('title', 'book_name', 'description', 'create_date', 'creator',)
 
 
 class TaskStudentAdmin(admin.ModelAdmin):

@@ -55,23 +55,20 @@ class Task(models.Model):
 class TaskStudent(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE, verbose_name='تکلیف')
     student = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='دانش آموز')
-    klass = models.ForeignKey(Class, on_delete=models.CASCADE, verbose_name='کلاس')
-    status = models.CharField(max_length=2, default='NS', verbose_name='وظعیت تکلیف', choices=TASK_CHOICES)
+    task_status = models.CharField(max_length=2, default='NS', verbose_name='وظعیت تکلیف', choices=TASK_CHOICES)
 
     class Meta:
         verbose_name = 'تکلیف کلاس '
         verbose_name_plural = 'تکالیف کلاس'
-        ordering = ['klass']
 
     def __str__(self):
         return "%s - %s" % (self.task.title, self.student.get_full_name)
 
     @classmethod
-    def create(cls, task, student, klass):
+    def create(cls, task, student):
         task_student = cls(
             task=task,
             sudent=student,
-            klass=klass,
         )
         task_student.save()
         return task_student

@@ -26,6 +26,7 @@ urlpatterns = [
     url(r'^api/contents/', include('apps.content.urls', namespace='content')),
     url(r'^api/schools/', include('apps.school.urls', namespace='school')),
     url(r'^api/notes/', include('apps.note.urls', namespace='note')),
+    url(r'^api/tasks/', include('apps.task.urls', namespace='task')),
 ]
 
 GlobalConfig()
