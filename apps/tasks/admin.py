@@ -9,7 +9,7 @@ class TaskAdmin(admin.ModelAdmin):
 
 
 class TaskStudentAdmin(admin.ModelAdmin):
-   list_display = ('id', 'task', 'student', 'student_task_status')
+    list_display = ('id', 'task', 'student', 'student_task_status')
 
 
 admin_site.register(Task, TaskAdmin)

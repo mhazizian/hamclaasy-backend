@@ -1,16 +1,21 @@
 from django.db import models
 from django.utils import timezone
 
-from apps.klass.models import Class
+from apps.klass.models import Class, GRADE_CHOICES
 from apps.user.models import User
 
 
+def max_expiration_date():
+    now = timezone.now()
+    return now + timezone.timedelta(days=7)
+
+
 class Task(models.Model):
-    title = models.CharField(max_length=100, verbose_name='عنوان فعالیت')
-    book_name = models.CharField(max_length=100, verbose_name='نام کتاب')
-    description = models.TextField(verbose_name='توضیحات فعالیت')
-    create_date = models.DateTimeField(default=timezone.now, verbose_name='رمان ایجاد فعالیت')
-    expiration_date = models.DateTimeField(default=timezone.now()+timezone.timedelta(days=7), verbose_name='تاریخ پایان تکلیف')
+    title = models.CharField(max_length=100, verbose_name='عنوان تکلیف')
+    book_name = models.CharField(max_length=100,null=True, verbose_name='نام کتاب مرتبط')
+    description = models.TextField(verbose_name='توضیحات تکلیف')
+    create_date = models.DateTimeField(default=timezone.now, verbose_name='زمان ایجاد تکلیف')
+    expiration_date = models.DateTimeField(default=max_expiration_date, verbose_name='تاریخ پایان تکلیف')
     task_expired = models.BooleanField(default=False, verbose_name='اتمام مهلت تکلیف')
     # TODO: Ask what should happen after the user and klass is deleted.
     creator = models.ForeignKey(
@@ -25,7 +30,7 @@ class Task(models.Model):
         Class,
         related_name='klass_task',
         on_delete=models.CASCADE,
-        verbose_name='کلاس',
+        verbose_name='کلاس مرتبط',
     )
 
     # prevent more query by adding student of class here too.
