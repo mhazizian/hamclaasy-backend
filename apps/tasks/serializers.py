@@ -26,16 +26,29 @@ class TaskUserSerializer(serializers.ModelSerializer):
 class BasicTaskSerializer(serializers.ModelSerializer):
     creator = BaseUserSerializer(read_only=True)
     klass = ClassBasicInfoSerializer(read_only=True)
-    students = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Task
         fields = (
             'id', 'title', 'book_name', 'task_expired', 'expiration_date',
-            'description', 'create_date', 'creator', 'klass', 'students'
-        )
+            'description', 'create_date', 'creator', 'klass')
         read_only_fields = ('create_date',)
+
+
+class TaskSerializer(BasicTaskSerializer):
+    students = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = BasicTaskSerializer.Meta.model
+        fields = BasicTaskSerializer.Meta.fields + ('students',)
 
     def get_students(self, task):
         students = task.students.all()
         return TaskUserSerializer(students, many=True, context={'task_id': task.id}).data
+
+
+class TaskStudentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TaskStudent
+        fields = ('task', 'student', 'student_task_status')
+        read_only_fields = ('task', 'student')

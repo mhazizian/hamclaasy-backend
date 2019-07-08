@@ -1,17 +1,20 @@
-from rest_framework import generics
+from rest_framework import generics, exceptions, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+from django.contrib.auth.decorators import login_required
 
 from apps.user.permissions import TeacherPermission, ClassOwnerOrCoTeacherPermission, ParentChildPermission
 from apps.user.models import User
 from apps.tasks.models import Task, TaskStudent
-from apps.tasks.serializers import  BasicTaskSerializer
+from apps.tasks.serializers import BasicTaskSerializer, TaskStudentSerializer, TaskSerializer, TaskUserSerializer
 from apps.klass.models import Class
 
 
 class ClassTaskListCreate(generics.ListCreateAPIView):
     permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
-    serializer_class = BasicTaskSerializer
+    serializer_class = TaskSerializer
     queryset = Task.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
@@ -39,7 +42,7 @@ class ClassTaskListCreate(generics.ListCreateAPIView):
 
 class TasksRetrieveUpdateDestroy(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
-    serializer_class = BasicTaskSerializer
+    serializer_class = TaskSerializer
     queryset = Task.objects.all()
     lookup_field = id
     lookup_url_kwarg = 'note_id'
@@ -73,3 +76,55 @@ class ChildTaskList(generics.ListAPIView):
         student_id = self.kwargs['student_id']
         student = get_object_or_404(User.objects.all(), id=student_id)
         return student
+
+
+class SubmitTaskResult(generics.UpdateAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    lookup_field = id
+    lookup_url_kwarg = 'task_id'
+
+    def update(self, request, *args, **kwargs):
+        students_not_done_task_list = request.data['students_not_done_task_list']
+        task_id = self.kwargs['task_id']
+        students_in_task = get_object_or_404(Task, id=task_id).students.all()
+        for student in students_in_task:
+            student_task = get_object_or_404(
+                TaskStudent,
+                student=student,
+                task_id=task_id,
+            )
+            if student.id in students_not_done_task_list:
+                student_task.student_task_status = False
+                student_task.save()
+            else:
+                # print(students_not_done_task_list[0], type(students_not_done_task_list[0s]))
+                student_task.student_task_status = True
+                student_task.save()
+        data = TaskUserSerializer(students_in_task, many=True, context={'task_id': task_id}).data
+        return Response(data=data, status=200)
+
+
+class TaskStudentUpdate(generics.UpdateAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    serializer_class = TaskStudentSerializer
+    queryset = TaskStudent.objects.all()
+    lookup_field = id
+    lookup_url_kwarg_student = 'student_id'
+    lookup_url_kwarg_task = 'task_id'
+
+    def get_object(self):
+        task = self.get_task()
+        self.check_object_permissions(self.request, task.klass)
+        student = self.get_student()
+        task_student = TaskStudent.objects.get(task=task, student=student)
+        return task_student
+
+    def get_student(self):
+        student_id = self.kwargs['student_id']
+        student = get_object_or_404(User.objects.all(), id=student_id)
+        return student
+
+    def get_task(self):
+        task_id = self.kwargs['task_id']
+        task = get_object_or_404(Task.objects.all(), id=task_id)
+        return task
