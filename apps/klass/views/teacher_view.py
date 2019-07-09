@@ -3,6 +3,8 @@ from django.http.response import JsonResponse
 from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAdminUser
 
 from apps.post.models import Post
 from apps.post.serializers import BasePostSerializer
@@ -16,15 +18,17 @@ from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
 
 from apps.post.serializers import BasePostSerializer
-from apps.post.models import Post
 
-from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
     CoTeacherSerializer, serializer_data, get_co_teacher_permissions
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
     ActionOnStudentInsideClassPermission, ClassDetailPermission, ClassOwnerOrCoTeacherPermission
+
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
+from apps.post.models import Post
+from django.http import JsonResponse
+from utils import exc
 
 
 class TeacherClassListCreate(generics.ListCreateAPIView):
@@ -98,6 +102,20 @@ class TeacherClassUnreadCount(generics.RetrieveAPIView):
     queryset = Class.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
+
+
+class TeacherStatisticPost(generics.RetrieveAPIView):
+    permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
+    queryset = Class.objects.all()
+    lookup_field = "id"
+    lookup_url_kwarg = 'class_id'
+
+    def get(self, request, *arg, **kwargs):
+        # klass = self.get_object()
+        klass = Class.objects.get_object_or_404(id=self.kwargs['class_id'])
+        print(klass.id)
+        response = Post.post_count_last7days(klass)
+        return JsonResponse(response, safe=False)
 
 
 class ClassMembershipRequestView(GenericAPIView):
