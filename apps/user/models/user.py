@@ -7,6 +7,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 from django.contrib.postgres.fields import JSONField
+from datetime import datetime
 
 from apps.core.models import BanAccessToModel
 from apps.file import public_files
@@ -170,6 +171,8 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
     USERNAME_FIELD = 'username'
     REQUIRED_FIELDS = []
 
+    last_seen_feed = models.DateTimeField(default=timezone.now, null=True)
+
     def get_full_name(self):
         full_name = '%s %s' % (self.first_name or '', self.last_name or '')
         return full_name.strip()
@@ -251,6 +254,10 @@ class User(PermissionsMixin, AbstractBaseUser, BanAccessToModel):
             res.append(self.father_id)
 
         return res
+
+    def update_last_seen_feed(self):
+        self.last_seen_feed = timezone.now()
+        self.save()
 
     # TODO : remove create_child func because it's been deprecated
     def create_child(self, first_name, last_name, gender, image_uuid, *args, **kwargs):

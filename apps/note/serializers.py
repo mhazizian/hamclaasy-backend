@@ -12,4 +12,4 @@ class NoteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Note
-        fields = ('id', 'description', 'creator', 'klass', 'student', 'create_date')
+        fields = ('id', 'description', 'creator', 'klass', 'student', 'create_date', 'feed_back')
