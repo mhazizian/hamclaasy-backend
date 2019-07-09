@@ -364,15 +364,25 @@ class TeacherFeed(generics.ListAPIView):
         else:
             teacher_post_in_klass_serializer = []
 
-        # new_parents_join_count = ClassStudentMembership.objects.filter(
-        #     klass_id=klass,
-        #     join_date__gt=datetime.datetime.now()
-        # ).count()
+        last_seen_feed = request.user.last_seen_feed
+        if last_seen_feed:
+            new_parents_joined_count = ClassStudentMembership.objects.filter(
+                klass_id=klass,
+                joined_date__gt=last_seen_feed
+            ).count()
+        else:
+            new_parents_joined_count = ClassStudentMembership.objects.filter(
+                klass_id=klass,
+            ).count()
+
+        user = request.user
+        user.update_last_seen_feed()
+
         return Response({
             "new_post_count": new_message_count,
             "conversation": new_messages,
             "teachers_post": teacher_post_in_klass_serializer,
-            # "new_parents_join": new_parents_join_count
+            "new_parents_join_count": new_parents_joined_count
         })
 
 
