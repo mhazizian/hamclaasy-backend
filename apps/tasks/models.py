@@ -4,6 +4,8 @@ from django.utils import timezone
 from apps.klass.models import Class, GRADE_CHOICES
 from apps.user.models import User
 
+from apps.notification.sender import NotificationSender
+
 
 def max_expiration_date():
     now = timezone.now()
@@ -12,7 +14,7 @@ def max_expiration_date():
 
 class Task(models.Model):
     title = models.CharField(max_length=100, verbose_name='عنوان تکلیف')
-    book_name = models.CharField(max_length=100,null=True, verbose_name='نام کتاب مرتبط')
+    book_name = models.CharField(max_length=100, null=True, verbose_name='نام کتاب مرتبط')
     description = models.TextField(verbose_name='توضیحات تکلیف')
     create_date = models.DateTimeField(default=timezone.now, verbose_name='زمان ایجاد تکلیف')
     expiration_date = models.DateTimeField(default=max_expiration_date, verbose_name='تاریخ پایان تکلیف')
@@ -73,4 +75,15 @@ class TaskStudent(models.Model):
             student_task_status=student_task_status
         )
         task_student.save()
+        cls.send_notification_to_parents(student, task)
         return task_student
+
+    @staticmethod
+    def send_notification_to_parents(child, task):
+        receivers = []
+        if child.mother:
+            receivers.append(child.mother)
+        if child.father:
+            receivers.append(child.father)
+        NotificationSender.TaskNotification(child, task, receivers)
+        return True

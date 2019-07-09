@@ -11,7 +11,7 @@ class NotificationSender:
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Chat"
         ANDROID_ICON = "ic_luncher"
         ANDROID_COLOR = "#FF599E"
-        ANDROID_NOTIFICATION_SOUND='notif.mp3'
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/{type}/conversation/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -342,6 +342,60 @@ class NotificationSender:
                     user_name=child.first_name,
                     badge_caption=badge.title,
                     class_caption=badge.klass.caption
+                ),
+            )
+
+            self.send_new_message_android(receivers, notification_data, notification_dict)
+            self.send_new_message_web(receivers, notification_data, notification_dict)
+
+        def send_new_message_android(self, receivers, notification_data, notification_dict):
+            if len(receivers) == 0:
+                return
+            send_message_to_users_by_id.delay(
+                users_id=[receiver.id for receiver in receivers],
+                client_type='android',
+                # click_action=self.ANDROID_CLICK_ACTION,
+                icon=self.ANDROID_ICON,
+                color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
+                # tag="NewMessage_" + str(notification_data['conversation_id']),
+                data=notification_data,
+                **notification_dict
+            )
+
+        def send_new_message_web(self, receivers, notification_data, notification_dict, web_click_action=None):
+            if len(receivers) == 0:
+                return
+            send_message_to_users_by_id.delay(
+                users_id=[receiver.id for receiver in receivers],
+                client_type='web',
+                click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
+                icon=self.WEB_ICON,
+                data=notification_data,
+                **notification_dict
+            )
+
+    class TaskNotification:
+        KEY = "NewTask"
+        ANDROID_ICON = "ic_luncher"
+        ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
+        WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
+
+        def __init__(self, child, task, receivers):
+            notification_data = dict(
+                key=self.KEY,
+                child_id=child.id,
+                task_id=task.id,
+            )
+
+            notification_dict = dict(
+                title="تکلیف جدید برای {}".format(child.first_name),
+                body="تکلیف {{task_caption}} برای {{user_name}} در کلاس {{class_caption}} تعیین شده است.".format(
+                    user_name=child.first_name,
+                    badge_caption=task.title,
+                    class_caption=task.klass.caption
                 ),
             )
 

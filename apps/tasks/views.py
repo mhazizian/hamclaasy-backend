@@ -35,9 +35,9 @@ class ClassTaskListCreate(generics.ListCreateAPIView):
         self.check_object_permissions(self.request, klass)
         serializer.save(klass=klass, creator=self.request.user)
         students = User.objects.filter(joined_class=klass)
-        task_id = serializer.data['id']
+        task = get_object_or_404(Task, id=serializer.data['id'])
         for student in students:
-            TaskStudent.objects.create(task_id=task_id, student=student)
+            TaskStudent.create(task=task, student=student)
 
 
 class TasksRetrieveUpdateDestroy(generics.RetrieveUpdateDestroyAPIView):
