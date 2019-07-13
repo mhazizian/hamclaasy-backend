@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils import timezone
+
 from apps.user.models import User
+from apps.notification.sender import NotificationSender
 
 
 class Note(models.Model):
@@ -27,3 +29,12 @@ class Note(models.Model):
     )
     feed_back = models.NullBooleanField(default=True, verbose_name='بازخورد')
 
+    @staticmethod
+    def send_notification_to_parents(child, note):
+        receivers = []
+        if child.mother:
+            receivers.append(child.mother)
+        if child.father:
+            receivers.append(child.father)
+        NotificationSender.NoteNotification(child, note, receivers)
+        return True
