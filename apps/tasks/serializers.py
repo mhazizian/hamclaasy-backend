@@ -30,7 +30,7 @@ class BasicTaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = (
-            'id', 'title', 'book_name', 'task_expired', 'expiration_date',
+            'id', 'title', 'book_name', 'task_expired', 'celery_task_id', 'expiration_date',
             'description', 'create_date', 'creator', 'klass')
         read_only_fields = ('create_date',)
 

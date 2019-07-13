@@ -45,6 +45,7 @@ class Task(models.Model):
         blank=True,
         verbose_name='دانش آموزان کلاس'
     )
+    celery_task_id = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         verbose_name = 'تکلیف'
@@ -53,6 +54,10 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+    def send_notification_expiration(self):
+        if self.creator:
+            NotificationSender.ExpirationTaskNotification(self)
 
 
 class TaskStudent(models.Model):

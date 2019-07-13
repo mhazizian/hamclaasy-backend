@@ -1,15 +1,21 @@
+from django.utils import timezone
+
+from django.contrib.auth.decorators import login_required
+
 from rest_framework import generics, exceptions, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from django.contrib.auth.decorators import login_required
-
 from apps.user.permissions import TeacherPermission, ClassOwnerOrCoTeacherPermission, ParentChildPermission
 from apps.user.models import User
 from apps.tasks.models import Task, TaskStudent
 from apps.tasks.serializers import BasicTaskSerializer, TaskStudentSerializer, TaskSerializer, TaskUserSerializer
+from apps.tasks.task import when_task_expiration
 from apps.klass.models import Class
+
+from celery.task.control import revoke
+from datetime import datetime
 
 
 class ClassTaskListCreate(generics.ListCreateAPIView):
@@ -38,6 +44,12 @@ class ClassTaskListCreate(generics.ListCreateAPIView):
         task = get_object_or_404(Task, id=serializer.data['id'])
         for student in students:
             TaskStudent.create(task=task, student=student)
+        new_expiration = datetime.strptime(self.request.data['expiration_date'], '%Y-%m-%dT%H:%M:%S.%f%z')
+        celery_task = when_task_expiration.apply_async((task.id,), eta=new_expiration)
+        task.celery_task_id = celery_task.id
+        task.save()
+        data = TaskSerializer(task).data
+        return Response(data=data, status=200)
 
 
 class TasksRetrieveUpdateDestroy(generics.RetrieveUpdateDestroyAPIView):
@@ -57,6 +69,17 @@ class TasksRetrieveUpdateDestroy(generics.RetrieveUpdateDestroyAPIView):
         task_id = self.kwargs['task_id']
         task = get_object_or_404(Task.objects.all(), id=task_id)
         return task
+
+    def perform_update(self, serializer):
+        task = self.get_task()
+        if not task.task_expired and self.request.data['expiration_date']:
+            revoke(task.celery_task_id, terminate=True)
+            new_expiration = datetime.strptime(self.request.data['expiration_date'], '%Y-%m-%dT%H:%M:%S.%f%z')
+            celery_task = when_task_expiration.apply_async((task.id,), eta=new_expiration)
+            # TODO: check if update expiration_date itself or we need do that manually.
+            serializer.save(celery_task_id=celery_task.id)
+        else:
+            serializer.save()
 
 
 class ChildTaskList(generics.ListAPIView):
@@ -84,24 +107,33 @@ class SubmitTaskResult(generics.UpdateAPIView):
     lookup_url_kwarg = 'task_id'
 
     def update(self, request, *args, **kwargs):
+        # TODO : i just add this line to remember tomorrow extend this ability.
+        task = self.get_task()
+        if not task.task_expired:
+            revoke(task.celery_task_id, terminate=True)
+            task.task_expired = True
+            task.save()
         students_not_done_task_list = request.data['students_not_done_task_list']
-        task_id = self.kwargs['task_id']
-        students_in_task = get_object_or_404(Task, id=task_id).students.all()
+        students_in_task = task.students.all()
         for student in students_in_task:
             student_task = get_object_or_404(
                 TaskStudent,
                 student=student,
-                task_id=task_id,
+                task=task,
             )
             if student.id in students_not_done_task_list:
                 student_task.student_task_status = False
                 student_task.save()
             else:
-                # print(students_not_done_task_list[0], type(students_not_done_task_list[0s]))
                 student_task.student_task_status = True
                 student_task.save()
-        data = TaskUserSerializer(students_in_task, many=True, context={'task_id': task_id}).data
+        data = TaskUserSerializer(students_in_task, many=True, context={'task_id': task.id}).data
         return Response(data=data, status=200)
+
+    def get_task(self):
+        task_id = self.kwargs['task_id']
+        task = get_object_or_404(Task.objects.all(), id=task_id)
+        return task
 
 
 class TaskStudentUpdate(generics.UpdateAPIView):

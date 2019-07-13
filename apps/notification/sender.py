@@ -394,7 +394,7 @@ class NotificationSender:
                 title="تکلیف جدید برای {}".format(child.first_name),
                 body="تکلیف {{task_caption}} برای {{user_name}} در کلاس {{class_caption}} تعیین شده است.".format(
                     user_name=child.first_name,
-                    badge_caption=task.title,
+                    task_caption=task.title,
                     class_caption=task.klass.caption
                 ),
             )
@@ -424,6 +424,53 @@ class NotificationSender:
                 users_id=[receiver.id for receiver in receivers],
                 client_type='web',
                 click_action=(web_click_action if web_click_action else self.WEB_CLICK_ACTION),
+                icon=self.WEB_ICON,
+                data=notification_data,
+                **notification_dict
+            )
+
+    class ExpirationTaskNotification:
+        KEY = "NewTask"
+        ANDROID_ICON = "ic_luncher"
+        ANDROID_COLOR = "#FF599E"
+        ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
+        WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
+        WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
+
+        def __init__(self, task):
+            notification_data = dict(
+                key=self.KEY,
+                task_id=task.id,
+            )
+
+            notification_dict = dict(
+                title="اتمام مهلت تحویل  {}".format(task.title),
+                body="مهلت انجام تکلیف {task_title} در کلاس {class_caption} به اتمام رسیده است .".format(
+                    task_title=task.title,
+                    class_caption=task.klass.caption
+                ),
+            )
+            teacher_id = task.creator.id
+            self.send_task_expiration_message_android(teacher_id, notification_data, notification_dict)
+            self.send_task_expiration_message_web(teacher_id, notification_data, notification_dict)
+
+        def send_task_expiration_message_android(self, teacher_id, notification_data, notification_dict):
+            send_message_to_user.delay(
+                user_id=teacher_id,
+                client_type='android',
+                # click_action=self.ANDROID_CLICK_ACTION,
+                icon=self.ANDROID_ICON,
+                color=self.ANDROID_COLOR,
+                sound=self.ANDROID_NOTIFICATION_SOUND,
+                data=notification_data,
+                **notification_dict
+            )
+
+        def send_task_expiration_message_web(self, teacher_id, notification_data, notification_dict):
+            send_message_to_user.delay(
+                user_id=teacher_id,
+                client_type='web',
+                click_action=self.WEB_CLICK_ACTION,
                 icon=self.WEB_ICON,
                 data=notification_data,
                 **notification_dict
