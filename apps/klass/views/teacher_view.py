@@ -411,31 +411,29 @@ class UpdateOrDeletePinnedPost(generics.DestroyAPIView, generics.UpdateAPIView):
     permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
     queryset = Class.objects.all()
     lookup_field = 'id'
-    lookup_url_kwarg = 'class_id'
+    lookup_url_kwarg = 'post_id'
+
+    def get_post(self):
+        post_id = self.kwargs['post_id']
+        post = get_object_or_404(Post, id=post_id)
+        return post
 
     def post(self, request, *args, **kwargs):
-        klass = self.get_object()
-        post = get_object_or_404(
-            Post.objects.all(),
-            klass_id=self.kwargs['class_id'],
-            id=self.kwargs['post_id']
-        )
-        # post = Post.objects.get(klass=klass, id=self.kwargs['post_id'])
-        if post:
-            klass.pinned_post = post
-            klass.save()
-            data = {
-                "pinned-post": BasePostSerializer(klass.pinned_post, context={'request': request}).data
-            }
-            return Response(data)
-        else:
-            raise exc.PostNotFoundException
+        post = self.get_post()
+        klass = post.klass
+        self.check_object_permissions(request, klass)
+        klass.pinned_post = post
+        klass.save()
+        data = BasePostSerializer(klass.pinned_post, context={'request': request}).data
+        return Response(data,status=200)
 
     def delete(self, request, *args, **kwargs):
-        klass = self.get_object()
+        post = self.get_post()
+        klass = post.klass
+        self.check_object_permissions(request, klass)
         klass.pinned_post = None
         klass.save()
-        return Response({"pinned-post": None})
+        return Response(status=204)
 
 
 class RetrievePinnedPost(generics.RetrieveAPIView):
@@ -447,11 +445,8 @@ class RetrievePinnedPost(generics.RetrieveAPIView):
     def get(self, request, *args, **kwargs):
         klass = self.get_object()
         if klass.pinned_post:
-            data = {
-                "pinned-post": BasePostSerializer(klass.pinned_post, context={'request': request}).data
-            }
+            data = BasePostSerializer(klass.pinned_post, context={'request': request}).data
+            return Response(data=data, status=200)
         else:
-            data = {
-                "pinned-post": None,
-            }
-        return Response(data=data)
+            return Response(status=204)
+
