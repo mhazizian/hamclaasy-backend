@@ -1,10 +1,13 @@
 from django.db import models
 from django.utils import timezone
 
-from apps.klass.models import Class, GRADE_CHOICES
+from apps.klass.models import Class
 from apps.user.models import User
-
 from apps.notification.sender import NotificationSender
+
+from celery.task.control import revoke
+
+from rest_framework.generics import get_object_or_404
 
 
 def max_expiration_date():
@@ -58,6 +61,21 @@ class Task(models.Model):
     def send_notification_expiration(self):
         if self.creator:
             NotificationSender.ExpirationTaskNotification(self)
+
+    def expired(self):
+        revoke(self.celery_task_id, terminate=True)
+        self.task_expired = True
+        self.save()
+
+    def submit_task_result(self, students_not_done_task):
+        students_in_task = self.students.all()
+        for student in students_in_task:
+            student_task = get_object_or_404(TaskStudent, student=student, task=self)
+            if student.id in students_not_done_task:
+                student_task.student_task_status = False
+            else:
+                student_task.student_task_status = True
+            student_task.save()
 
 
 class TaskStudent(models.Model):
