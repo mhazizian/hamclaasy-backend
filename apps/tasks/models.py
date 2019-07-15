@@ -55,7 +55,6 @@ class Task(models.Model):
     class Meta:
         verbose_name = 'تکلیف'
         verbose_name_plural = 'تکالیف'
-        ordering = ['klass', 'task_expired']
 
     def __str__(self):
         return self.title
