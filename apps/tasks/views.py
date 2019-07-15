@@ -6,8 +6,9 @@ from rest_framework.response import Response
 from apps.user.permissions import ClassOwnerOrCoTeacherPermission, ParentChildPermission
 from apps.user.models import User
 from apps.tasks.models import Task, TaskStudent
-from apps.tasks.serializers import ParentTaskSerializer, TaskStudentSerializer, TaskSerializer, StatisticalTaskSerializer
-from apps.tasks.task import when_task_expiration
+from apps.tasks.serializers import ParentTaskSerializer, TaskStudentSerializer, TaskSerializer, \
+    StatisticalTaskSerializer
+from apps.tasks.tasks import when_task_expiration, update_students_done_count
 from apps.klass.models import Class
 
 from datetime import datetime
@@ -139,3 +140,7 @@ class TaskStudentUpdate(generics.UpdateAPIView):
         task_id = self.kwargs['task_id']
         task = get_object_or_404(Task.objects.all(), id=task_id)
         return task
+
+    def perform_update(self, serializer):
+        serializer.save()
+        update_students_done_count.delay(task_id=self.kwargs['task_id']) #

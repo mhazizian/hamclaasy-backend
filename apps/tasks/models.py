@@ -69,6 +69,7 @@ class Task(models.Model):
         self.save()
 
     def submit_task_result(self, students_not_done_task):
+        from apps.tasks.tasks import update_students_done_count
         students_in_task = self.students.all()
         for student in students_in_task:
             student_task = get_object_or_404(TaskStudent, student=student, task=self)
@@ -77,6 +78,7 @@ class Task(models.Model):
             else:
                 student_task.student_task_status = True
             student_task.save()
+        update_students_done_count.delay(task_id=self.id)
 
 
 class TaskStudent(models.Model):
