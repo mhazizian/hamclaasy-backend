@@ -49,6 +49,8 @@ class Task(models.Model):
         verbose_name='دانش آموزان کلاس'
     )
     celery_task_id = models.CharField(max_length=50, blank=True, null=True)
+    students_done_count = models.PositiveSmallIntegerField(default=0,
+                                                           verbose_name='تعداد دانش آموزانی که تکلیف را انجام داده اند.')
 
     class Meta:
         verbose_name = 'تکلیف'
