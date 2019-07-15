@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
 from apps.user.serializers import BaseUserSerializer
-from apps.klass.serializers import ClassBasicInfoSerializer
 from apps.tasks.models import Task, TaskStudent
 from apps.user.models import User
 
@@ -47,7 +46,6 @@ class TaskSerializer(BasicTaskSerializer):
 
 
 class StatisticalTaskSerializer(BasicTaskSerializer):
-
     class Meta:
         model = BasicTaskSerializer.Meta.model
         fields = BasicTaskSerializer.Meta.fields
@@ -62,10 +60,19 @@ class TaskStudentSerializer(serializers.ModelSerializer):
 
 class ParentTaskSerializer(serializers.ModelSerializer):
     creator = BaseUserSerializer(read_only=True)
+    student_task_status = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Task
         fields = (
             'id', 'title', 'book_name', 'task_expired', 'expiration_date',
-            'description', 'create_date', 'creator',)
+            'description', 'create_date', 'student_task_status', 'creator',)
         read_only_fields = ('create_date',)
+
+    def get_student_task_status(self, task):
+        student = self.context['student_id']
+        try:
+            status = TaskStudent.objects.get(task=task, student=student)
+            return status.student_task_status
+        except TaskStudent.DoesNotExist:
+            return False

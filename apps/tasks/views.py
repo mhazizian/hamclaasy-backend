@@ -95,6 +95,9 @@ class ChildTaskList(generics.ListAPIView):
         student = get_object_or_404(User.objects.all(), id=student_id)
         return student
 
+    def get_serializer_context(self):
+        return {'student_id': self.kwargs['student_id']}
+
 
 class SubmitTaskResult(generics.UpdateAPIView):
     permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
