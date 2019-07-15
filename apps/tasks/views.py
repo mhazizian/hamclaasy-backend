@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from apps.user.permissions import ClassOwnerOrCoTeacherPermission, ParentChildPermission
 from apps.user.models import User
 from apps.tasks.models import Task, TaskStudent
-from apps.tasks.serializers import BasicTaskSerializer, TaskStudentSerializer, TaskSerializer, TaskUserSerializer
+from apps.tasks.serializers import ParentTaskSerializer, TaskStudentSerializer, TaskSerializer, StatisticalTaskSerializer
 from apps.tasks.task import when_task_expiration
 from apps.klass.models import Class
 
@@ -17,7 +17,7 @@ from celery.task.control import revoke
 
 class ClassTaskListCreate(generics.ListCreateAPIView):
     permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
-    serializer_class = TaskSerializer
+    serializer_class = StatisticalTaskSerializer
     queryset = Task.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'class_id'
@@ -78,7 +78,7 @@ class TasksRetrieveUpdateDestroy(generics.RetrieveUpdateDestroyAPIView):
 
 class ChildTaskList(generics.ListAPIView):
     permission_classes = (IsAuthenticated, ParentChildPermission)
-    serializer_class = BasicTaskSerializer
+    serializer_class = ParentTaskSerializer
     queryset = Task.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'student_id'
