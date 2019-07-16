@@ -113,3 +113,10 @@ class TaskStudent(models.Model):
             receivers.append(child.father)
         NotificationSender.TaskNotification(child, task, receivers)
         return True
+
+    @classmethod
+    def student_task_status_count(cls, student, klass_id):
+        return (
+            cls.objects.filter(task__klass__id=klass_id, student=student, student_task_status=True).distinct().count(),
+            cls.objects.filter(task__klass__id=klass_id, student=student, student_task_status=False).distinct().count()
+        )

@@ -1,13 +1,8 @@
 from django.db.models import Q
-from django.http.response import JsonResponse
 from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework.permissions import IsAdminUser
 
-from apps.post.models import Post
-from apps.post.serializers import BasePostSerializer
 from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeCountsForStudentSerializer
 from apps.conversation.models import Conversation
@@ -16,7 +11,8 @@ from apps.group.serializers import GroupListSerializer
 from apps.school.models import JoinRequestSchool
 from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
-
+from apps.tasks.models import TaskStudent
+from apps.note.models import Note
 from apps.post.serializers import BasePostSerializer
 
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
@@ -177,14 +173,19 @@ class StudentProfile(GenericAPIView):
             student_id=self.kwargs['student_id'],
         )
 
-        # TODO: check ordering of following queryset
+        # TODO: check ordering of following querysetx
         groups = student.joined_groups.filter(klass_id=self.kwargs['class_id'])
-
+        done_task_count, not_done_task_count = TaskStudent.student_task_status_count(student,
+                                                                                     klass_id=self.kwargs['class_id'])
+        note_count = Note.objects.filter(klass_id=self.kwargs['class_id'], student=student).count()
         return Response(
             {
                 "student": StudentSerializer(student).data,
                 "badges_by_count": BadgeCountsForStudentSerializer(badges, many=True).data,
-                "groups": GroupListSerializer(groups, many=True).data
+                "groups": GroupListSerializer(groups, many=True).data,
+                "done_task_count": done_task_count,
+                "not_done_task_count": not_done_task_count,
+                "note_count": note_count,
             }
         )
 
@@ -425,7 +426,7 @@ class UpdateOrDeletePinnedPost(generics.DestroyAPIView, generics.UpdateAPIView):
         klass.pinned_post = post
         klass.save()
         data = BasePostSerializer(klass.pinned_post, context={'request': request}).data
-        return Response(data,status=200)
+        return Response(data, status=200)
 
     def delete(self, request, *args, **kwargs):
         post = self.get_post()
@@ -437,6 +438,9 @@ class UpdateOrDeletePinnedPost(generics.DestroyAPIView, generics.UpdateAPIView):
 
 
 class RetrievePinnedPost(generics.RetrieveAPIView):
+    """
+    retrieve post that is pinned in a specific class
+    """
     permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
     queryset = Class.objects.all()
     lookup_field = 'id'
@@ -449,4 +453,3 @@ class RetrievePinnedPost(generics.RetrieveAPIView):
             return Response(data=data, status=200)
         else:
             return Response(status=204)
-
