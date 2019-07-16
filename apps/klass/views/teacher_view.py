@@ -14,7 +14,7 @@ from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
 from apps.tasks.models import TaskStudent
 from apps.note.models import Note
-from apps.note.serializers import NoteSerializer
+from apps.note.serializers import SimpleNoteSerializer
 from apps.post.serializers import BasePostSerializer
 
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
@@ -203,6 +203,19 @@ class StudentBadges(generics.ListAPIView):
         self.check_object_permissions(self.request, klass)
         student_id = self.kwargs['student_id']
         return Badge.objects.filter(assigned_badges__user__id=student_id, klass=klass).distinct()
+
+
+class StudentNotes(generics.ListAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    queryset = Note.objects.all()
+    serializer_class = SimpleNoteSerializer
+
+    def get_queryset(self):
+        klass_id = self.kwargs['class_id']
+        klass = get_object_or_404(Class, id=klass_id)
+        self.check_object_permissions(self.request, klass)
+        student_id = self.kwargs['student_id']
+        return Note.objects.filter(student_id=student_id, klass=klass)
 
 
 class CreateStudentView(generics.CreateAPIView):
