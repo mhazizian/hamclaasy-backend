@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     'apps.note',
     # admin app
     'apps.my_admin',
+    'apps.tasks'
 ]
 
 AUTH_USER_MODEL = 'user.User'

@@ -67,6 +67,8 @@ class ClassStudentNotesListCreate(generics.ListCreateAPIView):
         self.check_object_permissions(self.request, klass)
         student = self.get_student()
         serializer.save(klass=klass, student=student, creator=self.request.user)
+        note = Note.objects.get(id=serializer.data['id'])
+        Note.send_notification_to_parents(student, note)
 
 
 class StudentNote(generics.ListAPIView):

@@ -11,6 +11,8 @@ from django.contrib.postgres.fields import ArrayField, JSONField
 
 from utils.common import convert_to_file_object
 
+from datetime import datetime, timedelta, date
+
 TYPE_CHOICES = (
     ('S', "Story"),
     ('A', "Announcement"),
@@ -182,6 +184,14 @@ class Post(models.Model):
         for file in self.files.all():
             file.delete()
         super(Post, self).delete()
+
+    @classmethod
+    def post_count_last7days(cls, klass):
+        post_per_day_chart = {}
+        for past_day in range(0, 7):
+            count_post_in_past_day = cls.objects.filter(klass__exact=klass, create_date__date=date.today()-timedelta(days=past_day)).count()
+            post_per_day_chart[past_day] = count_post_in_past_day
+        return post_per_day_chart
 
 
 class PostUserActivity(models.Model):

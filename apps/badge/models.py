@@ -35,6 +35,7 @@ class Badge(models.Model):
         through_fields=('badge', 'user'),
         blank=True,
     )
+    feed_back = models.NullBooleanField(default=True)
 
     objects = BadgeManager()
 
