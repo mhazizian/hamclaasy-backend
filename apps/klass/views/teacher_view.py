@@ -2,9 +2,10 @@ from django.db.models import Q
 from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 
-from apps.badge.models import UserBadge
-from apps.badge.serializers import BadgeCountsForStudentSerializer
+from apps.badge.models import UserBadge, Badge
+from apps.badge.serializers import BadgeCountsForStudentSerializer, BadgeSerializer
 from apps.conversation.models import Conversation
 from apps.conversation.serializers import ConversationSerializerNew
 from apps.group.serializers import GroupListSerializer
@@ -13,6 +14,7 @@ from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
 from apps.tasks.models import TaskStudent
 from apps.note.models import Note
+from apps.note.serializers import NoteSerializer
 from apps.post.serializers import BasePostSerializer
 
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
@@ -188,6 +190,19 @@ class StudentProfile(GenericAPIView):
                 "note_count": note_count,
             }
         )
+
+
+class StudentBadges(generics.ListAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    queryset = Badge.objects.all()
+    serializer_class = BadgeSerializer
+
+    def get_queryset(self):
+        klass_id = self.kwargs['class_id']
+        klass = get_object_or_404(Class, id=klass_id)
+        self.check_object_permissions(self.request, klass)
+        student_id = self.kwargs['student_id']
+        return Badge.objects.filter(assigned_badges__user__id=student_id, klass=klass).distinct()
 
 
 class CreateStudentView(generics.CreateAPIView):
