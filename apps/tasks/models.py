@@ -120,3 +120,7 @@ class TaskStudent(models.Model):
             cls.objects.filter(task__klass__id=klass_id, student=student, student_task_status=True).distinct().count(),
             cls.objects.filter(task__klass__id=klass_id, student=student, student_task_status=False).distinct().count()
         )
+
+    @classmethod
+    def student_task(cls, student_id, klass_id):
+        return cls.objects.filter(task__klass__id=klass_id, student_id=student_id).distinct()

@@ -12,7 +12,8 @@ from apps.group.serializers import GroupListSerializer
 from apps.school.models import JoinRequestSchool
 from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
-from apps.tasks.models import TaskStudent
+from apps.tasks.models import TaskStudent, Task
+from apps.tasks.serializers import TeacherTakSerializer
 from apps.note.models import Note
 from apps.note.serializers import SimpleNoteSerializer
 from apps.post.serializers import BasePostSerializer
@@ -216,6 +217,22 @@ class StudentNotes(generics.ListAPIView):
         self.check_object_permissions(self.request, klass)
         student_id = self.kwargs['student_id']
         return Note.objects.filter(student_id=student_id, klass=klass)
+
+
+class StudentTasks(generics.ListAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    queryset = Task.objects.all()
+    serializer_class = TeacherTakSerializer
+
+    def get_queryset(self):
+        klass_id = self.kwargs['class_id']
+        klass = get_object_or_404(Class, id=klass_id)
+        self.check_object_permissions(self.request, klass)
+        student_id = self.kwargs['student_id']
+        return Task.objects.filter(klass=klass, taskstudent__task__students__id=student_id).distinct()
+
+    def get_serializer_context(self):
+        return {'student_id': self.kwargs['student_id']}
 
 
 class CreateStudentView(generics.CreateAPIView):

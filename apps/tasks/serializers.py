@@ -3,6 +3,8 @@ from rest_framework import serializers
 from apps.user.serializers import BaseUserSerializer
 from apps.tasks.models import Task, TaskStudent
 from apps.user.models import User
+from apps.klass.serializers import ClassBasicInfoSerializer
+
 
 
 class TaskUserSerializer(serializers.ModelSerializer):
@@ -58,7 +60,7 @@ class TaskStudentSerializer(serializers.ModelSerializer):
         read_only_fields = ('task', 'student')
 
 
-class ParentTaskSerializer(serializers.ModelSerializer):
+class TeacherTakSerializer(serializers.ModelSerializer):
     creator = BaseUserSerializer(read_only=True)
     student_task_status = serializers.SerializerMethodField(read_only=True)
 
@@ -76,3 +78,12 @@ class ParentTaskSerializer(serializers.ModelSerializer):
             return status.student_task_status
         except TaskStudent.DoesNotExist:
             return False
+
+
+class ParentTaskSerializer(TeacherTakSerializer):
+    klass = ClassBasicInfoSerializer(many=False, read_only=True)
+
+    class Meta:
+        model = TeacherTakSerializer.Meta.model
+        fields = TeacherTakSerializer.Meta.fields + ('klass',)
+        read_only_fields = TeacherTakSerializer.Meta.read_only_fields

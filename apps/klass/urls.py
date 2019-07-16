@@ -16,7 +16,7 @@ urlpatterns = [
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/badges/$', views.StudentBadges.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/notes/$', views.StudentNotes.as_view()),
     # url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/groups/$', views.StudentGroups.as_view()),
-    # url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/tasks/$', views.StudentTasks.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/tasks/$', views.StudentTasks.as_view()),
 
     url(r'^teacher/(?P<class_id>[0-9]+)/unread-count/$', views.TeacherClassUnreadCount.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/school-status/$', views.ClassSchoolStatus.as_view()),
