@@ -177,19 +177,54 @@ class StudentProfile(GenericAPIView):
             student_id=self.kwargs['student_id'],
         )
 
-        # TODO: check ordering of following querysetx
+        # TODO: check ordering of following queryset
         groups = student.joined_groups.filter(klass_id=self.kwargs['class_id'])
-        done_task_count, not_done_task_count = TaskStudent.student_task_status_count(student,
-                                                                                     klass_id=self.kwargs['class_id'])
-        note_count = Note.objects.filter(klass_id=self.kwargs['class_id'], student=student).count()
+
         return Response(
             {
                 "student": StudentSerializer(student).data,
                 "badges_by_count": BadgeCountsForStudentSerializer(badges, many=True).data,
-                "groups": GroupListSerializer(groups, many=True).data,
-                "done_task_count": done_task_count,
-                "not_done_task_count": not_done_task_count,
-                "note_count": note_count,
+                "groups": GroupListSerializer(groups, many=True).data
+            }
+        )
+
+
+class StudentProfileTest(GenericAPIView):
+    """
+    View Student profile inside given class
+    profile include student's badges and groups which he is a member of them
+    """
+    permission_classes = (TeacherPermission,ClassOwnerOrCoTeacherPermission)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def get_student(self):
+        student = get_object_or_404(
+            self.get_object().students.all(),
+            id=self.kwargs['student_id'],
+        )
+        return student
+
+    def get(self, request, *args, **kwargs):
+        student = self.get_student()
+
+        badges = UserBadge.objects.filter(
+            klass_id=self.kwargs['class_id'],
+            user_id=self.kwargs['student_id'],
+        )
+        groups = student.joined_groups.filter(klass_id=self.kwargs['class_id']).distinct().count()
+        done_task_count, not_done_task_count = TaskStudent.student_task_status_count(student,
+                                                                                     klass_id=self.kwargs['class_id'])
+        note_count = Note.objects.filter(klass_id=self.kwargs['class_id'], student=student).distinct().count()
+        return Response(
+            {
+                "student": StudentSerializer(student).data,
+                "badges": badges.count(),
+                "groups": groups,
+                "done_task": done_task_count,
+                "not_done_task": not_done_task_count,
+                "notes": note_count,
             }
         )
 
