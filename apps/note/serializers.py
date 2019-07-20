@@ -19,6 +19,8 @@ class SimpleNoteSerializer(serializers.ModelSerializer):
     """
     two field ignored : klass and student
     """
+    creator = BaseUserSerializer(read_only=True)
+
     class Meta:
         model = Note
         fields = ('id', 'description', 'creator', 'create_date', 'feed_back')
