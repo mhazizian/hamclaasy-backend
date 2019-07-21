@@ -310,6 +310,13 @@ class_banner_category = {
     'B': mixed_gender_class_banners
 }
 
+school_banner = [
+    {
+        "uuid": "1da25298-4153-4572-a659-cc62b8f9b8cb",
+        "link": "https://storage.backtory.com/hamclassy/public/1da25298-4153-4572-a659-cc62b8f9b8cb.jpg",
+    },
+]
+
 male_student_banners = [
     {
         "uuid": "16be823e-b986-4914-a2d4-1d719bf82a9b",
