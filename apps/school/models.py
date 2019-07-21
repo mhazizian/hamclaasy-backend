@@ -41,7 +41,7 @@ class School(models.Model):
     city = models.CharField(max_length=20)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     address = models.CharField(max_length=200)
-    banner = models.ForeignKey(File, related_name='+', on_delete=models.SET_NULL)
+    banner = models.ForeignKey(File, related_name='+', on_delete=models.SET_NULL, null=True)
 
     join_code = models.CharField(max_length=6, default=gen_class_invite_code)
     manager = models.ForeignKey(
