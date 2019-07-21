@@ -1,5 +1,3 @@
-import random
-
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from rest_framework.serializers import raise_errors_on_nested_writes
@@ -8,6 +6,9 @@ from rest_framework.utils import model_meta
 from apps.file.models import File
 from apps.user.models import User
 from apps.user.signals import new_user
+
+from django.db.models import Q
+
 from utils import exc
 from utils.recaptcha import GoogleRecaptchaSerializer
 
@@ -98,12 +99,23 @@ class UserSerializer(BaseUserSerializer):
                 continue
 
             if attr == 'gender' and value != instance.gender:
+                children = User.objects.filter(
+                    Q(mother=instance) | Q(father=instance)).distinct()
+                for child in children:
+                    if child.mother and child.father:
+                        raise exc.CantChangeGenderExeption
+                    continue
+                if value == 'M':
+                    children.update(father=instance, mother=None)
+                else:
+                    children.update(mother=instance, father=None)
+
                 if (not validated_data['image_uuid']) or (instance.image.uuid == validated_data['image_uuid']):
                     image = User.objects.get_rnd_image(gender=value, is_student=instance.is_student)
                     instance.image = image
                     instance_image_is_changed = True
-
                 setattr(instance, attr, value)
+                # updating child mother/father field too .
                 continue
 
             if attr in info.relations and info.relations[attr].to_many:
