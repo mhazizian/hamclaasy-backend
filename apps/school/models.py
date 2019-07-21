@@ -1,6 +1,9 @@
+import random
 from django.db import models
 from django.utils import timezone
 
+from apps.file.models import File
+from apps.file.public_files import school_banner
 from utils.common import gen_random_string
 
 GENDER_CHOICES = (
@@ -17,12 +20,28 @@ def gen_class_invite_code():
             return join_code
 
 
+def get_school_banner():
+    banner_uuid = random.choice(school_banner)['uuid']
+
+    banner = File.get_by_uuid(banner_uuid)
+    return banner
+
+
+class SchoolManager(models.Manager):
+    use_in_migrations = False
+
+    def create(self, **kwargs):
+        kwargs.update({"banner": get_school_banner()})
+        return super().create(**kwargs)
+
+
 class School(models.Model):
     name = models.CharField(max_length=50)
     province = models.CharField(max_length=20)
     city = models.CharField(max_length=20)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
     address = models.CharField(max_length=200)
+    banner = models.ForeignKey(File, related_name='+', on_delete=models.SET_NULL)
 
     join_code = models.CharField(max_length=6, default=gen_class_invite_code)
     manager = models.ForeignKey(
@@ -37,6 +56,8 @@ class School(models.Model):
     @property
     def klasses_count(self):
         return self.klasses.count()
+
+    objects = SchoolManager
 
 
 class JoinRequestSchool(models.Model):
