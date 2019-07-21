@@ -13,7 +13,7 @@ class BadgeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Badge
-        fields = ('id', 'title', 'klass', 'creator', 'image_link', 'image_uuid')
+        fields = ('id', 'title', 'klass', 'creator', 'image_link', 'image_uuid', 'feed_back')
         read_only_fields = ('id', 'creator', 'klass', 'image_link')
 
     def update(self, instance, validated_data):

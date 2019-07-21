@@ -668,4 +668,3 @@ class RelatedToStudentNotePermission(permissions.BasePermission):
             return True
         else:
             return False
-

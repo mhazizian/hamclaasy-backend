@@ -1,30 +1,34 @@
 from django.db.models import Q
-from django.http.response import JsonResponse
 from rest_framework import generics, status, exceptions, permissions
 from rest_framework.generics import get_object_or_404, GenericAPIView
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 
-from apps.post.models import Post
-from apps.post.serializers import BasePostSerializer
-from apps.badge.models import UserBadge
-from apps.badge.serializers import BadgeCountsForStudentSerializer
+from apps.badge.models import UserBadge, Badge
+from apps.badge.serializers import BadgeCountsForStudentSerializer, BadgeSerializer
 from apps.conversation.models import Conversation
 from apps.conversation.serializers import ConversationSerializerNew
-from apps.group.serializers import GroupListSerializer
+from apps.group.models import Group
+from apps.group.serializers import GroupListSerializer, TeacherGroupSerializer
 from apps.school.models import JoinRequestSchool
 from apps.school.serializers import SchoolInfoSerializer
 from apps.user.serializers import StudentSerializer
-
+from apps.tasks.models import TaskStudent, Task
+from apps.tasks.serializers import TeacherTakSerializer
+from apps.note.models import Note
+from apps.note.serializers import SimpleNoteSerializer
 from apps.post.serializers import BasePostSerializer
-from apps.post.models import Post
 
-from utils import exc
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
     CoTeacherSerializer, serializer_data, get_co_teacher_permissions
 from apps.user.permissions import TeacherPermission, ClassOwnerPermission, \
     ActionOnStudentInsideClassPermission, ClassDetailPermission, ClassOwnerOrCoTeacherPermission
+
 from ..models import Class, ClassJoinMethod, ClassStudentMembership, ClassCoTeacherMembership
+from apps.post.models import Post
+from django.http import JsonResponse
+from utils import exc
 
 
 class TeacherClassListCreate(generics.ListCreateAPIView):
@@ -100,6 +104,20 @@ class TeacherClassUnreadCount(generics.RetrieveAPIView):
     lookup_url_kwarg = 'class_id'
 
 
+class TeacherStatisticPost(generics.RetrieveAPIView):
+    permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
+    queryset = Class.objects.all()
+    lookup_field = "id"
+    lookup_url_kwarg = 'class_id'
+
+    def get(self, request, *arg, **kwargs):
+        # klass = self.get_object()
+        klass = Class.objects.get_object_or_404(id=self.kwargs['class_id'])
+        print(klass.id)
+        response = Post.post_count_last7days(klass)
+        return JsonResponse(response, safe=False)
+
+
 class ClassMembershipRequestView(GenericAPIView):
     """
     Accept student or Decline them
@@ -159,16 +177,76 @@ class StudentProfile(GenericAPIView):
             student_id=self.kwargs['student_id'],
         )
 
-        # TODO: check ordering of following queryset
+        # TODO: check ordering of following querysetx
         groups = student.joined_groups.filter(klass_id=self.kwargs['class_id'])
-
+        done_task_count, not_done_task_count = TaskStudent.student_task_status_count(student,
+                                                                                     klass_id=self.kwargs['class_id'])
+        note_count = Note.objects.filter(klass_id=self.kwargs['class_id'], student=student).count()
         return Response(
             {
                 "student": StudentSerializer(student).data,
                 "badges_by_count": BadgeCountsForStudentSerializer(badges, many=True).data,
-                "groups": GroupListSerializer(groups, many=True).data
+                "groups": GroupListSerializer(groups, many=True).data,
+                "done_task_count": done_task_count,
+                "not_done_task_count": not_done_task_count,
+                "note_count": note_count,
             }
         )
+
+
+class StudentBadges(generics.ListAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    queryset = Badge.objects.all()
+    serializer_class = BadgeSerializer
+
+    def get_queryset(self):
+        klass_id = self.kwargs['class_id']
+        klass = get_object_or_404(Class, id=klass_id)
+        self.check_object_permissions(self.request, klass)
+        student_id = self.kwargs['student_id']
+        return Badge.objects.filter(assigned_badges__user__id=student_id, klass=klass).distinct()
+
+
+class StudentNotes(generics.ListAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    queryset = Note.objects.all()
+    serializer_class = SimpleNoteSerializer
+
+    def get_queryset(self):
+        klass_id = self.kwargs['class_id']
+        klass = get_object_or_404(Class, id=klass_id)
+        self.check_object_permissions(self.request, klass)
+        student_id = self.kwargs['student_id']
+        return Note.objects.filter(student_id=student_id, klass=klass)
+
+
+class StudentTasks(generics.ListAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    queryset = Task.objects.all()
+    serializer_class = TeacherTakSerializer
+
+    def get_queryset(self):
+        klass_id = self.kwargs['class_id']
+        klass = get_object_or_404(Class, id=klass_id)
+        self.check_object_permissions(self.request, klass)
+        student_id = self.kwargs['student_id']
+        return Task.objects.filter(klass=klass, taskstudent__task__students__id=student_id).distinct()
+
+    def get_serializer_context(self):
+        return {'student_id': self.kwargs['student_id']}
+
+
+class StudentGroups(generics.ListAPIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+    queryset = Group.objects.all()
+    serializer_class = TeacherGroupSerializer
+
+    def get_queryset(self):
+        klass_id = self.kwargs['class_id']
+        klass = get_object_or_404(Class, id=klass_id)
+        self.check_object_permissions(self.request, klass)
+        student_id = self.kwargs['student_id']
+        return Group.objects.filter(klass=klass, groupmembership__group__members__id=student_id).distinct()
 
 
 class CreateStudentView(generics.CreateAPIView):
@@ -364,15 +442,25 @@ class TeacherFeed(generics.ListAPIView):
         else:
             teacher_post_in_klass_serializer = []
 
-        # new_parents_join_count = ClassStudentMembership.objects.filter(
-        #     klass_id=klass,
-        #     join_date__gt=datetime.datetime.now()
-        # ).count()
+        last_seen_feed = request.user.last_seen_feed
+        if last_seen_feed:
+            new_parents_joined_count = ClassStudentMembership.objects.filter(
+                klass_id=klass,
+                joined_date__gt=last_seen_feed
+            ).count()
+        else:
+            new_parents_joined_count = ClassStudentMembership.objects.filter(
+                klass_id=klass,
+            ).count()
+
+        user = request.user
+        user.update_last_seen_feed()
+
         return Response({
             "new_post_count": new_message_count,
             "conversation": new_messages,
             "teachers_post": teacher_post_in_klass_serializer,
-            # "new_parents_join": new_parents_join_count
+            "new_parents_join_count": new_parents_joined_count
         })
 
 
@@ -383,34 +471,35 @@ class UpdateOrDeletePinnedPost(generics.DestroyAPIView, generics.UpdateAPIView):
     permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
     queryset = Class.objects.all()
     lookup_field = 'id'
-    lookup_url_kwarg = 'class_id'
+    lookup_url_kwarg = 'post_id'
+
+    def get_post(self):
+        post_id = self.kwargs['post_id']
+        post = get_object_or_404(Post, id=post_id)
+        return post
 
     def post(self, request, *args, **kwargs):
-        klass = self.get_object()
-        post = get_object_or_404(
-            Post.objects.all(),
-            klass_id=self.kwargs['class_id'],
-            id=self.kwargs['post_id']
-        )
-        # post = Post.objects.get(klass=klass, id=self.kwargs['post_id'])
-        if post:
-            klass.pinned_post = post
-            klass.save()
-            data = {
-                "pinned-post": BasePostSerializer(klass.pinned_post, context={'request': request}).data
-            }
-            return Response(data)
-        else:
-            raise exc.PostNotFoundException
+        post = self.get_post()
+        klass = post.klass
+        self.check_object_permissions(request, klass)
+        klass.pinned_post = post
+        klass.save()
+        data = BasePostSerializer(klass.pinned_post, context={'request': request}).data
+        return Response(data, status=200)
 
     def delete(self, request, *args, **kwargs):
-        klass = self.get_object()
+        post = self.get_post()
+        klass = post.klass
+        self.check_object_permissions(request, klass)
         klass.pinned_post = None
         klass.save()
-        return Response({"pinned-post": None})
+        return Response(status=204)
 
 
 class RetrievePinnedPost(generics.RetrieveAPIView):
+    """
+    retrieve post that is pinned in a specific class
+    """
     permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
     queryset = Class.objects.all()
     lookup_field = 'id'
@@ -419,11 +508,7 @@ class RetrievePinnedPost(generics.RetrieveAPIView):
     def get(self, request, *args, **kwargs):
         klass = self.get_object()
         if klass.pinned_post:
-            data = {
-                "pinned-post": BasePostSerializer(klass.pinned_post, context={'request': request}).data
-            }
+            data = BasePostSerializer(klass.pinned_post, context={'request': request}).data
+            return Response(data=data, status=200)
         else:
-            data = {
-                "pinned-post": None,
-            }
-        return Response(data=data)
+            return Response(status=204)

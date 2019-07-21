@@ -11,14 +11,20 @@ urlpatterns = [
     url(r'^teacher/(?P<class_id>[0-9]+)/co-teacher/(?P<co_teacher_id>[0-9]+)/$', views.CoTeacherDetailView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/$', views.CreateStudentView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/$', views.StudentDetail.as_view()),
+
     url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/profile/$', views.StudentProfile.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/badges/$', views.StudentBadges.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/notes/$', views.StudentNotes.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/groups/$', views.StudentGroups.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/student/(?P<student_id>[0-9]+)/tasks/$', views.StudentTasks.as_view()),
+
     url(r'^teacher/(?P<class_id>[0-9]+)/unread-count/$', views.TeacherClassUnreadCount.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/school-status/$', views.ClassSchoolStatus.as_view()),
     url(r'^teacher/class/(?P<class_id>[0-9]+)/feed/$', views.TeacherFeed.as_view()),
-    url(r'^teacher/class/(?P<class_id>[0-9]+)/pin-post/(?P<post_id>[0-9]+)/$', views.UpdateOrDeletePinnedPost.as_view()),
+    url(r'^teacher/post/(?P<post_id>[0-9]+)/pin/$', views.UpdateOrDeletePinnedPost.as_view()),
     url(r'^teacher/class/(?P<class_id>[0-9]+)/pin-post/$', views.RetrievePinnedPost.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/post-statistic/$', views.TeacherStatisticPost.as_view()),
 
-    
     url(r'^student/$', views.StudentClassList.as_view()),
     url(r'^student/(?P<class_id>[0-9]+)/$', views.StudentClassDetail.as_view()),
     url(r'^student/join/$', views.StudentJoinClassRequest.as_view()),
