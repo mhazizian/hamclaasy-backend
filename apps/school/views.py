@@ -111,25 +111,7 @@ class SchoolJoinCodeInfoWithOAuth(SchoolJoinCodeInfoBaseView):
         return res
 
 
-class ClassJoinSchoolByJoinCodeWithRecaptcha(SchoolJoinCodeInfoWithRecaptcha):
-    """
-    API endpoint for teachers to request joining school
-    """
-    permission_classes = (TeacherPermission,)
-    serializer_class = JoinRequestSchoolSerializer
-
-    def post(self, request, join_code, *args, **kwargs):
-        school = self.get_school(join_code)
-        serializer = self.serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        if self.validate_with_recaptcha(request):
-            return self.join_request_create(request, serializer, school)
-
-        raise exc.UserIsNotTeacherException
-
-
-class ClassJoinSchoolByJoinCodeWithOAuth(SchoolJoinCodeInfoWithOAuth):
+class ClassJoinSchoolByJoinCode(SchoolJoinCodeInfoBaseView):
     """
     API endpoint for teachers to request joining school
     """
@@ -141,10 +123,7 @@ class ClassJoinSchoolByJoinCodeWithOAuth(SchoolJoinCodeInfoWithOAuth):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        if self.validate_with_oauth(request):
-            return self.join_request_create(request, serializer, school)
-
-        raise exc.UserIsNotTeacherException
+        return self.join_request_create(request, serializer, school)
 
 
 class ClassJoinSchoolCancel(generics.DestroyAPIView):
