@@ -6,13 +6,13 @@ from apps.school.models import School
 from apps.klass.models import Class
 from apps.post.models import Post
 from apps.post.serializers import ManagerPostSerializer, ManagerClassPostSerializer
-from apps.school.permissions import ManagerPermission, ManagerClassPermission, \
+from apps.school.permissions import ManagerPermission, ManagerClassPermission, ManagerSchoolPermission,\
     ManagerKlassPermission
 from apps.user.permissions import ManagerPostPermission
 
 
 class ManagerSchoolPostList(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
+    permission_classes = (IsAuthenticated, ManagerSchoolPermission)
     serializer_class = ManagerPostSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'school_id'
@@ -22,14 +22,12 @@ class ManagerSchoolPostList(generics.ListAPIView):
             School.objects.all(),
             id=self.kwargs[self.lookup_url_kwarg],
         )
-
-        if not ManagerSchoolPermission.has_perm(self.request.user, school):
-            raise exceptions.PermissionDenied()
+        self.check_object_permissions(self.request, school)
         return school
 
     def get_queryset(self):
         posts = Post.objects.filter(
-            klass__school=self.get_school(),
+            klass__joinrequestschool__school=self.get_school(),
         )
         return posts
 
