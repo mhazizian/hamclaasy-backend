@@ -41,6 +41,8 @@ class SchoolJoinCodeInfoBaseView(GenericAPIView):
     def join_request_create(self, request, serializer, school):
         klass = Class.objects.filter(id=serializer.validated_data['klass_id'])
         if klass.exists():
+            if klass.first().owner.id != self.request.user.id:
+                raise exc.UserIsNotTeacherException
             if klass.first().school:
                 raise exc.ClassAlreadyJoinedToSchoolException
             else:
