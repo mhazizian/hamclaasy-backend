@@ -33,36 +33,56 @@ def perform_check(serializer):
         if not serializer.validated_data['file_uuid']:
             raise exc.TypeDoesNotMatchFile
 
-    check_file_types = {
-        '1': {
-            'func': check_uuid_loss,
-            'arg': None
-        },
-        '2': {
-            'func': check_type,
-            'arg': ('audio/mpeg',)
-        },
-        '3': {
-            'func': check_type,
-            'arg': AUDIO_TYPES
-        },
-        '4': {
-            'func': check_type,
-            'arg': IMAGE_TYPES
-        },
-        '5': {
-            'func': check_type,
-            'arg': VIDEO_TYPES
-        },
-        '6': {
-            'func': check_have_uuid,
-            'arg': None
-        },
-    }
+    if serializer.validated_data['type_code']:
+        check_file_types = {
+            '1': {
+                'func': check_uuid_loss,
+                'arg': None
+            },
+            '2': {
+                'func': check_type,
+                'arg': ('audio/mpeg',)
+            },
+            '3': {
+                'func': check_type,
+                'arg': AUDIO_TYPES
+            },
+            '4': {
+                'func': check_type,
+                'arg': IMAGE_TYPES
+            },
+            '5': {
+                'func': check_type,
+                'arg': VIDEO_TYPES
+            },
+            '6': {
+                'func': check_have_uuid,
+                'arg': None
+            },
+        }
+        check_func = check_file_types[str(serializer.validated_data['type_code'])]['func']
+        check_arg = check_file_types[str(serializer.validated_data['type_code'])]['arg']
+        check_func(check_arg)
+    else:
+        if serializer.validated_data['file_uuid']:
+            uuid = serializer.validated_data['file_uuid']
 
-    check_func = check_file_types[serializer.validated_data['type_code']]['func']
-    check_arg = check_file_types[serializer.validated_data['type_code']]['arg']
-    check_func(check_arg)
+            file = get_object_or_404(File, uuid=uuid)
+            print(file)
+            meta = file.meta
+            print(meta)
+            mimetype = meta['MIMEType']
+            print(mimetype)
+            if mimetype in AUDIO_TYPES:
+                serializer.validated_data['type_code'] = 3
+            elif mimetype in IMAGE_TYPES:
+                serializer.validated_data['type_code'] = 4
+            elif mimetype in VIDEO_TYPES:
+                serializer.validated_data['type_code'] = 5
+            else:
+                serializer.validated_data['type_code'] = 6
+        else:
+            serializer.validated_data['type_code'] = 1
 
 
 class MessageList(generics.ListCreateAPIView):
