@@ -34,6 +34,7 @@ class Command(BaseCommand):
             public_files.removed_images,
             public_files.student_avatars_male_grayscale,
             public_files.student_avatars_female_grayscale,
+            public_files.school_banner,
             class_test_info.class_test_image,
             class_test_info.test_class_public_files,
         ]
