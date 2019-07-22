@@ -57,6 +57,10 @@ class School(models.Model):
     def klasses_count(self):
         return self.klasses.count()
 
+    @property
+    def banner_link(self):
+        return self.banner.link
+
     objects = SchoolManager
 
 
