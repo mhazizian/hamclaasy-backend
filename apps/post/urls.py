@@ -21,7 +21,7 @@ urlpatterns = [
 
     # Manager
     url(r'^manager/school/(?P<school_id>[0-9]+)/$', views.ManagerSchoolPostList.as_view()),
-    url(r'^manager/class/(?P<class_id>[0-9]+)/$', views.ManagerClassPostList.as_view()),
+    url(r'^manager/class/(?P<class_id>[0-9]+)/$', views.ManagerListOrCreatPost.as_view()),
     url(r'^manager/(?P<post_id>[0-9]+)/$', views.ManagerPostDetail.as_view()),
 
     url(r'^add/emoji/(?P<post_id>[0-9]+)/$', views.AddEmojiPost.as_view()),

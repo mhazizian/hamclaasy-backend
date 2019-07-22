@@ -1,5 +1,5 @@
 from rest_framework import permissions
-
+from apps.school.models import JoinRequestSchool
 
 class ManagerPermission(permissions.BasePermission):
     """
@@ -60,3 +60,16 @@ class ManagerSchoolPermission(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return self.has_perm(manager=request.user, school=obj)
+
+
+class ManagerKlassPermission(permissions.BasePermission):
+    """
+    Checking manager has permission to access the klass
+    """
+
+    def has_perm(self, manager, klass):
+        qs = JoinRequestSchool.objects.filter(school__manager=manager, klass=klass)
+        return qs.exists()
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_perm(manager=request.user, klass=obj)

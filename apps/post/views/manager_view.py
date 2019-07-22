@@ -1,16 +1,18 @@
 from rest_framework import generics, exceptions
 from rest_framework.generics import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
 
+from apps.school.models import School
 from apps.klass.models import Class
 from apps.post.models import Post
-from apps.post.serializers import ManagerPostSerializer
-from apps.school.models import School
-from apps.school.permissions import ManagerPermission, ManagerSchoolPermission, ManagerClassPermission
+from apps.post.serializers import ManagerPostSerializer, ManagerClassPostSerializer
+from apps.school.permissions import ManagerPermission, ManagerClassPermission, \
+    ManagerKlassPermission
 from apps.user.permissions import ManagerPostPermission
 
 
 class ManagerSchoolPostList(generics.ListAPIView):
-    permission_classes = (ManagerPermission,)
+    permission_classes = (IsAuthenticated,)
     serializer_class = ManagerPostSerializer
     lookup_field = 'id'
     lookup_url_kwarg = 'school_id'
@@ -61,3 +63,35 @@ class ManagerPostDetail(generics.RetrieveAPIView):
     queryset = Post.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'post_id'
+
+
+class ManagerListOrCreatPost(generics.ListCreateAPIView):
+    """
+    Manager can have list of all posts in specific class ro create a new post on it.
+    """
+    permission_classes = (ManagerKlassPermission,)
+    serializer_class = ManagerClassPostSerializer
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
+
+    def get_klass(self):
+        klass = get_object_or_404(
+            Class.objects.all(),
+            id=self.kwargs[self.lookup_url_kwarg],
+        )
+        self.check_object_permissions(self.request, klass)
+        return klass
+
+    def get_queryset(self):
+        klass = self.get_klass()
+        try:
+            post_type = self.request.query_params['type']
+        except:
+            post_type = 'S'
+        return klass.posts.filter(type=post_type).order_by('-create_date')
+
+    def get_serializer_context(self):
+        return {'request': self.request}
+
+    def perform_create(self, serializer):
+        serializer.save(writer=self.request.user, klass=self.get_klass())

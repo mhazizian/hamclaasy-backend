@@ -79,3 +79,18 @@ class LikePostSerializer(serializers.Serializer):
 
 class SeePostSerializer(serializers.Serializer):
     post_ids = serializers.ListField(write_only=True, default=[])
+
+
+class ManagerClassPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Post
+        fields = ('title', 'description', 'type', 'create_date', 'like_count', 'writer', 'klass',)
+        read_only_fields = ('create_date', 'like_count', 'writer', 'klass',)
+
+    def create(self, validated_data):
+        files_uuid = self.context['request'].data['files_uuid']
+        post = Post.objects.create(
+            files_uuid=files_uuid,
+            **validated_data
+        )
+        return post
