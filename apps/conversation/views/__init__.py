@@ -1,3 +1,4 @@
 from .teacher_view import TeacherPerClassConversationList, GroupMessage, ConversationTeacherDetail
-from .parent_view import ParentPerChildConversationList, ManagerClassConversation
+from .parent_view import ParentPerChildConversationList
 from .conversation_view import MessageList, SeeConversation, ConversationDetail, MessageDetail
+from .manager_view import ManagerSchoolClassesConversation, ManagerClassConversation

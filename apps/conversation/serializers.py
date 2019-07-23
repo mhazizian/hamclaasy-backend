@@ -117,7 +117,7 @@ class ConversationSerializerNew(serializers.ModelSerializer):
         return SimpleMessageSerializer(unread_messages, many=True).data
 
 
-class ManagerClassConversation(serializers.ModelSerializer):
+class ManagerClassConversationSerializer(serializers.ModelSerializer):
     klass = ClassBasicInfoSerializer()
     klass_owner = serializers.SerializerMethodField()
 
