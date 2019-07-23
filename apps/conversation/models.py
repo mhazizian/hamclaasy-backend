@@ -44,7 +44,7 @@ class MessageManager(models.Manager):
             conversation=conversation,
             sender=sender,
             type_code=type_code,
-            ** extra_fields,
+            **extra_fields,
         )
 
         if file_uuid:
@@ -275,7 +275,7 @@ class Conversation(models.Model):
             return "پیام جدید از پدر {}".format(str(self.student))
 
     @classmethod
-    def send_group_messages(cls, sender, klass_id, students_id, text, type_code, send_notification=False,):
+    def send_group_messages(cls, sender, klass_id, students_id, text, type_code, send_notification=False, ):
         for student_id in students_id:
             try:
                 conversation = cls.objects.get(klass_id=klass_id, student_id=int(student_id))
@@ -420,3 +420,19 @@ class ConversationMembers(models.Model):
 
     class Meta:
         db_table = 'conversation_conversation_members'
+
+    @classmethod
+    def calculate_teacher_unread_count(cls, teacher, klass):
+        conversation_members = cls.objects.filter(user=teacher, conversation__klass=klass).distinct()
+        unread_count = 0
+        for conversation_member in conversation_members:
+            unread_count += conversation_member.unread_count
+        return unread_count
+
+    @classmethod
+    def calculate_parent_unread_count(cls, parent, child):
+        conversation_members = cls.objects.filter(user=parent, conversation__student=child).distinct()
+        unread_count = 0
+        for conversation_member in conversation_members:
+            unread_count += conversation_member.unread_count
+        return unread_count

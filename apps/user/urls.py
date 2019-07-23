@@ -35,6 +35,7 @@ urlpatterns = [
     url(r'^unread-count/$', views.UnreadCountView.as_view(), name='unread_count'),
     url(r'^parent/childes/(?P<child_id>[0-9]+)/unread-count/$', views.ChildUnreadCountView.as_view(),
         name='specific_childs_unread_count'),
+    url(r'^parent/childes/(?P<child_id>[0-9]+)/unread-count-mismatch/$', views.ParentUnreadCountMismatch.as_view()),
 
     url(r'^user-guide/$', views.UserGuideModifieView.as_view(), name='user_guide'),
     url(r'^basic-info/$', views.UserInfoView.as_view(), name='basic_info'),

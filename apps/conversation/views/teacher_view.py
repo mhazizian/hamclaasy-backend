@@ -1,13 +1,14 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, exceptions, status
+from rest_framework import generics, exceptions, status, views
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 
-from apps.conversation.models import Conversation
+from apps.conversation.models import Conversation, ConversationMembers
 from apps.conversation.serializers import ConversationSerializer, GroupMessageSerializer, \
     ConversationTeacherDetailSerializer
 from apps.conversation.views.conversation_view import perform_check
 from apps.klass.models import Class
-from apps.user.permissions import TeacherPermission, ClassOwnerPermission, ConversationPermission, \
+from apps.user.permissions import TeacherPermission, ClassOwnerOrCoTeacherPermission, ConversationPermission, \
     CoTeacherConversationPermission
 from utils.pagination_classes import LimitOffsetWithLargerPagePagination
 
@@ -70,3 +71,19 @@ class ConversationTeacherDetail(generics.RetrieveAPIView):
     queryset = Conversation.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'conversation_id'
+
+
+class MismatchKlassUnreadMessage(views.APIView):
+    permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
+
+    def get(self, request, *args, **kwargs):
+        klass = self.get_klass()
+        unread_count = ConversationMembers.calculate_teacher_unread_count(teacher=self.request.user, klass=klass)
+        klass.new_message_count = unread_count
+        klass.save()
+        return Response(status=204)
+
+    def get_klass(self):
+        klass = get_object_or_404(Class, id=self.kwargs['class_id'])
+        self.check_object_permissions(self.request, klass)
+        return klass

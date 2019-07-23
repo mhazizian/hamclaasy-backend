@@ -385,12 +385,20 @@ class BadgeDoesNotExistException(AppException):
     message = "نشان مورد نظر وجود ندارد."
     status = 404
 
+
 class TypeDoesNotMatchFile(AppException):
     code = 1073
     message = "فایل با نوع داده شده مطابقت ندارد."
     status = 404
 
+
 class PostNotFoundException(AppException):
     code = 1074
     message = "داستان مورد نظر یافت نشد."
     status = 404
+
+
+class CantChangeGenderExeption(AppException):
+    code = 1075
+    message = "همسر شما نیز جنسیت خود را در کلاسگرام به اشتباه تنظیم کرده است.لطفا با پشتیبانی نماس بگیرید."
+    status = 400

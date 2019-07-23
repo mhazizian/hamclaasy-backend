@@ -3,7 +3,7 @@ from itertools import chain
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.contrib.auth.models import update_last_login
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 
 from rest_framework import permissions, status, generics
 from rest_framework.generics import GenericAPIView
@@ -11,6 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.conversation.models import ConversationMembers
 from apps.badge.models import UserBadge
 from apps.badge.serializers import BadgeRelationForStudentSerializer
 from apps.post.models import Post
@@ -380,3 +381,22 @@ def invite_friends(request, invite_code):
                 context['response_code'] = e.code
 
         return render(request, 'user/invite_response.html', context=context)
+
+
+class ParentUnreadCountMismatch(APIView):
+    permission_classes = (IsAuthenticated, ParentChildPermission)
+
+    def get(self, request, *args, **kwargs):
+        child = self.get_child()
+        unread_count = ConversationMembers.calculate_parent_unread_count(self.request.user, child)
+        if child.mother == self.request.user:
+            child.new_message_count_for_mother = unread_count
+        else:
+            child.new_message_count_for_father = unread_count
+        child.save()
+        return Response(status=204)
+
+    def get_child(self):
+        child = get_object_or_404(User, id=self.kwargs['child_id'])
+        self.check_object_permissions(self.request, child)
+        return child
