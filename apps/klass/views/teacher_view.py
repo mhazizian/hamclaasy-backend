@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from apps.badge.models import UserBadge, Badge
-from apps.badge.serializers import BadgeCountsForStudentSerializer, BadgeSerializer
+from apps.badge.serializers import BadgeCountsForStudentSerializer, UseBadgeSerializer
 from apps.conversation.models import Conversation
 from apps.conversation.serializers import ConversationSerializerNew
 from apps.group.models import Group
@@ -231,15 +231,18 @@ class StudentProfileTest(GenericAPIView):
 
 class StudentBadges(generics.ListAPIView):
     permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
-    queryset = Badge.objects.all()
-    serializer_class = BadgeSerializer
+    queryset = UserBadge.objects.all()
+    serializer_class = UseBadgeSerializer
 
     def get_queryset(self):
         klass_id = self.kwargs['class_id']
         klass = get_object_or_404(Class, id=klass_id)
         self.check_object_permissions(self.request, klass)
         student_id = self.kwargs['student_id']
-        return Badge.objects.filter(assigned_badges__user__id=student_id, klass=klass).distinct()
+        return UserBadge.objects.filter(user_id=student_id, klass=klass).distinct()
+    #
+    # def get_serializer_context(self):
+    #     return {'student_id':self.kwargs['student_id'], 'klass_id':self.kwargs['class_id']}
 
 
 class StudentNotes(generics.ListAPIView):
