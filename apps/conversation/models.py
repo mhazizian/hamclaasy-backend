@@ -420,3 +420,11 @@ class ConversationMembers(models.Model):
 
     class Meta:
         db_table = 'conversation_conversation_members'
+
+    @classmethod
+    def calculate_teacher_unread_count(cls, teacher, klass):
+        conversation_members = cls.objects.filter(user=teacher, conversation__klass=klass)
+        unread_count = 0
+        for conversation_member in conversation_members:
+            unread_count += conversation_member.unread_count
+        return unread_count

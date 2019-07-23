@@ -1,3 +1,3 @@
-from .teacher_view import TeacherPerClassConversationList, GroupMessage, ConversationTeacherDetail
+from .teacher_view import TeacherPerClassConversationList, GroupMessage, ConversationTeacherDetail, MismatchKlassUnreadMessage
 from .parent_view import ParentPerChildConversationList
 from .conversation_view import MessageList, SeeConversation, ConversationDetail, MessageDetail
