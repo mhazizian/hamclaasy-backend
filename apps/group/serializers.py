@@ -50,11 +50,9 @@ class GroupMembershipSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(label='User id', required=True, write_only=True)
 
 
-class TeacherGroupSerializer(serializers.Serializer):
-    creator = BaseUserSerializer(many=False, read_only=True)
+class TeacherGroupSerializer(serializers.ModelSerializer):
     members = BaseUserSerializer(many=True, read_only=True)
 
     class Meta:
         model = Group
-        fields = ('id', 'title', 'create_date', 'creator', 'members',
-                  'badges_by_count', 'taken_badges_count')
+        fields = ('id', 'title', 'members',)
