@@ -20,6 +20,13 @@ class BaseUserSerializer(serializers.ModelSerializer):
         read_only_fields = ('image_link',)
 
 
+class BaseUserPhoneSerializer(BaseUserSerializer):
+    class Meta:
+        model = BaseUserSerializer.Meta.model
+        fields = BaseUserSerializer.Meta.fields + ('mobile',)
+        read_only_fields = BaseUserSerializer.Meta.read_only_fields + ('mobile',)
+
+
 class StudentInConversationSerializer(BaseUserSerializer):
     class Meta:
         model = get_user_model()
@@ -179,8 +186,8 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 
 class StudentSerializer(BaseUserSerializer):
-    father = BaseUserSerializer(many=False)
-    mother = BaseUserSerializer(many=False)
+    father = BaseUserPhoneSerializer(many=False)
+    mother = BaseUserPhoneSerializer(many=False)
 
     class Meta:
         model = get_user_model()

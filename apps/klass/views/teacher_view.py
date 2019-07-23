@@ -189,46 +189,6 @@ class StudentProfile(GenericAPIView):
         )
 
 
-class StudentProfileTest(GenericAPIView):
-    """
-    View Student profile inside given class
-    profile include student's badges and groups which he is a member of them
-    """
-    permission_classes = (TeacherPermission,ClassOwnerOrCoTeacherPermission)
-    queryset = Class.objects.all()
-    lookup_field = 'id'
-    lookup_url_kwarg = 'class_id'
-
-    def get_student(self):
-        student = get_object_or_404(
-            self.get_object().students.all(),
-            id=self.kwargs['student_id'],
-        )
-        return student
-
-    def get(self, request, *args, **kwargs):
-        student = self.get_student()
-
-        badges = UserBadge.objects.filter(
-            klass_id=self.kwargs['class_id'],
-            user_id=self.kwargs['student_id'],
-        )
-        groups = student.joined_groups.filter(klass_id=self.kwargs['class_id']).distinct().count()
-        done_task_count, not_done_task_count = TaskStudent.student_task_status_count(student,
-                                                                                     klass_id=self.kwargs['class_id'])
-        note_count = Note.objects.filter(klass_id=self.kwargs['class_id'], student=student).distinct().count()
-        return Response(
-            {
-                "student": StudentSerializer(student).data,
-                "badges": badges.count(),
-                "groups": groups,
-                "done_task": done_task_count,
-                "not_done_task": not_done_task_count,
-                "notes": note_count,
-            }
-        )
-
-
 class StudentBadges(generics.ListAPIView):
     permission_classes = (IsAuthenticated, ClassOwnerOrCoTeacherPermission)
     queryset = UserBadge.objects.all()
@@ -308,32 +268,43 @@ class CreateStudentView(generics.CreateAPIView):
         )
 
 
-class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
+class StudentDetail(GenericAPIView):
     """
-    Retrieve, Update or Delete a ClassStudentMembership object.
+    View Student profile inside given class
+    profile include student's badges and groups which he is a member of them
     """
-    permission_classes = (TeacherPermission, ActionOnStudentInsideClassPermission)
-    serializer_class = StudentInfoSerializer
+    permission_classes = (TeacherPermission, ClassOwnerOrCoTeacherPermission)
+    queryset = Class.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'class_id'
 
-    def get_object(self):
-        obj = get_object_or_404(
-            ClassStudentMembership.objects.all(),
-            klass_id=self.kwargs['class_id'],
-            student_id=self.kwargs['student_id'],
+    def get_student(self):
+        student = get_object_or_404(
+            self.get_object().students.all(),
+            id=self.kwargs['student_id'],
         )
+        return student
 
-        self.check_object_permissions(self.request, obj.klass)
-        return obj
+    def get(self, request, *args, **kwargs):
+        student = self.get_student()
 
-    def perform_update(self, serializer):
-        obj = self.get_object()
-        if obj.mother and 'mother_mobile' in serializer.validated_data:
-            raise exc.StudentAlreadyHasMotherException
-
-        if obj.father and 'father_mobile' in serializer.validated_data:
-            raise exc.StudentAlreadyHasFatherException
-
-        serializer.save()
+        badges = UserBadge.objects.filter(
+            klass_id=self.kwargs['class_id'],
+            user_id=self.kwargs['student_id'],
+        )
+        groups = student.joined_groups.filter(klass_id=self.kwargs['class_id']).distinct().count()
+        done_task_count, not_done_task_count = TaskStudent.student_task_status_count(student,
+                                                                                     klass_id=self.kwargs['class_id'])
+        note_count = Note.objects.filter(klass_id=self.kwargs['class_id'], student=student).distinct().count()
+        return Response(
+            {
+                "student": StudentSerializer(student).data,
+                "badges": badges.count(),
+                "groups": groups,
+                "done_task": done_task_count,
+                "not_done_task": not_done_task_count,
+                "notes": note_count,
+            })
 
 
 class CoTeacherListCreateView(generics.ListCreateAPIView):

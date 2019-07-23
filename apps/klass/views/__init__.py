@@ -1,7 +1,7 @@
 from .teacher_view import TeacherClassListCreate, TeacherClassDetail, ClassMembershipRequestView, StudentProfile, \
     CreateStudentView, StudentDetail, TeacherClassUnreadCount, CoTeacherListCreateView, CoTeacherDetailView, \
     ClassSchoolStatus, TeacherFeed, UpdateOrDeletePinnedPost, RetrievePinnedPost, TeacherStatisticPost, StudentBadges, \
-    StudentNotes, StudentTasks, StudentGroups, StudentProfileTest
+    StudentNotes, StudentTasks, StudentGroups
 
 
 from .student_view import StudentClassList, StudentClassDetail, StudentJoinClassRequest
