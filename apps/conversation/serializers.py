@@ -2,7 +2,7 @@ from rest_framework import serializers
 from apps.klass.models import Class
 from apps.conversation.models import ConversationMembers
 from apps.conversation.models import Conversation, Message
-from apps.klass.serializers import ParentClassSerializer
+from apps.klass.serializers import ParentClassSerializer, ClassBasicInfoSerializer
 from apps.user.serializers import StudentInConversationSerializer, BaseUserSerializer
 from django.conf import settings
 
@@ -51,10 +51,11 @@ class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Message
         fields = (
-        'id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'file_uuid',
-        'type_code')
+            'id', 'text', 'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data',
+            'file_uuid',
+            'type_code')
         read_only_fields = (
-        'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'type_code')
+            'create_date', 'is_mine', 'sender', 'is_system_message', 'is_deleted', 'file_data', 'type_code')
 
     def get_is_mine(self, message):
         if self.context and ('request' in self.context):
@@ -74,16 +75,6 @@ class SimpleConversationSerializer(serializers.ModelSerializer):
         model = Conversation
         fields = "__all__"
 
-
-# class MessageSerializerNew(serializers.ModelSerializer):
-#     conversation = SimpleConversationSerializer(many=False,read_only=True)
-#     class Meta:
-#         model = Message
-#         fields = (
-#             'id',
-#             'conversation',
-#             'text'
-#             )
 
 class klassserializer(serializers.ModelSerializer):
     class Meta:
@@ -124,3 +115,16 @@ class ConversationSerializerNew(serializers.ModelSerializer):
             user = None
         unread_messages = conversation.unread_messages(user)
         return SimpleMessageSerializer(unread_messages, many=True).data
+
+
+class ManagerClassConversation(serializers.ModelSerializer):
+    klass = ClassBasicInfoSerializer()
+    klass_owner = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Conversation
+        fields = ('id', 'student', 'klass', 'klass_owner')
+
+    def get_klass_owner(self, conversation):
+        owner = conversation.klass.owner
+        return BaseUserSerializer(owner).data
