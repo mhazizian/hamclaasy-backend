@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from apps.conversation.models import ConversationMembers
 from apps.badge.models import UserBadge
-from apps.badge.serializers import BadgeRelationForStudentSerializer
+from apps.badge.serializers import BadgeFeedSerializer
 from apps.post.models import Post
 from apps.post.serializers import ParentPostSerializer
 from apps.user.managers import normalize_mobile
@@ -337,7 +337,7 @@ class ParentFeed(generics.ListAPIView):
                     })
                 if feed.__class__.__name__ == "UserBadge":
                     print(feed.assign_date)
-                    serializer = BadgeRelationForStudentSerializer(feed)
+                    serializer = BadgeFeedSerializer(feed)
                     data.append({
                         "type": "B",
                         **serializer.data
