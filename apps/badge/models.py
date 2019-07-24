@@ -78,7 +78,8 @@ class Badge(models.Model):
                     image=image,
                     klass=klass,
                     creator=klass.owner,
-                    create_date=klass.create_date
+                    create_date=klass.create_date,
+                    feed_back=item['feed_back']
                 )
                 badge.save()
 
