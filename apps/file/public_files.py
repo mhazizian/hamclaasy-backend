@@ -467,7 +467,7 @@ badge_images = [
     },
     {
         "uuid": "5ca8d1ce-d581-4d0e-a420-7c96e2cfc69f",
-        "link": "https: // storage.backtory.com/hamclassy/public/5ca8d1ce-d581-4d0e-a420-7c96e2cfc69f.png",
+        "link": "https://storage.backtory.com/hamclassy/public/5ca8d1ce-d581-4d0e-a420-7c96e2cfc69f.png",
         "feed_back": True
     },
     {
