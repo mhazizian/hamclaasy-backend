@@ -66,7 +66,7 @@ def gen_class_invite_code():
 
 def gen_class_membership_invite_code():
     while True:
-        invite_code = gen_random_digit(length=5)
+        invite_code = gen_random_string(length=5)
         if not ClassStudentMembership.objects.filter(invite_code=invite_code).exists():
             return invite_code
 
