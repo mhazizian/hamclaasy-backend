@@ -7,6 +7,7 @@ app_name = 'app.klass'
 urlpatterns = [
     url(r'^teacher/$', views.TeacherClassListCreate.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/$', views.TeacherClassDetail.as_view()),
+    url(r'^teacher/(?P<class_id>[0-9]+)/statistic/$', views.TeacherClassStatistic.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/co-teacher/$', views.CoTeacherListCreateView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/co-teacher/(?P<co_teacher_id>[0-9]+)/$', views.CoTeacherDetailView.as_view()),
     url(r'^teacher/(?P<class_id>[0-9]+)/student/$', views.CreateStudentView.as_view()),

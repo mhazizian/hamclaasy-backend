@@ -242,3 +242,22 @@ class ValidateMobileActivationCodeSerializer(serializers.Serializer):
 class ValidateMobileActivationCodeWithRecapthaSerializer(GoogleRecaptchaSerializer,
                                                          ValidateMobileActivationCodeSerializer):
     pass
+
+
+class ParentsJoiningSerializer(serializers.ModelSerializer):
+    father = serializers.SerializerMethodField(read_only=True)
+    mother = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = User
+        fields = ('father', 'mother')
+
+    def get_father(self, student):
+        if student.father:
+            return True
+        return False
+
+    def get_mother(self, student):
+        if student.mother:
+            return True
+        return False

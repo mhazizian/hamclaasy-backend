@@ -18,6 +18,8 @@ from apps.tasks.serializers import TeacherTakSerializer
 from apps.note.models import Note
 from apps.note.serializers import SimpleNoteSerializer
 from apps.post.serializers import BasePostSerializer
+from apps.user.models import User
+from apps.user.serializers import ParentsJoiningSerializer
 
 from ..serializers import TeacherClassSerializer, TeacherClassDetailSerializer, \
     ClassStudentSerializer, CreateStudentSerializer, StudentInfoSerializer, ClassUnreadCountSerializer, \
@@ -91,6 +93,24 @@ class TeacherClassDetail(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_destroy(self, instance):
         instance.delete()
+
+
+class TeacherClassStatistic(generics.ListAPIView):
+    """
+    retrieve statistic about how many child's parent joining to class in percent.
+    """
+    permission_classes = [IsAuthenticated, ClassOwnerOrCoTeacherPermission]
+    serializer_class = ParentsJoiningSerializer
+
+    def get_queryset(self):
+        klass = self.get_klass()
+        students = User.objects.filter(classstudentmembership__klass=klass).distinct()
+        return students
+
+    def get_klass(self):
+        klass = get_object_or_404(Class, id=self.kwargs['class_id'])
+        self.check_object_permissions(self.request, klass)
+        return klass
 
 
 class TeacherClassUnreadCount(generics.RetrieveAPIView):
