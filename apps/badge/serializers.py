@@ -43,9 +43,6 @@ class BadgeSerializer(serializers.ModelSerializer):
 
 
 class BadgeRelationForStudentSerializer(serializers.ModelSerializer):
-    badge = BadgeSerializer()
-    assigner = BaseUserSerializer()
-
     class Meta:
         model = UserBadge
         fields = ('id', 'badge', 'group', 'assigner', 'assign_date')
@@ -87,8 +84,8 @@ class UseBadgeSerializer(serializers.ModelSerializer):
 
 
 class BadgeFeedSerializer(BadgeRelationForStudentSerializer):
-    badge = BadgeSerializer(read_only=True)
-    assigner = BaseUserSerializer(read_only=True)
+    badge = BadgeSerializer()
+    assigner = BaseUserSerializer()
 
     class Meta:
         model = BadgeRelationForStudentSerializer.Meta.model
