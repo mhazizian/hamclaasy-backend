@@ -329,3 +329,16 @@ class GroupBadgesCount(generics.ListAPIView):
             group_id=self.kwargs['group_id']
         )
         return queryset
+
+
+class DeleteUserBadge(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated, TeacherPermission, ClassOwnerPermission]
+    serializer_class = BadgeRelationForGroupSerializer
+    queryset = UserBadge.objects.all()
+    lookup_field = 'id'
+    lookup_url_kwarg = 'user_badge_id'
+
+    def get_object(self):
+        user_badge = get_object_or_404(UserBadge, id=self.kwargs['user_badge_id'])
+        self.check_object_permissions(self.request, user_badge.klass)
+        return user_badge

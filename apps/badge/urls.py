@@ -5,6 +5,7 @@ from . import views
 app_name = 'app.badge'
 
 urlpatterns = [
+    url(r'^teacher/(?P<user_badge_id>[0-9]+)/$', views.DeleteUserBadge.as_view()),
     url(r'^class/(?P<class_id>[0-9]+)/$', views.ClassBadgeList.as_view()),
     url(r'^(?P<badge_id>[0-9]+)/$', views.BadgeDetail.as_view()),
 
