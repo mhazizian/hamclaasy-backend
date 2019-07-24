@@ -9,8 +9,8 @@ class NotificationSender:
         KEY = "NewMessage"
 
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Chat"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/{type}/conversation/{id}"
@@ -105,8 +105,8 @@ class NotificationSender:
         KEY = "JoinClassRequest"
 
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Home"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
@@ -168,8 +168,8 @@ class NotificationSender:
         KEY = "SystemNotification"
 
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Start"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/"
@@ -210,8 +210,8 @@ class NotificationSender:
         KEY = "NewContent"
 
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Content"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
@@ -253,8 +253,8 @@ class NotificationSender:
         KEY = "NewPost"
 
         ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Content"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
@@ -322,8 +322,8 @@ class NotificationSender:
         KEY = "NewBadge"
 
         # ANDROID_CLICK_ACTION = "app_tech.hamkelasi.Content"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
 
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
@@ -377,8 +377,8 @@ class NotificationSender:
 
     class TaskNotification:
         KEY = "NewTask"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -431,8 +431,8 @@ class NotificationSender:
 
     class ExpirationTaskNotification:
         KEY = "NewTask"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
@@ -478,8 +478,8 @@ class NotificationSender:
 
     class NoteNotification:
         KEY = "NewTask"
-        ANDROID_ICON = "ic_luncher"
-        ANDROID_COLOR = "#FF599E"
+        ANDROID_ICON = "ic_notification"
+        ANDROID_COLOR = "#27C951"
         ANDROID_NOTIFICATION_SOUND = 'notif.mp3'
         WEB_CLICK_ACTION = "https://web.hamclassy.ir/contents/{id}"
         WEB_ICON = "https://web.hamclassy.ir/assets/images/logo.png"
